@@ -1794,6 +1794,15 @@
       "repairs": []
     },
     {
+      "code": "MER_RT_021",
+      "title": "Hooked Value Shared",
+      "severity": "error",
+      "area": "RT",
+      "retired": false,
+      "fixSafety": "requires-human-review",
+      "repairs": []
+    },
+    {
       "code": "MER_TAR_001",
       "title": "Shuffle Offset Exceeds Subgroup Size",
       "severity": "error",
