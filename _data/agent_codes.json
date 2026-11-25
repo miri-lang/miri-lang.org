@@ -1380,6 +1380,15 @@
       "repairs": []
     },
     {
+      "code": "MER_OWN_011",
+      "title": "Payload Used After the Matched Value Is Written",
+      "severity": "error",
+      "area": "OWN",
+      "retired": false,
+      "fixSafety": "requires-human-review",
+      "repairs": []
+    },
+    {
       "code": "MER_MIR_001",
       "title": "Unsupported Expression",
       "severity": "error",
