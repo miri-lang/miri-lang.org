@@ -1389,6 +1389,15 @@
       "repairs": []
     },
     {
+      "code": "MER_OWN_012",
+      "title": "Value of a Resource Store Read",
+      "severity": "error",
+      "area": "OWN",
+      "retired": false,
+      "fixSafety": "local-edit",
+      "repairs": []
+    },
+    {
       "code": "MER_MIR_001",
       "title": "Unsupported Expression",
       "severity": "error",
