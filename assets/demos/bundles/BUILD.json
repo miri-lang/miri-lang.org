@@ -2,14 +2,14 @@
   "generatedBy": "tools/gen_demo_bundles.py",
   "compiledFrom": "assets/demos/<name>.mi",
   "compiler": {
-    "commit": "a65f4ff1d8db126983981e79c21b91512fc69897",
+    "commit": "03d4f3625eea7fd249a001d80ce11b6e9536e86e",
     "dirty": false
   },
   "runtimeJsBytes": 51059,
   "demos": {
     "mandelbrot": {
       "raw": 63439,
-      "gzip": 4865
+      "gzip": 4864
     },
     "game_of_life": {
       "raw": 61135,
