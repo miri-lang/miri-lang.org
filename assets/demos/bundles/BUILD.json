@@ -2,7 +2,7 @@
   "generatedBy": "tools/gen_demo_bundles.py",
   "compiledFrom": "assets/demos/<name>.mi",
   "compiler": {
-    "commit": "03d4f3625eea7fd249a001d80ce11b6e9536e86e",
+    "commit": "d32c822d06ea839412ebd33190354fc84ca25bea",
     "dirty": false
   },
   "runtimeJsBytes": 51059,
@@ -16,8 +16,8 @@
       "gzip": 4899
     },
     "particles": {
-      "raw": 130611,
-      "gzip": 7789
+      "raw": 130829,
+      "gzip": 7829
     },
     "fluid": {
       "raw": 522680,
