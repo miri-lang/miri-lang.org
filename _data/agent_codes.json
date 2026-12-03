@@ -1290,6 +1290,15 @@
       "repairs": []
     },
     {
+      "code": "MER_TYP_094",
+      "title": "Argument Outside Parameter Guard",
+      "severity": "error",
+      "area": "TYP",
+      "retired": false,
+      "fixSafety": "requires-human-review",
+      "repairs": []
+    },
+    {
       "code": "MER_OWN_001",
       "title": "Resource Not Consumed at Scope Exit",
       "severity": "warning",
