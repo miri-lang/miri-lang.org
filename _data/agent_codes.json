@@ -1319,6 +1319,15 @@
       ]
     },
     {
+      "code": "MER_TYP_096",
+      "title": "Constant Without A Compile-Time Value",
+      "severity": "error",
+      "area": "TYP",
+      "retired": false,
+      "fixSafety": "requires-human-review",
+      "repairs": []
+    },
+    {
       "code": "MER_OWN_001",
       "title": "Resource Not Consumed at Scope Exit",
       "severity": "warning",
