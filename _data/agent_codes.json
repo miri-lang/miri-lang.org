@@ -1308,6 +1308,17 @@
       "repairs": []
     },
     {
+      "code": "MER_TYP_095",
+      "title": "Script Binding Read By A Function",
+      "severity": "error",
+      "area": "TYP",
+      "retired": false,
+      "fixSafety": "local-edit",
+      "repairs": [
+        "let-to-const"
+      ]
+    },
+    {
       "code": "MER_OWN_001",
       "title": "Resource Not Consumed at Scope Exit",
       "severity": "warning",
