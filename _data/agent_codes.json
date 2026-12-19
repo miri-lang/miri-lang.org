@@ -1346,6 +1346,24 @@
       "repairs": []
     },
     {
+      "code": "MER_TYP_099",
+      "title": "Write Through A Loop Binding Is Lost",
+      "severity": "error",
+      "area": "TYP",
+      "retired": false,
+      "fixSafety": "requires-human-review",
+      "repairs": []
+    },
+    {
+      "code": "MER_TYP_100",
+      "title": "Iterated Collection Changed While The Loop Writes It",
+      "severity": "error",
+      "area": "TYP",
+      "retired": false,
+      "fixSafety": "requires-human-review",
+      "repairs": []
+    },
+    {
       "code": "MER_OWN_001",
       "title": "Resource Not Consumed at Scope Exit",
       "severity": "warning",
