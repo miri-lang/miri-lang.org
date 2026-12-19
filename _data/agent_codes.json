@@ -1967,6 +1967,15 @@
       "repairs": []
     },
     {
+      "code": "MER_TAR_011",
+      "title": "Idle Kernel Threads",
+      "severity": "warning",
+      "area": "TAR",
+      "retired": false,
+      "fixSafety": "target-changing",
+      "repairs": []
+    },
+    {
       "code": "MER_BLD_001",
       "title": "Unknown Diagnostic Code",
       "severity": "error",
