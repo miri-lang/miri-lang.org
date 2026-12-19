@@ -1973,7 +1973,9 @@
       "area": "TAR",
       "retired": false,
       "fixSafety": "target-changing",
-      "repairs": []
+      "repairs": [
+        "narrow-idle-launch"
+      ]
     },
     {
       "code": "MER_BLD_001",
