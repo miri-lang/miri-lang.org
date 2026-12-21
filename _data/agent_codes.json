@@ -1364,6 +1364,15 @@
       "repairs": []
     },
     {
+      "code": "MER_TYP_101",
+      "title": "Type Has No Equality",
+      "severity": "error",
+      "area": "TYP",
+      "retired": false,
+      "fixSafety": "requires-human-review",
+      "repairs": []
+    },
+    {
       "code": "MER_OWN_001",
       "title": "Resource Not Consumed at Scope Exit",
       "severity": "warning",
