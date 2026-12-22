@@ -1373,6 +1373,15 @@
       "repairs": []
     },
     {
+      "code": "MER_TYP_102",
+      "title": "Trait Already Implemented By An Ancestor",
+      "severity": "error",
+      "area": "TYP",
+      "retired": false,
+      "fixSafety": "local-edit",
+      "repairs": []
+    },
+    {
       "code": "MER_OWN_001",
       "title": "Resource Not Consumed at Scope Exit",
       "severity": "warning",
