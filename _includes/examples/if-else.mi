@@ -1,4 +1,4 @@
-fn classify(n int) string
+fn classify(n int) String
     if n > 0
         return "positive"
     else if n < 0

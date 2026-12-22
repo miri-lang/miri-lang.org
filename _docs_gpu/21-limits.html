@@ -27,7 +27,8 @@ pager_next:
     <tr><th>Feature</th><th>Behavior today</th></tr>
   </thead>
   <tbody>
-    <tr><td>Native <code>i64</code> / <code>u64</code> / <code>f64</code></td><td>Run on adapters that support them (checked before dispatch). Refused otherwise. Not available in browser bundles.</td></tr>
+    <tr><td>64-bit integers</td><td>Device integers are 32-bit: <code>int</code>/<code>i64</code>/<code>u64</code> buffers cross as range-checked 32-bit lanes, and <code>i64</code> arithmetic in a kernel is refused.</td></tr>
+    <tr><td><code>f64</code> / <code>f16</code></td><td>Run on adapters with <code>SHADER_F64</code> / <code>SHADER_F16</code> (checked before dispatch). Refused otherwise. Not available in browser bundles, which store <code>i32</code>, <code>u32</code> and <code>f32</code> elements only.</td></tr>
     <tr><td>Warp / subgroup ops</td><td>Run on adapters with subgroup support. Refused otherwise.</td></tr>
     <tr><td>64-bit atomics</td><td>Unavailable — <code>Atomic&lt;T&gt;</code> is 32-bit only.</td></tr>
     <tr><td>Cooperative matrix (tensor cores)</td><td>Unavailable until the native backends land.</td></tr>

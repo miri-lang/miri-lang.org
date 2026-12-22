@@ -66,12 +66,15 @@ pager_next:
 <p><code>abs</code>, <code>min</code>, <code>max</code>, <code>pow</code>, <code>sqrt</code>,
   <code>floor</code>, <code>ceil</code>, <code>round</code>, <code>sin</code>, <code>cos</code>,
   <code>tan</code>, <code>tanh</code>, <code>atan2</code>, <code>log</code>, <code>exp</code>,
-  <code>step</code>, <code>clamp</code>, <code>mix</code> — all usable inside kernels, width-preserving on
-  <code>f32</code>.</p>
+  <code>step</code>, <code>clamp</code>, <code>mix</code>, <code>fract</code>, <code>sign</code>,
+  <code>exp2</code>, <code>log2</code>, <code>smoothstep</code>, <code>sigmoid</code>, the noise helpers and the
+  <code>wrapping_*</code> integer ops — all usable inside kernels, width-preserving on <code>f32</code>.</p>
 
 <h3 id="api-telemetry">Telemetry</h3>
 <p><code>gpu_reset_telemetry()</code>, then <code>gpu_uploads()</code> / <code>gpu_launches()</code> /
-  <code>gpu_readbacks()</code> / <code>gpu_fences()</code> return cumulative counts — the executable form of the
-  <a href="{{ '/docs/gpu/cost-classes/' | relative_url }}">cost model</a>.</p>
+  <code>gpu_readbacks()</code> / <code>gpu_fences()</code> return the counts since the last reset, and
+  <code>gpu_releases()</code> the device buffers freed — the executable form of the
+  <a href="{{ '/docs/gpu/cost-classes/' | relative_url }}">cost model</a>. <code>is_gpu_available()</code> reports whether an adapter was
+  found.</p>
 
 <!-- WGSL limits -->

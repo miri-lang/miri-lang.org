@@ -1,0 +1,16 @@
+use system.io
+
+fn main()
+    // Indexed collections walk by position; a second variable is the index.
+    for name, i in ["ada", "grace"]
+        println(f"{i}: {name}")
+
+    // Any other Iterable walks through its iterator (a map in no set order).
+    let ages = {"ada": 36, "grace": 85}
+    for k, v in ages
+        println(f"{k} is {v}")
+
+    // An iterator hands out one element per next(), then None.
+    let it = [10, 20].iterator()
+    while let Some(x) = it.next()
+        println(f"{x}")

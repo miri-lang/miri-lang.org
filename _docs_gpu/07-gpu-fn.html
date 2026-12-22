@@ -25,7 +25,7 @@ group: Going Deeper
 
 <pre><code class="language-miri">gpu fn scale(src Array&lt;f32, 1024&gt;, dst out Array&lt;f32, 1024&gt;)
     let i = kernel.global_idx.x
-    if i &lt; src.length()
+    if i &lt; 1024
         dst[i] = src[i] * 2.0
 
 fn main()

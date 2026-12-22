@@ -6,7 +6,7 @@ topic_id: strings
 order: 7
 nav_title: Strings
 title: Strings — Miri Programming Language
-description: 'Miri has built-in string support with f-string interpolation:'
+description: Miri has built-in string support with f-string interpolation.
 og_image: /assets/og/docs.png
 permalink: /docs/getting-started/strings/
 pager_prev:
@@ -22,5 +22,12 @@ pager_next:
 
 {% capture ex_src %}{% include examples/strings.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
+
+<p>An interpolation may end in a Python-style format spec after a colon — <code>[[fill]align][0][width][.precision][type]</code>:</p>
+
+{% capture ex_src %}{% include examples/docs-format-specs.mi %}{% endcapture %}
+<pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
+
+<p>Precision needs the <code>f</code> type (<code>{x:.2}</code> is refused as ambiguous), <code>d</code>/<code>x</code>/<code>X</code>/<code>b</code>/<code>o</code> write an integer in that radix, and a width pads any value — numbers align right, everything else left. A spec that cannot format its value is a compile error (<code>MER_TYP_082</code>). Inside the braces, write a nested string literal with the other quote character: <code>f"{name.replace('o', '0')}"</code>.</p>
 
 <!-- Structs -->

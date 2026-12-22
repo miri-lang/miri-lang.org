@@ -24,6 +24,6 @@ group: Types &amp; Data
 {% capture ex_src %}{% include examples/docs-structs.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
 
-<p>Structs can be passed to and returned from functions. Small structs (all primitive fields, &lt;= 128 bytes) are auto-copied on assignment — no reference counting overhead.</p>
+<p>Structs can be passed to and returned from functions. Small structs whose fields are all scalars or other bitwise values (&lt;= 128 bytes in total) are auto-copied on assignment — no reference counting overhead.</p>
 
 <!-- Enums -->

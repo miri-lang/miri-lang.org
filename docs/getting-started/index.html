@@ -182,7 +182,7 @@ make build</code></pre>
 {% capture ex_src %}{% include examples/loops.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
 
-<p>Miri supports <code>while</code>, <code>until</code>, <code>do-while</code>, <code>forever</code>, and <code>for..in</code> loops. All loop types support inline syntax with a colon: <code>for x in 1..10: print(x)</code>.</p>
+<p>Miri supports <code>while</code>, <code>until</code>, <code>do-while</code>, <code>forever</code>, and <code>for..in</code> loops. All loop types support inline syntax with a colon: <code>for x in 1..10: println(f"{x}")</code>.</p>
 
 <!-- Pattern Matching -->
 <h2 id="pattern-matching">Pattern Matching</h2>
@@ -209,6 +209,13 @@ make build</code></pre>
 {% capture ex_src %}{% include examples/strings.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
 
+<p>An interpolation may end in a Python-style format spec after a colon — <code>[[fill]align][0][width][.precision][type]</code>:</p>
+
+{% capture ex_src %}{% include examples/docs-format-specs.mi %}{% endcapture %}
+<pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
+
+<p>Precision needs the <code>f</code> type (<code>{x:.2}</code> is refused as ambiguous), <code>d</code>/<code>x</code>/<code>X</code>/<code>b</code>/<code>o</code> write an integer in that radix, and a width pads any value — numbers align right, everything else left. A spec that cannot format its value is a compile error (<code>MER_TYP_082</code>). Inside the braces, write a nested string literal with the other quote character: <code>f"{name.replace('o', '0')}"</code>.</p>
+
 <!-- Structs -->
 <h2 id="structs">Structs</h2>
 <p>Structs are value types with named fields. Construct them using named arguments.</p>
@@ -216,7 +223,7 @@ make build</code></pre>
 {% capture ex_src %}{% include examples/docs-structs.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
 
-<p>Structs can be passed to and returned from functions. Small structs (all primitive fields, &lt;= 128 bytes) are auto-copied on assignment — no reference counting overhead.</p>
+<p>Structs can be passed to and returned from functions. Small structs whose fields are all scalars or other bitwise values (&lt;= 128 bytes in total) are auto-copied on assignment — no reference counting overhead.</p>
 
 <!-- Enums -->
 <h2 id="enums">Enums</h2>
@@ -254,7 +261,7 @@ make build</code></pre>
   </tbody>
 </table>
 
-<p>Each collection requires its corresponding import: <code>use system.collections.array</code>, <code>use system.collections.list</code>, <code>use system.collections.map</code>, <code>use system.collections.set</code>.</p>
+<p>A literal such as <code>[1, 2, 3]</code> needs no import, but naming a collection type — <code>List([1, 2])</code>, <code>Map&lt;String, int&gt;</code>, a parameter type — requires its module: <code>use system.collections.array</code>, <code>use system.collections.list</code>, <code>use system.collections.map</code>, <code>use system.collections.set</code>.</p>
 
 <!-- Queue & Stack -->
 <h2 id="queue-stack">Queue &amp; Stack</h2>
@@ -295,7 +302,7 @@ make build</code></pre>
 
 <!-- Result -->
 <h2 id="result-type"><code>Result&lt;T, E&gt;</code></h2>
-<p>Fallible operations return <code>Result&lt;T, E&gt;</code> — an enum with two variants, <code>Ok(T)</code> and <code>Err(E)</code>. The compiler enforces <code>must_use</code> semantics: ignoring a <code>Result</code> value without inspecting it is a compile error, so fallible APIs cannot be silently dropped.</p>
+<p>Fallible operations return <code>Result&lt;T, E&gt;</code> — an enum with two variants, <code>Ok(T)</code> and <code>Err(E)</code>. The compiler enforces <code>must_use</code> semantics: calling a fallible function as a bare statement and discarding its <code>Result</code> is a compile error (<code>MER_OWN_004</code>), so fallible APIs cannot be silently dropped.</p>
 
 {% capture ex_src %}{% include examples/docs-result.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
@@ -309,7 +316,7 @@ make build</code></pre>
 {% capture ex_src %}{% include examples/docs-math.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
 
-<p>The current surface covers <code>abs</code>, <code>min</code>, <code>max</code>, <code>pow</code>, <code>sqrt</code>, <code>floor</code>, <code>ceil</code>, <code>round</code>, <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>log</code>, <code>exp</code>, plus the constants <code>PI</code>, <code>E</code>, and <code>INF</code>. CPU calls lower to <code>libm</code> / Cranelift intrinsics. GPU calls lower to the target backend's built-in equivalents (<code>tanh</code>, <code>atan2</code>, <code>step</code>, <code>clamp</code>, and <code>mix</code> are available in kernels too) — same source, same answer.</p>
+<p>The current surface covers <code>abs</code>, <code>min</code>, <code>max</code>, <code>pow</code>, <code>sqrt</code>, <code>floor</code>, <code>ceil</code>, <code>round</code>, <code>fract</code>, <code>sign</code>, <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>tanh</code>, <code>atan2</code>, <code>log</code>, <code>log2</code>, <code>exp</code>, <code>exp2</code>, <code>clamp</code>, <code>mix</code>, <code>step</code>, <code>smoothstep</code> and <code>sigmoid</code>, the integer helpers <code>wrapping_add</code>, <code>wrapping_sub</code> and <code>wrapping_mul</code> (the plain operators stop the program on overflow; these wrap on purpose, identically on CPU and GPU), the noise helpers <code>hash_u32</code>, <code>value_noise</code>, <code>fbm</code>, <code>curl_noise_x</code> and <code>curl_noise_y</code>, plus the constants <code>PI</code>, <code>E</code>, and <code>INF</code>. The float functions take any <code>Real</code> (<code>f16</code>, <code>f32</code>, <code>f64</code>, <code>float</code>) and return the same width. CPU calls lower to <code>libm</code> / Cranelift intrinsics; GPU calls lower to the target backend's built-in equivalents — same source, same answer.</p>
 
 <!-- Collection Traits -->
 <h2 id="collection-traits">Collection Traits</h2>
@@ -330,13 +337,21 @@ make build</code></pre>
   </tbody>
 </table>
 
+<h3>Iteration</h3>
+<p><code>for</code> walks any value whose type implements <code>Iterable&lt;T&gt;</code>, whose one method <code>iterator()</code> returns an <code>Iterator&lt;T&gt;</code> handing out an element per <code>next() T?</code> until <code>None</code>. A type implementing <code>Indexed&lt;T&gt;</code> — lists, arrays, strings, queues, stacks — is walked by position through <code>length()</code> and <code>element_at</code>, and a second loop variable is the index. Sets and maps walk through their iterator; for a map the second variable is the value. A class of your own joins in by implementing either trait.</p>
+
+{% capture ex_src %}{% include examples/docs-iterators.mi %}{% endcapture %}
+<pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
+
+<p>A loop walks the collection as it was when the loop began: a write to it inside its own loop copies it, and the loop goes on over the elements it started with.</p>
+
 <p><code>sum</code>, <code>min</code>, and <code>max</code> return <code>T?</code> — <code>None</code> on an empty collection, <code>Some(value)</code> otherwise. The standard library never traps on an empty input. Combine with <code>?? default</code> for a one-shot fallback.</p>
 
 <p><code>Map&lt;K, V&gt;</code> and <code>Set&lt;T&gt;</code> keep ad-hoc <code>map</code> / <code>filter</code> / <code>reduce</code> methods — they don't fit the generic <code>Self</code>-returning shape of the traits until associated types and generic methods land in a future release.</p>
 
 <!-- Testing -->
 <h2 id="testing">Testing</h2>
-<p><code>system.testing</code> provides four assertion intrinsics. Each is lowered directly by the compiler — the abort path is synthesized at the call site, embedding the source <code>path:line</code> in the failure message.</p>
+<p><code>system.testing</code> provides four assertion intrinsics — import it with <code>use system.testing</code>. Each is lowered directly by the compiler — the abort path is synthesized at the call site, embedding the source <code>path:line</code> in the failure message.</p>
 
 {% capture ex_src %}{% include examples/docs-testing.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
@@ -353,7 +368,7 @@ make build</code></pre>
   </tbody>
 </table>
 
-<p>A failed assertion aborts with <code>Runtime error: assertion failed at &lt;path&gt;:&lt;line&gt;: &lt;detail&gt;</code>. <code>assert_panics</code> uses a setjmp/longjmp catch frame so a Miri-level <code>panic(...)</code> inside the closure is caught and reported as a pass.</p>
+<p>A failed assertion aborts with <code>Runtime error: assertion failed at &lt;path&gt;:&lt;line&gt;:&lt;column&gt;: &lt;detail&gt;</code>. <code>assert_panics</code> uses a setjmp/longjmp catch frame so a Miri-level <code>panic(...)</code> inside the closure is caught and reported as a pass.</p>
 
 <p>The detail is rendered structurally rather than as an address, so a failure names the values that actually differ:</p>
 
@@ -473,9 +488,10 @@ make build</code></pre>
     <tr><td><code>Args().length()</code></td><td><code>int</code></td><td>Number of command-line arguments.</td></tr>
     <tr><td><code>Args().element_at(index int)</code></td><td><code>String</code></td><td>One argument; <code>Args</code> is <code>Iterable&lt;String&gt;</code>, so <code>for..in</code> works.</td></tr>
     <tr><td><code>platform()</code></td><td><code>String</code></td><td>Free function naming the host: <code>macos</code>, <code>linux</code> or <code>windows</code>.</td></tr>
-    <tr><td><code>exit(code int)</code></td><td>—</td><td>Ends the process with a status code.</td></tr>
-  </tbody>
+      </tbody>
 </table>
+
+<p>To end the process early with a status code, call <code>exit(code int)</code> from <code>system.process</code>. A <code>main</code> declared <code>fn main() int</code> sets the status with its <code>return</code> value instead.</p>
 
 <!-- system.time -->
 <h2 id="time-module">system.time</h2>
@@ -505,9 +521,9 @@ make build</code></pre>
 
 <p>Under the hood, every value falls into one of three buckets:</p>
 <ul>
-  <li><strong>Auto-copy types</strong> — Primitives (<code>int</code>, <code>float</code>, <code>bool</code>) and small all-primitive structs (≤ 128 bytes) are copied bitwise on assignment. Zero overhead, no reference counting at all.</li>
+  <li><strong>Auto-copy types</strong> — Primitives (<code>int</code>, <code>float</code>, <code>bool</code>) and small structs, tuples, options and enums made only of such values (≤ 128 bytes in total) are copied bitwise on assignment. Zero overhead, no reference counting at all.</li>
   <li><strong>Managed types</strong> — Strings, collections (<code>List</code>, <code>Map</code>, <code>Array</code>, <code>Set</code>), and any struct or class with managed fields are tracked with reference counts. The compiler emits IncRef/DecRef instructions automatically — even for elements deep inside nested collections.</li>
-  <li><strong>Resource types</strong> — Any type that defines a <code>fn drop(self)</code> method. These are single-owner: aliasing is forbidden, and the compiler tracks them strictly so you cannot use one after passing it away.</li>
+  <li><strong>Resource types</strong> — Any class or enum that defines a <code>fn drop(self)</code> method. These are single-owner: assigning one moves it, and the compiler tracks them strictly so you cannot use one after giving it away.</li>
 </ul>
 
 <h3>Copy-on-Write: assignment shares, mutation forks</h3>
@@ -531,13 +547,13 @@ make build</code></pre>
 {% capture ex_src %}{% include examples/docs-cloneable.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
 
-<p>All managed types (<code>String</code>, <code>List</code>, <code>Map</code>, <code>Array</code>, <code>Set</code>) implicitly implement <code>Cloneable</code>. User-defined classes get an auto-generated <code>__clone_TypeName</code> helper — primitives are copied bitwise, managed fields are recursively cloned. Resource types (those with <code>fn drop(self)</code>) intentionally do <em>not</em> implement <code>Cloneable</code>: copying a file handle or a network socket is almost always a bug.</p>
+<p>The managed standard types (<code>String</code>, <code>List</code>, <code>Map</code>, <code>Array</code>, <code>Set</code>) implement <code>Cloneable</code> out of the box. A class of your own opts in by declaring <code>implements Cloneable</code> and writing <code>fn clone() Self</code> itself — the compiler checks the method exists (<code>MER_TYP_057</code>) but does not generate it. The trait lives in <code>system.memory</code>, so a file that names <code>Cloneable</code> needs <code>use system.memory</code>. Resource types (those with <code>fn drop(self)</code>) intentionally do <em>not</em> implement <code>Cloneable</code>: copying a file handle or a network socket is almost always a bug.</p>
 
-<p><strong>When to reach for <code>.clone()</code>:</strong> when you need to keep using a managed value after passing it to a function that consumes it (see Use-After-Move below), or when you want to break aliasing eagerly to avoid a CoW copy later in a tight loop.</p>
+<p><strong>When to reach for <code>.clone()</code>:</strong> when you want to break sharing eagerly — to take the copy once, up front, rather than have a write fork the buffer later inside a tight loop.</p>
 
 <!-- Resource Types -->
 <h2 id="resource-types">Resource Types &amp; <code>fn drop(self)</code></h2>
-<p>Some values represent things in the outside world — open files, sockets, GPU buffers, lock guards — and need explicit cleanup. Miri's answer is the <code>fn drop(self)</code> method. Defining one on a class or struct turns it into a <em>resource type</em>:</p>
+<p>Some values represent things in the outside world — open files, sockets, GPU buffers, lock guards — and need explicit cleanup. Miri's answer is the <code>fn drop(self)</code> method. Defining one on a class or enum turns it into a <em>resource type</em> (a struct holds data only and may not declare one):</p>
 
 {% capture ex_src %}{% include examples/docs-drop.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
@@ -546,25 +562,26 @@ make build</code></pre>
   <li>Miri guarantees <code>drop</code> runs <strong>exactly once</strong> when the value's lifetime ends.</li>
   <li>Resource types are <strong>single-owner</strong> — they cannot be shared via reference counting and they do not participate in Copy-on-Write.</li>
   <li>Resource types are intentionally not <code>Cloneable</code> — most external resources cannot be meaningfully duplicated.</li>
-  <li>Aliasing a resource (<code>var alias = original</code>) consumes the original, just like passing it to a function.</li>
+  <li>Aliasing a resource (<code>var alias = original</code>) moves it: the original name cannot be used afterwards.</li>
+  <li>A resource that is never explicitly consumed still has its <code>drop</code> run at the end of its owner's scope, but the compiler warns (<code>MER_OWN_001</code>) because a forgotten resource is usually a bug. Call <code>value.drop()</code> to release it where you mean to.</li>
 </ul>
 
 <p>This is how Miri delivers RAII without manual <code>.close()</code> calls and without exception-handling ceremony.</p>
 
 <!-- Use-After-Move -->
 <h2 id="use-after-move">Use-After-Move &amp; Escape Analysis</h2>
-<p>Once you pass a resource to a function, the compiler refuses to let you use that variable again. This is enforced statically — there is no runtime check, just a compile error.</p>
+<p>Once a resource has been given away — to a function that keeps it, to another binding, or to <code>.drop()</code> — the compiler refuses to let you use that variable again. This is enforced statically — there is no runtime check, just a compile error.</p>
 
 {% capture ex_src %}{% include examples/docs-use-after-move.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
 
-<p>The rule has two layers:</p>
+<p>The rule:</p>
 <ul>
-  <li><strong>Resource types</strong> are tracked strictly at every scope. Pass one to a function, store it in a field, or alias it via assignment, and the original binding is marked consumed. Any subsequent use is a compile error with diagnostic <code>E0110</code>.</li>
-  <li><strong>Managed types</strong> are tracked at the top level (script-style code) and inside function bodies via <em>escape analysis</em>. The compiler examines each callee's body to see whether your argument is just being read (a borrow) or genuinely escapes — returned, stored on the heap, or captured into a returned closure. Reads do not consume. Escapes do. The diagnostic explains the multi-hop chain that led to the move.</li>
+  <li><strong>A call lends its arguments.</strong> The compiler infers, over the whole program, which callees <em>keep</em> an argument — return it, store it, or capture it. A resource passed to a callee that only reads it is lent and is still yours afterwards; a resource passed to a callee that keeps it is consumed. Assigning a resource to another binding, returning it, or calling <code>.drop()</code> on it consumes it too. Any later use is a compile error, <code>MER_OWN_003</code> (Use of Moved Value), and the diagnostic explains the chain of calls that kept it.</li>
+  <li><strong>Only resources are ever consumed.</strong> Every other value — numbers, strings, collections, structs, classes without a <code>drop</code> hook — is lent by every call and shared under Copy-on-Write on assignment, so it stays usable no matter where you pass it. The rule is the same at the top level of a file as inside a function.</li>
 </ul>
 
-<p>The fix is always the same: <code>.clone()</code> the value before the consuming call. Because escape analysis is precise, you only need to clone at the spots that actually matter — the borrow-checker tax of "clone everywhere just in case" is gone.</p>
+<p>Because ownership is inferred precisely, there is no "clone everywhere just in case" tax: an ordinary value never needs a <code>.clone()</code> to stay usable, and a resource is moved only where your code actually hands it over.</p>
 
 <!-- The out Keyword -->
 <h2 id="out-keyword">The <code>out</code> Keyword</h2>
@@ -637,6 +654,11 @@ make build</code></pre>
 
 <p>At the ABI level, closures are represented as fat pointers <code>(fn_ptr, env_ptr)</code>. Captured variables are copied into an environment struct at the point of closure creation.</p>
 
+<p>Because a closure holds its own copy, and every call starts over from that copy, writing to a captured value would be silently lost — so it is a compile error (<code>MER_TYP_090</code>): assigning a captured binding, writing one of its elements or fields, calling a method that changes it, or passing it as an <code>out</code> argument. A closure's own parameters and locals are its own to write. For state that must last between calls, hand it in and take the new value back, or keep it in a class whose method you call on a <code>var</code>:</p>
+
+{% capture ex_src %}{% include examples/docs-closure-capture.mi %}{% endcapture %}
+<pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
+
 <!-- Generics -->
 <h2 id="generics">Generics</h2>
 <p>Generic functions and types are monomorphized at compile time — a specialized copy is emitted for each unique set of type arguments. No runtime cost.</p>
@@ -644,7 +666,14 @@ make build</code></pre>
 {% capture ex_src %}{% include examples/docs-generics.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
 
-<p>Calling <code>identity(42)</code> and <code>identity("hello")</code> produces two separate compiled functions (<code>identity_int</code>, <code>identity_string</code>). Generic structs and classes work the same way — each unique instantiation gets its own compiled type.</p>
+<p>Calling <code>identity(42)</code> and <code>identity("hello")</code> produces two separate compiled functions (<code>identity$int</code>, <code>identity$String</code>). Generic structs and classes work the same way — each unique instantiation gets its own compiled type.</p>
+
+<p>A type parameter may be bounded — <code>T implements Comparable</code>, <code>T extends Animal</code>, or <code>T is Real</code> for a type set — and several bounds are joined with <code>and</code>. Inside the body the parameter has the methods and operators of every bound; a call whose type argument misses one is refused naming it (<code>MER_TYP_037</code>). A method may also declare type parameters of its own, bound from its arguments or written out at the call:</p>
+
+{% capture ex_src %}{% include examples/docs-generic-bounds.mi %}{% endcapture %}
+<pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
+
+<p>A comma separates type parameters, never bounds: <code>&lt;T implements Comparable, Hashable&gt;</code> would declare a second parameter named <code>Hashable</code>, which the compiler refuses (<code>MER_TYP_064</code>). Type arguments are invariant — a <code>List&lt;Dog&gt;</code> is not a <code>List&lt;Animal&gt;</code>.</p>
 
 <!-- Imports & Modules -->
 <h2 id="imports-modules">Imports &amp; Modules</h2>
@@ -660,9 +689,11 @@ make build</code></pre>
     <tr><th>Module</th><th>Contents</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>system.io</code></td><td><code>print</code>, <code>println</code>, <code>eprint</code>, <code>eprintln</code></td></tr>
-    <tr><td><code>system.string</code></td><td>String class with intrinsics</td></tr>
-    <tr><td><code>system.math</code></td><td><code>abs</code>, <code>min</code>, <code>max</code>, <code>pow</code>, <code>sqrt</code>, <code>floor</code>, <code>ceil</code>, <code>round</code>, <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>log</code>, <code>exp</code>, <code>PI</code>, <code>E</code>, <code>INF</code></td></tr>
+    <tr><td><code>system.io</code></td><td><code>print</code>, <code>println</code>, <code>eprint</code>, <code>eprintln</code>, <code>panic</code> — part of the prelude, so available without a <code>use</code></td></tr>
+    <tr><td><code>system.string</code></td><td>String class with intrinsics — part of the prelude</td></tr>
+    <tr><td><code>system.math</code></td><td>The numeric functions listed under <a href="#math-module"><code>system.math</code></a>, the <code>Real</code> and <code>Integer</code> type sets, <code>PI</code>, <code>E</code>, <code>INF</code></td></tr>
+    <tr><td><code>system.memory</code></td><td>The <code>Cloneable</code> trait</td></tr>
+    <tr><td><code>system.process</code></td><td><code>exit</code></td></tr>
     <tr><td><code>system.result</code></td><td><code>Result&lt;T, E&gt;</code> with <code>is_ok</code>, <code>is_err</code>, <code>unwrap_or</code></td></tr>
     <tr><td><code>system.testing</code></td><td><code>assert</code>, <code>assert_eq</code>, <code>assert_ne</code>, <code>assert_panics</code></td></tr>
     <tr><td><code>system.collections.array</code></td><td>Array methods + <code>Queryable</code>/<code>Transformable</code>/<code>Foldable</code>/<code>Sequenced</code> traits</td></tr>
@@ -674,8 +705,10 @@ make build</code></pre>
     <tr><td><code>system.text</code></td><td><code>Regex</code>, <code>Match</code> — <code>compile</code>, <code>matches</code>, <code>find</code>, <code>find_all</code>, <code>replace</code></td></tr>
     <tr><td><code>system.json</code></td><td><code>Json</code>, <code>JsonError</code> — <code>parse</code>, <code>to_string</code>, <code>get</code>, <code>at</code>, typed accessors</td></tr>
     <tr><td><code>system.fs</code></td><td><code>Fs</code>, <code>FsError</code> — files and directories</td></tr>
-    <tr><td><code>system.os</code></td><td><code>Env</code>, <code>Args</code>, <code>platform</code>, <code>exit</code></td></tr>
+    <tr><td><code>system.os</code></td><td><code>Env</code>, <code>Args</code>, <code>platform</code></td></tr>
     <tr><td><code>system.time</code></td><td><code>Clock</code>, <code>Instant</code>, <code>Duration</code></td></tr>
+    <tr><td><code>system.gpu</code></td><td>GPU telemetry counters and <code>is_gpu_available</code> — see the <a href="{{ '/docs/gpu/' | relative_url }}">GPU guide</a></td></tr>
+    <tr><td><code>system.collections.tensor</code></td><td><code>Tensor</code> — see the GPU guide</td></tr>
   </tbody>
 </table>
 
@@ -687,7 +720,7 @@ make build</code></pre>
 
 <h3>Error detection</h3>
 <ul>
-  <li><strong>Namespace collisions</strong> — Importing two modules that export the same name produces a compile error with suggestions for resolution (e.g., using aliased imports).</li>
+  <li><strong>Namespace collisions</strong> — Importing two modules that export the same name produces a compile error (<code>MER_IMP_002</code>) suggesting a selective import such as <code>use local.b.{name}</code>.</li>
   <li><strong>Circular dependencies</strong> — If module <code>a.mi</code> imports <code>b.mi</code> and <code>b.mi</code> imports <code>a.mi</code>, the compiler reports the circular import chain with clear diagnostics.</li>
 </ul>
 
@@ -719,10 +752,11 @@ make build</code></pre>
     <tr><td><code>@test</code></td><td>Function</td><td>—</td><td>Marks the function for discovery by <code>miri test</code>.</td></tr>
     <tr><td><code>@ignore</code></td><td>Function</td><td>Required</td><td>Skips the test and reports the reason. Requires <code>@test</code>.</td></tr>
     <tr><td><code>@xfail</code></td><td>Function</td><td>Required</td><td>The test is expected to fail. Requires <code>@test</code>.</td></tr>
+    <tr><td><code>@diverges</code></td><td>Function</td><td>—</td><td>The function never returns: every path leaves through another <code>@diverges</code> function (<code>panic</code> and <code>exit</code> carry the mark), so a call to it may end a <code>match</code> arm or <code>if</code> branch read as a value.</td></tr>
   </tbody>
 </table>
 
-<p>Applying an attribute to the wrong kind of declaration, omitting a required argument, or passing one where none is accepted are all errors as well — as is using <code>@ignore</code> or <code>@xfail</code> without the <code>@test</code> they depend on.</p>
+<p>The standard library uses further attributes of the same closed set to describe its runtime functions to the compiler; they are not meant for user code. Applying an attribute to the wrong kind of declaration, omitting a required argument, or passing one where none is accepted are all errors as well — as is using <code>@ignore</code> or <code>@xfail</code> without the <code>@test</code> they depend on.</p>
 
 <!-- The miri test Runner -->
 <h2 id="test-runner">The <code>miri test</code> Runner</h2>
@@ -759,7 +793,7 @@ test result: ok. 3 passed; 0 failed; 1 ignored</code></pre>
 
 <!-- Memory Diagnostics -->
 <h2 id="diagnostics">Memory Diagnostics</h2>
-<p>Miri manages memory for you, which means a reference-counting mistake is a compiler bug rather than yours. These tools exist to catch such bugs — they are how the standard library above was brought to a provably leak-free state, and running your own program under them costs you nothing but a rebuild.</p>
+<p>Miri manages memory for you, which means a reference-counting mistake is a compiler bug rather than yours. These tools exist to catch such bugs — they are how the standard library above was brought to a provably leak-free state. The environment variables are read by the runtime of an ordinary build; a <code>--release</code> build compiles these checks out, so run them on a default build.</p>
 
 <table>
   <thead>
@@ -767,7 +801,9 @@ test result: ok. 3 passed; 0 failed; 1 ignored</code></pre>
   </thead>
   <tbody>
     <tr><td>Shadow heap</td><td><code>MIRI_HEAP_GUARD=1</code></td><td>An ASan-style shadow heap that traps use-after-free and double-free at the moment they happen, and attributes each leak to the allocation site. Silent on a correct program.</td></tr>
+    <tr><td>Leak check</td><td><code>MIRI_LEAK_CHECK=1</code></td><td>Checks at exit that every allocation was freed, and reports the ones that were not. Silent on a correct program.</td></tr>
     <tr><td>Allocation count</td><td><code>MIRI_ALLOC_COUNT=1</code></td><td>Exact allocation totals for the run, split by category, so a change in allocation behaviour is measurable rather than guessed at.</td></tr>
+    <tr><td>RC statistics</td><td><code>MIRI_RC_STATS=1</code></td><td>Prints, at exit, how many reference-count increments, releases and copy-on-write copies the program performed.</td></tr>
     <tr><td>RC verifier</td><td><code>--verify-mir</code></td><td>A path-sensitive check of the reference-counting invariants after reference counts are inserted. Reports any imbalance as a hard error.</td></tr>
   </tbody>
 </table>
@@ -776,16 +812,21 @@ test result: ok. 3 passed; 0 failed; 1 ignored</code></pre>
 
 <!-- What's Next -->
 <h2 id="whats-next">What's Next</h2>
-<p>You've covered the core language available in Miri v0.6.0-beta.4. The headline of this release is the
-  <strong>extended standard library</strong>: <code>system.fs</code>, <code>system.os</code> and
-  <code>system.time</code> for capability-scoped access to the outside world, regular expressions in
-  <code>system.text</code>, a pure-Miri JSON parser in <code>system.json</code>, and <code>Queue</code> and
-  <code>Stack</code> — together with a closed attribute set, the native <code>miri test</code> runner, and
-  memory diagnostics that keep the whole library provably leak-free.</p>
-<p>Nothing in that library panics, and none of it hands back a sentinel: <code>index_of</code> returns
+<p>You've covered the core language of Miri v0.7.0-beta.5, plus what has landed on <code>main</code> since. That
+  release is the <strong>Agent Contract</strong>: every diagnostic carries a stable <code>MER_*</code> code that
+  <code>miri explain</code> documents, every subcommand can answer in a versioned JSON envelope, and
+  <code>miri fix</code> applies the compiler's own repairs — see the
+  <a href="{{ '/docs/agents/' | relative_url }}">Miri for agents</a> guide. It also tightened the semantics: integer
+  overflow stops the program instead of wrapping, structs hold data only, and a store never narrows a number.
+  Since then, <code>main</code> has gained iterators and <code>Indexed</code>, generic methods, several bounds per
+  type parameter, f-string format specs, and the compile-time refusal of writes to captured values.</p>
+<p>Built on the previous release's <strong>extended standard library</strong> — <code>system.fs</code>,
+  <code>system.os</code>, <code>system.time</code>, regular expressions in <code>system.text</code>,
+  <code>system.json</code>, <code>Queue</code> and <code>Stack</code>, the native <code>miri test</code> runner and the
+  memory diagnostics — none of that library panics, and none of it hands back a sentinel: <code>index_of</code> returns
   <code>int?</code> rather than <code>-1</code>, and <code>pop</code> and <code>remove_at</code> return
   <code>T?</code> rather than trapping. The absent case is always a value you handle.</p>
-<p>The <strong>GPU preview</strong> from the previous release is unchanged and still current: device-resident
+<p>The <strong>GPU preview</strong> is still current: device-resident
   bindings (<code>gpu let</code> / <code>gpu var</code>), <code>forall</code> kernels, on-device reduction,
   shared memory, atomics, warp operations, vector types, and interactive <code>gpu frame</code> programs that
   compile to the browser via WebGPU — with no shader files and no FFI.</p>

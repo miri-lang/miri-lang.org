@@ -69,10 +69,13 @@ cd your-project &amp;&amp; miri skill install</code></pre>
   <code>--force</code> to replace it anyway.</p>
 
 <h3 id="setup-manual">Without the compiler on hand</h3>
-<p>The packs are plain Markdown files in the compiler repository, so you can also copy one directly:</p>
+<p>The packs are plain Markdown files in the compiler repository, so you can also copy one directly — though once
+  <code>miri</code> is installed, prefer <code>miri skill install</code>:</p>
 <pre><code>mkdir -p .claude/skills/miri-lang
 curl -o .claude/skills/miri-lang/SKILL.md \
   https://raw.githubusercontent.com/miri-lang/miri/main/skills/miri-lang/SKILL.md</code></pre>
-<p>The agent still needs <code>miri</code> on its <code>PATH</code> to run the loop.</p>
+<p>The agent still needs <code>miri</code> on its <code>PATH</code> to run the loop. A pack copied this way lacks
+  the header <code>miri skill install</code> writes, so a later install treats it as edited and leaves it alone
+  (<code>MER_BLD_014</code>); replace it once with <code>miri skill install --force</code>.</p>
 
 <!-- The Loop -->

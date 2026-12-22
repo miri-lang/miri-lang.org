@@ -9,7 +9,7 @@ fn sub(a int, b int) int
     a - b
 
 // Inline body
-fn greet(name string): print(f"Hello, {name}!")
+fn greet(name String): print(f"Hello, {name}!")
 
 fn main()
     let sum = add(10, 20)

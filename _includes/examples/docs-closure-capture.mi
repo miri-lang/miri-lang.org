@@ -1,0 +1,11 @@
+use system.io
+
+fn main()
+    var total = 0
+    // let bump = fn(): total += 1   // MER_TYP_090: the closure holds a copy
+
+    // Hand the state in and take the new value back instead.
+    let next = fn(n int) int: n + 1
+    total = next(total)
+    total = next(total)
+    println(f"{total}")              // 2

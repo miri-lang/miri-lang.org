@@ -69,8 +69,6 @@ use system.io
 let name = "Miri"
 println(f"Hello, {name}!")</pre>
   <pre data-name="GPU" data-file="gpu.mi" data-output="6.0 8.0 10.0 12.0">
-use system.gpu
-
 // gpu = device-resident; upload is visible at the binding
 gpu let a = [1.0, 2.0, 3.0, 4.0]
 gpu let b = [5.0, 6.0, 7.0, 8.0]
@@ -115,7 +113,6 @@ fn main()
   <pre data-name="Collections" data-file="collections.mi" data-output="Length: 4&#10;Alice: 95">
 use system.io
 use system.collections.list
-use system.collections.map
 
 // Dynamic list
 var items = List([1, 2, 3])
@@ -133,7 +130,7 @@ fn find(name String?)
         println(f"Found: {s}")
 
 fn main()
-    let val int? = 10
+    let val int? = Some(10)
 
     match val
         Some(n): println(f"got {n}")
@@ -247,16 +244,17 @@ struct Wrapper&lt;T&gt;
 
 fn main()
     println(f"{identity(42)}")
-    println(f"{identity("hello")}")
+    println(f"{identity('hello')}")
     let w = Wrapper&lt;int&gt;(value: 99)
     println(f"{w.value}")</pre>
-  <pre data-name="Modules" data-file="modules.mi" data-output="4">
+  <pre data-name="Modules" data-file="modules.mi" data-output="4.0&#10;3">
 use system.io
-use system.collections.list as L
+use system.math as m
+use system.collections.list.{List}
 
 fn main()
-    var items = L.List([1, 2, 3])
-    items.push(4)
+    println(f"{m.sqrt(16.0)}")
+    let items = List([1, 2, 3])
     println(f"{items.length()}")</pre>
   <pre data-name="Multi-File" data-file="main.mi" data-output="Hello, Alice">
 // models/user.mi
@@ -301,7 +299,7 @@ fn main()
       <div class="feature-card reveal">
         <div class="pix" data-px="0111001010111111101111111"></div>
         <h3>Memory Safety</h3>
-        <p>Invisible ownership with optimized reference counting. Copy-on-Write collections give value semantics with reference-pass speed. The only memory keyword you ever write is <code>out</code>.</p>
+        <p>Invisible ownership with optimized reference counting. Copy-on-Write collections give value semantics with reference-pass speed. The only ownership keyword you ever write is <code>out</code>.</p>
       </div>
       <div class="feature-card reveal">
         <div class="pix" data-px="0100000100000100010001000"></div>
@@ -329,7 +327,7 @@ fn main()
         <li><strong>Traits &amp; generics</strong> — default methods, monomorphized at compile time.</li>
         <li><strong>Classes &amp; inheritance</strong> — constructors, visibility, abstract classes, virtual dispatch.</li>
         <li><strong>First-class closures</strong> — capture by value; pass, store and return them.</li>
-        <li><strong>Batteries-included standard library</strong> — files, time, regex and JSON. Disk access is a capability you pass in, and nothing panics.</li>
+        <li><strong>Batteries-included standard library</strong> — files, time, regex and JSON. Disk access is a capability you pass in, and failures come back as values instead of panics.</li>
         <li><strong>Async &amp; parallelism</strong> <span class="soon-inline">coming soon</span> — async/await and parallel primitives.</li>
       </ul>
     </div>

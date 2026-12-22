@@ -1,5 +1,4 @@
 use system.io
-use system.gpu
 
 fn main()
     gpu let a = [0.0, 0.0, 0.0, 0.0]

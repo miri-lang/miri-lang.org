@@ -41,7 +41,7 @@
 - id: production-ready
   q: "Is Miri production ready?"
   a: >-
-    <p>No. Miri is in beta and not production ready. The current release is v0.6.0-beta.4, and there are no
+    <p>No. Miri is in beta and not production ready. The current release is v0.7.0-beta.5, and there are no
     prebuilt binaries yet — you install it by cloning the repository and building the compiler from source.
     Async and parallelism are unimplemented, WGSL/WebGPU is the only GPU backend, and Cranelift is the only CPU
     backend. Use it to explore the language, write kernels and file issues; do not put it under a production
@@ -93,17 +93,18 @@
     that runs in any WebGPU-capable browser, with <code>gpu frame</code> inputs wired to real pointer events. It
     is the same source that runs natively — no separate web port. Every demo in the
     <a href="/gpu-demos/">GPU Playground</a> is such a bundle, compiled from the program shown next to it.
-    64-bit scalar types are unavailable in browser bundles.</p>
+    Browser bundles store <code>i32</code>, <code>u32</code> and <code>f32</code> buffers only, so <code>f16</code>,
+    <code>f64</code> and vector buffers are native-only for now.</p>
 
 - id: garbage-collector
   q: "Does Miri have a garbage collector?"
   a: >-
-    <p>No, and you never write a memory annotation either. Primitives and small all-primitive structs are copied
-    bitwise; strings and collections are reference counted, with the IncRef and DecRef calls emitted by the
+    <p>No, and you never write a memory annotation either. Primitives, and small structs, tuples and enums made only of
+    them, are copied bitwise; strings and collections are reference counted, with the IncRef and DecRef calls emitted by the
     compiler. The compiler then infers which calls only lend a value and which locals borrow one the function
     already holds, and deletes the counter traffic those never needed, so idiomatic code compiles to
     straight-line allocation and drop. Assignment shares a buffer, the first mutation forks it, and
-    use-after-move is a compile error.</p>
+    using a resource (a type with a <code>drop</code> hook) after giving it away is a compile error.</p>
 
 - id: machine-learning
   q: "Can I use Miri for machine learning?"
@@ -112,7 +113,7 @@
     <code>Tensor&lt;T, Rank&gt;</code> in the standard library is the intended carrier for ML data reaching the
     device. It is not a training framework: there is no automatic differentiation, no optimizer library and no
     pretrained-model ecosystem, and cooperative-matrix (tensor core) instructions are unavailable until the
-    native backends land. <code>f16</code> is the smallest float today.</p>
+    native backends land. <code>f16</code> (on adapters that support it) is the smallest float today.</p>
 
 - id: standalone-language
   q: "Is Miri a standalone language or a library for another language?"

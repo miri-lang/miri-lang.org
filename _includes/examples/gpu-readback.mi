@@ -1,5 +1,3 @@
-use system.gpu
-
 gpu var arr = [0, 0, 0, 0, 0, 0, 0, 0]
 
 forall i in 0..8

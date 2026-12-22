@@ -1,14 +1,14 @@
 use system.io
 
-enum Result
+enum Response
     Ok(int)
     Error(String)
 
-fn handle(r Result)
+fn handle(r Response)
     match r
-        Result.Ok(n): println(f"Success: {n}")
-        Result.Error(msg): println(f"Error: {msg}")
+        Response.Ok(n): println(f"Success: {n}")
+        Response.Error(msg): println(f"Error: {msg}")
 
 fn main()
-    let r = Result.Ok(42)
+    let r = Response.Ok(42)
     handle(r)

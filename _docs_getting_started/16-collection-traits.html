@@ -35,6 +35,14 @@ pager_next:
   </tbody>
 </table>
 
+<h3>Iteration</h3>
+<p><code>for</code> walks any value whose type implements <code>Iterable&lt;T&gt;</code>, whose one method <code>iterator()</code> returns an <code>Iterator&lt;T&gt;</code> handing out an element per <code>next() T?</code> until <code>None</code>. A type implementing <code>Indexed&lt;T&gt;</code> — lists, arrays, strings, queues, stacks — is walked by position through <code>length()</code> and <code>element_at</code>, and a second loop variable is the index. Sets and maps walk through their iterator; for a map the second variable is the value. A class of your own joins in by implementing either trait.</p>
+
+{% capture ex_src %}{% include examples/docs-iterators.mi %}{% endcapture %}
+<pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
+
+<p>A loop walks the collection as it was when the loop began: a write to it inside its own loop copies it, and the loop goes on over the elements it started with.</p>
+
 <p><code>sum</code>, <code>min</code>, and <code>max</code> return <code>T?</code> — <code>None</code> on an empty collection, <code>Some(value)</code> otherwise. The standard library never traps on an empty input. Combine with <code>?? default</code> for a one-shot fallback.</p>
 
 <p><code>Map&lt;K, V&gt;</code> and <code>Set&lt;T&gt;</code> keep ad-hoc <code>map</code> / <code>filter</code> / <code>reduce</code> methods — they don't fit the generic <code>Self</code>-returning shape of the traits until associated types and generic methods land in a future release.</p>

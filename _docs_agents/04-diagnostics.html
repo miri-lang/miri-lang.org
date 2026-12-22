@@ -6,7 +6,7 @@ topic_id: diagnostics
 order: 4
 nav_title: Reading Diagnostics
 title: Reading Diagnostics — Miri Programming Language
-description: 'Without --format json, miri check prints errors for people:'
+description: Without --format json, miri check prints errors for people.
 og_image: /assets/og/docs.png
 permalink: /docs/agents/diagnostics/
 pager_prev:
@@ -23,8 +23,9 @@ group: The Tools
 {% include agents/run.html session="check-pretty" step=0 %}
 <p>With <code>--format json</code> it prints the same information as one JSON object on standard output. Every
   command that takes <code>--format json</code> — <code>check</code>, <code>build</code>, <code>run</code>,
-  <code>test</code>, <code>fix</code>, <code>explain</code>, <code>view</code>, <code>patch</code>, <code>skill</code> —
-  answers in this same shape, so an agent only learns to read it once.</p>
+  <code>test</code>, <code>fix</code>, <code>explain</code>, <code>view</code>, <code>patch</code>, <code>skill</code>,
+  <code>fmt</code>, <code>profile</code> — answers in this same shape (<code>miri dev --format json</code> streams one
+  such object per line as the file changes), so an agent only learns to read it once.</p>
 
 <p>The fields an agent needs most:</p>
 <ul>
@@ -33,7 +34,8 @@ group: The Tools
   <li><code>diagnostics</code> — one entry per problem, each with:
     <ul>
       <li><code>code</code> — a stable name such as <code>MER_TYP_042</code>. Pass it to <a href="{{ '/docs/agents/explain/' | relative_url }}"><code>miri explain</code></a> for the full rule.</li>
-      <li><code>line</code>, <code>column</code> and <code>length</code> — where the problem is, counted in characters from 1.</li>
+      <li><code>line</code>, <code>column</code> and <code>length</code> — where the problem is: <code>line</code> and <code>column</code> count characters from 1, and
+        <code>length</code> counts bytes.</li>
       <li><code>help</code> — one sentence on what to do instead.</li>
       <li><code>repair</code> — when present, the exact edits that fix it: byte offsets <code>start</code> and <code>end</code> in the file, and the <code>replacement</code> text. <code>miri fix</code> applies them for you, or an agent can apply them itself.</li>
       <li><code>fixSafety</code> — how safe the fix is to apply without a person looking (see <a href="{{ '/docs/agents/repairs/' | relative_url }}">Repairs</a>).</li>

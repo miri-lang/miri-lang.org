@@ -6,7 +6,7 @@ topic_id: whats-next
 order: 38
 nav_title: What's Next
 title: 'What''s Next: Getting Started — Miri Programming Language'
-description: You've covered the core language available in Miri v0.6.0-beta.4.
+description: You've covered the core language of Miri v0.7.0-beta.5, plus what has landed on main since.
 og_image: /assets/og/docs.png
 permalink: /docs/getting-started/whats-next/
 pager_prev:
@@ -18,16 +18,21 @@ pager_next:
 ---
 
 <h1>What's Next</h1>
-<p>You've covered the core language available in Miri v0.6.0-beta.4. The headline of this release is the
-  <strong>extended standard library</strong>: <code>system.fs</code>, <code>system.os</code> and
-  <code>system.time</code> for capability-scoped access to the outside world, regular expressions in
-  <code>system.text</code>, a pure-Miri JSON parser in <code>system.json</code>, and <code>Queue</code> and
-  <code>Stack</code> — together with a closed attribute set, the native <code>miri test</code> runner, and
-  memory diagnostics that keep the whole library provably leak-free.</p>
-<p>Nothing in that library panics, and none of it hands back a sentinel: <code>index_of</code> returns
+<p>You've covered the core language of Miri v0.7.0-beta.5, plus what has landed on <code>main</code> since. That
+  release is the <strong>Agent Contract</strong>: every diagnostic carries a stable <code>MER_*</code> code that
+  <code>miri explain</code> documents, every subcommand can answer in a versioned JSON envelope, and
+  <code>miri fix</code> applies the compiler's own repairs — see the
+  <a href="{{ '/docs/agents/' | relative_url }}">Miri for agents</a> guide. It also tightened the semantics: integer
+  overflow stops the program instead of wrapping, structs hold data only, and a store never narrows a number.
+  Since then, <code>main</code> has gained iterators and <code>Indexed</code>, generic methods, several bounds per
+  type parameter, f-string format specs, and the compile-time refusal of writes to captured values.</p>
+<p>Built on the previous release's <strong>extended standard library</strong> — <code>system.fs</code>,
+  <code>system.os</code>, <code>system.time</code>, regular expressions in <code>system.text</code>,
+  <code>system.json</code>, <code>Queue</code> and <code>Stack</code>, the native <code>miri test</code> runner and the
+  memory diagnostics — none of that library panics, and none of it hands back a sentinel: <code>index_of</code> returns
   <code>int?</code> rather than <code>-1</code>, and <code>pop</code> and <code>remove_at</code> return
   <code>T?</code> rather than trapping. The absent case is always a value you handle.</p>
-<p>The <strong>GPU preview</strong> from the previous release is unchanged and still current: device-resident
+<p>The <strong>GPU preview</strong> is still current: device-resident
   bindings (<code>gpu let</code> / <code>gpu var</code>), <code>forall</code> kernels, on-device reduction,
   shared memory, atomics, warp operations, vector types, and interactive <code>gpu frame</code> programs that
   compile to the browser via WebGPU — with no shader files and no FFI.</p>

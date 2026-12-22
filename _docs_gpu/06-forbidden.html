@@ -28,7 +28,7 @@ forall i in 0..8
 
 let v = arr[0]     // COMPILE ERROR: a per-element read would require a readback</code></pre>
 
-<p>The fix the compiler points to is to bulk-copy first (<code>let h = arr</code>), then index the host copy —
+<p>The error is <code>MER_TAR_006</code>. The fix the compiler points to is to bulk-copy first (<code>let h = arr</code>), then index the host copy —
   exactly the <a href="{{ '/docs/gpu/readback/' | relative_url }}">readback pattern</a> above. This keeps the readback cost visible at one
   line.</p>
 

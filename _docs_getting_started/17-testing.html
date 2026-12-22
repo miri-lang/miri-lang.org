@@ -6,7 +6,7 @@ topic_id: testing
 order: 17
 nav_title: Testing
 title: Testing — Miri Programming Language
-description: system.testing provides four assertion intrinsics.
+description: system.testing provides four assertion intrinsics — import it with use system.testing.
 og_image: /assets/og/docs.png
 permalink: /docs/getting-started/testing/
 pager_prev:
@@ -18,7 +18,7 @@ pager_next:
 ---
 
 <h1>Testing</h1>
-<p><code>system.testing</code> provides four assertion intrinsics. Each is lowered directly by the compiler — the abort path is synthesized at the call site, embedding the source <code>path:line</code> in the failure message.</p>
+<p><code>system.testing</code> provides four assertion intrinsics — import it with <code>use system.testing</code>. Each is lowered directly by the compiler — the abort path is synthesized at the call site, embedding the source <code>path:line</code> in the failure message.</p>
 
 {% capture ex_src %}{% include examples/docs-testing.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
@@ -35,7 +35,7 @@ pager_next:
   </tbody>
 </table>
 
-<p>A failed assertion aborts with <code>Runtime error: assertion failed at &lt;path&gt;:&lt;line&gt;: &lt;detail&gt;</code>. <code>assert_panics</code> uses a setjmp/longjmp catch frame so a Miri-level <code>panic(...)</code> inside the closure is caught and reported as a pass.</p>
+<p>A failed assertion aborts with <code>Runtime error: assertion failed at &lt;path&gt;:&lt;line&gt;:&lt;column&gt;: &lt;detail&gt;</code>. <code>assert_panics</code> uses a setjmp/longjmp catch frame so a Miri-level <code>panic(...)</code> inside the closure is caught and reported as a pass.</p>
 
 <p>The detail is rendered structurally rather than as an address, so a failure names the values that actually differ:</p>
 

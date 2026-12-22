@@ -1,0 +1,10 @@
+use system.io
+
+fn main()
+    let x = 3.14159
+    let n = 255
+    println(f"{x:.2f}")         // 3.14
+    println(f"[{n:6}]")         // [   255]
+    println(f"[{'ab':*^6}]")    // [**ab**]
+    println(f"{-5:04}")         // -005
+    println(f"{n:x} {n:08b}")   // ff 11111111

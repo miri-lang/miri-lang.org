@@ -18,7 +18,7 @@ pager_next:
 ---
 
 <h1><code>Result&lt;T, E&gt;</code></h1>
-<p>Fallible operations return <code>Result&lt;T, E&gt;</code> — an enum with two variants, <code>Ok(T)</code> and <code>Err(E)</code>. The compiler enforces <code>must_use</code> semantics: ignoring a <code>Result</code> value without inspecting it is a compile error, so fallible APIs cannot be silently dropped.</p>
+<p>Fallible operations return <code>Result&lt;T, E&gt;</code> — an enum with two variants, <code>Ok(T)</code> and <code>Err(E)</code>. The compiler enforces <code>must_use</code> semantics: calling a fallible function as a bare statement and discarding its <code>Result</code> is a compile error (<code>MER_OWN_004</code>), so fallible APIs cannot be silently dropped.</p>
 
 {% capture ex_src %}{% include examples/docs-result.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>

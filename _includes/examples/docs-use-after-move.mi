@@ -1,7 +1,7 @@
 use system.io
 
-// Resource types (those defining `fn drop(self)`) are tracked strictly.
-// Once you pass one to a function, you can't use it again.
+// Resource types (those defining `fn drop(self)`) have one owner.
+// A function that keeps one takes ownership; you can't use it again.
 class Connection
     public id int
 
@@ -11,16 +11,19 @@ class Connection
     fn drop(self)
         println(f"closing {self.id}")
 
-fn archive(c Connection)
+// Reads its argument: the call only lends `c`.
+fn log(c Connection)
+    println(f"using {c.id}")
+
+// Returns its argument: the call takes ownership.
+fn archive(c Connection) Connection
     println(f"archiving {c.id}")
+    return c
 
 fn main()
     let c = Connection(i: 1)
-    archive(c)
-    // archive(c)   // compile error: 'c' was consumed by 'archive'
-                    // and cannot be used again
-
-    // Need to call archive twice? Use `.clone()` to opt in to a copy
-    // (only available for Cloneable types — resource types are
-    // intentionally not Cloneable, because cloning a file handle is
-    // almost always a bug).
+    log(c)
+    log(c)                      // fine: `c` was only lent
+    let kept = archive(c)
+    // log(c)   // MER_OWN_003: 'c' was moved into 'archive'
+    kept.drop()                 // prints "closing 1"

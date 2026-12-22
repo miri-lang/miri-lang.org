@@ -33,8 +33,9 @@ pager_next:
     <tr><td><code>Args().length()</code></td><td><code>int</code></td><td>Number of command-line arguments.</td></tr>
     <tr><td><code>Args().element_at(index int)</code></td><td><code>String</code></td><td>One argument; <code>Args</code> is <code>Iterable&lt;String&gt;</code>, so <code>for..in</code> works.</td></tr>
     <tr><td><code>platform()</code></td><td><code>String</code></td><td>Free function naming the host: <code>macos</code>, <code>linux</code> or <code>windows</code>.</td></tr>
-    <tr><td><code>exit(code int)</code></td><td>—</td><td>Ends the process with a status code.</td></tr>
-  </tbody>
+      </tbody>
 </table>
+
+<p>To end the process early with a status code, call <code>exit(code int)</code> from <code>system.process</code>. A <code>main</code> declared <code>fn main() int</code> sets the status with its <code>return</code> value instead.</p>
 
 <!-- system.time -->

@@ -3,6 +3,7 @@ for i in 0..10
     print(f"{i}")
 
 // For loop over collection
+let items = ["a", "b", "c"]
 for item in items
     print(f"{item}")
 
@@ -12,8 +13,9 @@ while n > 0
     print(f"{n}")
     n -= 1
 
-// Infinite loop
+// Infinite loop, left with break
+var tries = 0
 forever
-    let input = read_line()
-    if input == "quit"
+    tries += 1
+    if tries == 3
         break

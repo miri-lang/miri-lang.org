@@ -31,9 +31,11 @@ group: Projects &amp; Tooling
     <tr><th>Module</th><th>Contents</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>system.io</code></td><td><code>print</code>, <code>println</code>, <code>eprint</code>, <code>eprintln</code></td></tr>
-    <tr><td><code>system.string</code></td><td>String class with intrinsics</td></tr>
-    <tr><td><code>system.math</code></td><td><code>abs</code>, <code>min</code>, <code>max</code>, <code>pow</code>, <code>sqrt</code>, <code>floor</code>, <code>ceil</code>, <code>round</code>, <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>log</code>, <code>exp</code>, <code>PI</code>, <code>E</code>, <code>INF</code></td></tr>
+    <tr><td><code>system.io</code></td><td><code>print</code>, <code>println</code>, <code>eprint</code>, <code>eprintln</code>, <code>panic</code> — part of the prelude, so available without a <code>use</code></td></tr>
+    <tr><td><code>system.string</code></td><td>String class with intrinsics — part of the prelude</td></tr>
+    <tr><td><code>system.math</code></td><td>The numeric functions listed under <a href="{{ '/docs/getting-started/math-module/' | relative_url }}"><code>system.math</code></a>, the <code>Real</code> and <code>Integer</code> type sets, <code>PI</code>, <code>E</code>, <code>INF</code></td></tr>
+    <tr><td><code>system.memory</code></td><td>The <code>Cloneable</code> trait</td></tr>
+    <tr><td><code>system.process</code></td><td><code>exit</code></td></tr>
     <tr><td><code>system.result</code></td><td><code>Result&lt;T, E&gt;</code> with <code>is_ok</code>, <code>is_err</code>, <code>unwrap_or</code></td></tr>
     <tr><td><code>system.testing</code></td><td><code>assert</code>, <code>assert_eq</code>, <code>assert_ne</code>, <code>assert_panics</code></td></tr>
     <tr><td><code>system.collections.array</code></td><td>Array methods + <code>Queryable</code>/<code>Transformable</code>/<code>Foldable</code>/<code>Sequenced</code> traits</td></tr>
@@ -45,8 +47,10 @@ group: Projects &amp; Tooling
     <tr><td><code>system.text</code></td><td><code>Regex</code>, <code>Match</code> — <code>compile</code>, <code>matches</code>, <code>find</code>, <code>find_all</code>, <code>replace</code></td></tr>
     <tr><td><code>system.json</code></td><td><code>Json</code>, <code>JsonError</code> — <code>parse</code>, <code>to_string</code>, <code>get</code>, <code>at</code>, typed accessors</td></tr>
     <tr><td><code>system.fs</code></td><td><code>Fs</code>, <code>FsError</code> — files and directories</td></tr>
-    <tr><td><code>system.os</code></td><td><code>Env</code>, <code>Args</code>, <code>platform</code>, <code>exit</code></td></tr>
+    <tr><td><code>system.os</code></td><td><code>Env</code>, <code>Args</code>, <code>platform</code></td></tr>
     <tr><td><code>system.time</code></td><td><code>Clock</code>, <code>Instant</code>, <code>Duration</code></td></tr>
+    <tr><td><code>system.gpu</code></td><td>GPU telemetry counters and <code>is_gpu_available</code> — see the <a href="{{ '/docs/gpu/' | relative_url }}">GPU guide</a></td></tr>
+    <tr><td><code>system.collections.tensor</code></td><td><code>Tensor</code> — see the GPU guide</td></tr>
   </tbody>
 </table>
 
@@ -58,7 +62,7 @@ group: Projects &amp; Tooling
 
 <h3>Error detection</h3>
 <ul>
-  <li><strong>Namespace collisions</strong> — Importing two modules that export the same name produces a compile error with suggestions for resolution (e.g., using aliased imports).</li>
+  <li><strong>Namespace collisions</strong> — Importing two modules that export the same name produces a compile error (<code>MER_IMP_002</code>) suggesting a selective import such as <code>use local.b.{name}</code>.</li>
   <li><strong>Circular dependencies</strong> — If module <code>a.mi</code> imports <code>b.mi</code> and <code>b.mi</code> imports <code>a.mi</code>, the compiler reports the circular import chain with clear diagnostics.</li>
 </ul>
 

@@ -24,7 +24,6 @@ benchmarks.html       /benchmarks/ — rendered from _data/bench/ (generated, se
 blog/, _posts/        The blog index and its posts; Atom at /feed.xml
 _layouts/             default (head, nav, footer, JSON-LD), docs, legal
 _includes/            nav, footer, schema.html (the entity graph), email/address helpers
-_data/features.yml    Homepage feature cards
 assets/
   css/style.css       The whole design system — one file, no preprocessor
   js/miri-demos.js    Loads and drives every compiled demo bundle

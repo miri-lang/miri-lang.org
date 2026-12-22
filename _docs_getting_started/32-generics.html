@@ -23,6 +23,13 @@ pager_next:
 {% capture ex_src %}{% include examples/docs-generics.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
 
-<p>Calling <code>identity(42)</code> and <code>identity("hello")</code> produces two separate compiled functions (<code>identity_int</code>, <code>identity_string</code>). Generic structs and classes work the same way — each unique instantiation gets its own compiled type.</p>
+<p>Calling <code>identity(42)</code> and <code>identity("hello")</code> produces two separate compiled functions (<code>identity$int</code>, <code>identity$String</code>). Generic structs and classes work the same way — each unique instantiation gets its own compiled type.</p>
+
+<p>A type parameter may be bounded — <code>T implements Comparable</code>, <code>T extends Animal</code>, or <code>T is Real</code> for a type set — and several bounds are joined with <code>and</code>. Inside the body the parameter has the methods and operators of every bound; a call whose type argument misses one is refused naming it (<code>MER_TYP_037</code>). A method may also declare type parameters of its own, bound from its arguments or written out at the call:</p>
+
+{% capture ex_src %}{% include examples/docs-generic-bounds.mi %}{% endcapture %}
+<pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
+
+<p>A comma separates type parameters, never bounds: <code>&lt;T implements Comparable, Hashable&gt;</code> would declare a second parameter named <code>Hashable</code>, which the compiler refuses (<code>MER_TYP_064</code>). Type arguments are invariant — a <code>List&lt;Dog&gt;</code> is not a <code>List&lt;Animal&gt;</code>.</p>
 
 <!-- Imports & Modules -->

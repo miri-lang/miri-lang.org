@@ -35,11 +35,14 @@ pager_next:
 
 <p>The runtime exposes counters so you can confirm the cost class of each line. After
   <code>gpu_reset_telemetry()</code>, the functions <code>gpu_uploads()</code>, <code>gpu_launches()</code>,
-  <code>gpu_readbacks()</code>, and <code>gpu_fences()</code> return the cumulative counts. The
-  <a href="{{ '/docs/gpu/cookbook/' | relative_url }}#cb-buffer-reuse">buffer-reuse recipe</a> below asserts them directly.</p>
+  <code>gpu_readbacks()</code>, and <code>gpu_fences()</code> return the counts since that reset, and
+  <code>gpu_releases()</code> counts device buffers freed. The
+  <a href="{{ '/docs/gpu/cookbook/' | relative_url }}#cb-buffer-reuse">buffer-reuse recipe</a> below asserts them directly. (A <code>.reduce</code> call also
+  registers one small upload of its own, even on a buffer already resident.)</p>
 
 <p>Two properties keep repeated launches cheap: a device buffer is <strong>persistent</strong> — uploaded once,
   reused by every subsequent kernel until the binding leaves scope (it is freed at scope exit) — and a
-  <code>gpu let b = g</code> move transfers the device handle without copying.</p>
+  <code>gpu let b = g</code> move transfers the device handle without copying. After a move the original name is
+  gone: reading <code>g</code> again is a use-after-move error (<code>MER_OWN_003</code>).</p>
 
 <!-- Forbidden pattern -->

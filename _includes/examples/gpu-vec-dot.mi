@@ -1,7 +1,4 @@
-use system.gpu
 use system.gpu.vector
-use system.math
-use system.collections.array
 
 fn main()
     gpu let ax = [1.0]

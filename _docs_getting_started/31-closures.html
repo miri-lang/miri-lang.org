@@ -25,4 +25,9 @@ pager_next:
 
 <p>At the ABI level, closures are represented as fat pointers <code>(fn_ptr, env_ptr)</code>. Captured variables are copied into an environment struct at the point of closure creation.</p>
 
+<p>Because a closure holds its own copy, and every call starts over from that copy, writing to a captured value would be silently lost — so it is a compile error (<code>MER_TYP_090</code>): assigning a captured binding, writing one of its elements or fields, calling a method that changes it, or passing it as an <code>out</code> argument. A closure's own parameters and locals are its own to write. For state that must last between calls, hand it in and take the new value back, or keep it in a class whose method you call on a <code>var</code>:</p>
+
+{% capture ex_src %}{% include examples/docs-closure-capture.mi %}{% endcapture %}
+<pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
+
 <!-- Generics -->

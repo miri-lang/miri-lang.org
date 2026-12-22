@@ -23,8 +23,8 @@ pager_next:
 {% capture ex_src %}{% include examples/docs-cloneable.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
 
-<p>All managed types (<code>String</code>, <code>List</code>, <code>Map</code>, <code>Array</code>, <code>Set</code>) implicitly implement <code>Cloneable</code>. User-defined classes get an auto-generated <code>__clone_TypeName</code> helper — primitives are copied bitwise, managed fields are recursively cloned. Resource types (those with <code>fn drop(self)</code>) intentionally do <em>not</em> implement <code>Cloneable</code>: copying a file handle or a network socket is almost always a bug.</p>
+<p>The managed standard types (<code>String</code>, <code>List</code>, <code>Map</code>, <code>Array</code>, <code>Set</code>) implement <code>Cloneable</code> out of the box. A class of your own opts in by declaring <code>implements Cloneable</code> and writing <code>fn clone() Self</code> itself — the compiler checks the method exists (<code>MER_TYP_057</code>) but does not generate it. The trait lives in <code>system.memory</code>, so a file that names <code>Cloneable</code> needs <code>use system.memory</code>. Resource types (those with <code>fn drop(self)</code>) intentionally do <em>not</em> implement <code>Cloneable</code>: copying a file handle or a network socket is almost always a bug.</p>
 
-<p><strong>When to reach for <code>.clone()</code>:</strong> when you need to keep using a managed value after passing it to a function that consumes it (see Use-After-Move below), or when you want to break aliasing eagerly to avoid a CoW copy later in a tight loop.</p>
+<p><strong>When to reach for <code>.clone()</code>:</strong> when you want to break sharing eagerly — to take the copy once, up front, rather than have a write fork the buffer later inside a tight loop.</p>
 
 <!-- Resource Types -->

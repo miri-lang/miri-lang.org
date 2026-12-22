@@ -29,7 +29,8 @@ pager_next:
 ← {"jsonrpc":"2.0","id":2,"result":{"schemaVersion":1,"ok":true,"command":"fix","diagnostics":[…]}}</code></pre>
 <p>Each method answers with exactly the JSON its command prints. The methods are <code>initialize</code>,
   <code>check</code>, <code>explain</code>, <code>fixApply</code>, <code>view</code>, <code>patch</code> and
-  <code>skillsGet</code>, and <code>$/cancelRequest</code> cancels one in flight. The full protocol is in
+  <code>skillsGet</code>, and <code>$/cancelRequest</code> withdraws a request that has not started yet (it answers
+  <code>-32800</code>); one already being compiled runs to completion. The full protocol is in
   <a href="https://github.com/miri-lang/miri/blob/main/docs/agent-protocol.md" target="_blank" rel="noopener">docs/agent-protocol.md</a>,
   and <a href="https://github.com/miri-lang/miri/blob/main/tools/agent_client.py" target="_blank" rel="noopener">tools/agent_client.py</a>
   is a small working client in Python.</p>

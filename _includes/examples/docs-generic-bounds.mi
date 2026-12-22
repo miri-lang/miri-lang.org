@@ -1,0 +1,24 @@
+use system.io
+use system.collections.list
+
+// Several bounds on one parameter are joined with `and`.
+fn largest<T implements Comparable and Hashable>(xs [T]) T?
+    var best T? = None
+    for x in xs
+        if let Some(b) = best
+            if x > b
+                best = Some(x)
+        else
+            best = Some(x)
+    return best
+
+// A method may declare its own type parameters.
+class Shelf
+    fn same<T>(x T) T
+        return x
+
+fn main()
+    println(f"{largest(List([3, 9, 4])) ?? 0}")   // 9
+    let s = Shelf()
+    println(f"{s.same(5)}")                 // 5
+    println(s.same<String>("five"))          // five

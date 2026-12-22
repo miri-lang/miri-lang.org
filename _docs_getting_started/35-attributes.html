@@ -34,9 +34,10 @@ pager_next:
     <tr><td><code>@test</code></td><td>Function</td><td>—</td><td>Marks the function for discovery by <code>miri test</code>.</td></tr>
     <tr><td><code>@ignore</code></td><td>Function</td><td>Required</td><td>Skips the test and reports the reason. Requires <code>@test</code>.</td></tr>
     <tr><td><code>@xfail</code></td><td>Function</td><td>Required</td><td>The test is expected to fail. Requires <code>@test</code>.</td></tr>
+    <tr><td><code>@diverges</code></td><td>Function</td><td>—</td><td>The function never returns: every path leaves through another <code>@diverges</code> function (<code>panic</code> and <code>exit</code> carry the mark), so a call to it may end a <code>match</code> arm or <code>if</code> branch read as a value.</td></tr>
   </tbody>
 </table>
 
-<p>Applying an attribute to the wrong kind of declaration, omitting a required argument, or passing one where none is accepted are all errors as well — as is using <code>@ignore</code> or <code>@xfail</code> without the <code>@test</code> they depend on.</p>
+<p>The standard library uses further attributes of the same closed set to describe its runtime functions to the compiler; they are not meant for user code. Applying an attribute to the wrong kind of declaration, omitting a required argument, or passing one where none is accepted are all errors as well — as is using <code>@ignore</code> or <code>@xfail</code> without the <code>@test</code> they depend on.</p>
 
 <!-- The miri test Runner -->

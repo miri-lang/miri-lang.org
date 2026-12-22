@@ -23,9 +23,9 @@ group: Memory &amp; Ownership
 
 <p>Under the hood, every value falls into one of three buckets:</p>
 <ul>
-  <li><strong>Auto-copy types</strong> — Primitives (<code>int</code>, <code>float</code>, <code>bool</code>) and small all-primitive structs (≤ 128 bytes) are copied bitwise on assignment. Zero overhead, no reference counting at all.</li>
+  <li><strong>Auto-copy types</strong> — Primitives (<code>int</code>, <code>float</code>, <code>bool</code>) and small structs, tuples, options and enums made only of such values (≤ 128 bytes in total) are copied bitwise on assignment. Zero overhead, no reference counting at all.</li>
   <li><strong>Managed types</strong> — Strings, collections (<code>List</code>, <code>Map</code>, <code>Array</code>, <code>Set</code>), and any struct or class with managed fields are tracked with reference counts. The compiler emits IncRef/DecRef instructions automatically — even for elements deep inside nested collections.</li>
-  <li><strong>Resource types</strong> — Any type that defines a <code>fn drop(self)</code> method. These are single-owner: aliasing is forbidden, and the compiler tracks them strictly so you cannot use one after passing it away.</li>
+  <li><strong>Resource types</strong> — Any class or enum that defines a <code>fn drop(self)</code> method. These are single-owner: assigning one moves it, and the compiler tracks them strictly so you cannot use one after giving it away.</li>
 </ul>
 
 <h3>Copy-on-Write: assignment shares, mutation forks</h3>

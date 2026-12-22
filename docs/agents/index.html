@@ -69,10 +69,10 @@ pager_next:
     <tr><td><a href="#loop">The loop</a></td><td>One short routine — check, fix, test — that the agent repeats until the code is clean.</td></tr>
     <tr><td><a href="#diagnostics"><code>miri check --format json</code></a></td><td>Every error and warning as JSON: a stable code, the exact place, a one-line <em>help</em>, and often a ready-made repair.</td></tr>
     <tr><td><a href="#repairs"><code>miri fix</code></a></td><td>Applies those repairs to the file in one call.</td></tr>
-    <tr><td><a href="#explain"><code>miri explain</code></a></td><td>Describes the rule behind any error code, with a before-and-after example.</td></tr>
+    <tr><td><a href="#explain"><code>miri explain</code></a></td><td>Describes the rule behind any error code, with a before-and-after example for every live code.</td></tr>
     <tr><td><a href="#view"><code>miri view</code></a></td><td>Answers “what can I call on this type?” and “what does this module offer?” from the real standard library.</td></tr>
-    <tr><td><a href="#tests"><code>miri test</code></a></td><td>Runs <code>@test</code> functions and reports each failure with the expected and actual values.</td></tr>
-    <tr><td><a href="#patch"><code>miri patch</code></a></td><td>Edits inside one function and refuses the edit if the file would stop compiling.</td></tr>
+    <tr><td><a href="#tests"><code>miri test</code></a></td><td>Runs <code>@test</code> functions and reports each failure with its line — and, for an <code>assert_eq</code>, the expected and actual values.</td></tr>
+    <tr><td><a href="#patch"><code>miri patch</code></a></td><td>Edits inside one function and refuses an edit that would add a new error to the file.</td></tr>
     <tr><td><a href="#skill-packs">Skill packs</a></td><td>Short guides the agent reads before writing Miri: the syntax, the traps, and the loop.</td></tr>
   </tbody>
 </table>
@@ -138,11 +138,14 @@ cd your-project &amp;&amp; miri skill install</code></pre>
   <code>--force</code> to replace it anyway.</p>
 
 <h3 id="setup-manual">Without the compiler on hand</h3>
-<p>The packs are plain Markdown files in the compiler repository, so you can also copy one directly:</p>
+<p>The packs are plain Markdown files in the compiler repository, so you can also copy one directly — though once
+  <code>miri</code> is installed, prefer <code>miri skill install</code>:</p>
 <pre><code>mkdir -p .claude/skills/miri-lang
 curl -o .claude/skills/miri-lang/SKILL.md \
   https://raw.githubusercontent.com/miri-lang/miri/main/skills/miri-lang/SKILL.md</code></pre>
-<p>The agent still needs <code>miri</code> on its <code>PATH</code> to run the loop.</p>
+<p>The agent still needs <code>miri</code> on its <code>PATH</code> to run the loop. A pack copied this way lacks
+  the header <code>miri skill install</code> writes, so a later install treats it as edited and leaves it alone
+  (<code>MER_BLD_014</code>); replace it once with <code>miri skill install --force</code>.</p>
 
 <!-- The Loop -->
 <h2 id="loop">The Loop</h2>
@@ -182,8 +185,9 @@ curl -o .claude/skills/miri-lang/SKILL.md \
 {% include agents/run.html session="check-pretty" step=0 %}
 <p>With <code>--format json</code> it prints the same information as one JSON object on standard output. Every
   command that takes <code>--format json</code> — <code>check</code>, <code>build</code>, <code>run</code>,
-  <code>test</code>, <code>fix</code>, <code>explain</code>, <code>view</code>, <code>patch</code>, <code>skill</code> —
-  answers in this same shape, so an agent only learns to read it once.</p>
+  <code>test</code>, <code>fix</code>, <code>explain</code>, <code>view</code>, <code>patch</code>, <code>skill</code>,
+  <code>fmt</code>, <code>profile</code> — answers in this same shape (<code>miri dev --format json</code> streams one
+  such object per line as the file changes), so an agent only learns to read it once.</p>
 
 <p>The fields an agent needs most:</p>
 <ul>
@@ -192,7 +196,8 @@ curl -o .claude/skills/miri-lang/SKILL.md \
   <li><code>diagnostics</code> — one entry per problem, each with:
     <ul>
       <li><code>code</code> — a stable name such as <code>MER_TYP_042</code>. Pass it to <a href="#explain"><code>miri explain</code></a> for the full rule.</li>
-      <li><code>line</code>, <code>column</code> and <code>length</code> — where the problem is, counted in characters from 1.</li>
+      <li><code>line</code>, <code>column</code> and <code>length</code> — where the problem is: <code>line</code> and <code>column</code> count characters from 1, and
+        <code>length</code> counts bytes.</li>
       <li><code>help</code> — one sentence on what to do instead.</li>
       <li><code>repair</code> — when present, the exact edits that fix it: byte offsets <code>start</code> and <code>end</code> in the file, and the <code>replacement</code> text. <code>miri fix</code> applies them for you, or an agent can apply them itself.</li>
       <li><code>fixSafety</code> — how safe the fix is to apply without a person looking (see <a href="#repairs">Repairs</a>).</li>
@@ -207,11 +212,13 @@ curl -o .claude/skills/miri-lang/SKILL.md \
   write it. Without <code>--apply</code> it only shows what it would do:</p>
 {% include agents/run.html session="fix-preview" step=0 %}
 <p><code>miri fix FILE --apply --yes</code> writes every repair in the file in one go. (<code>--yes</code> confirms
-  the write when there is no terminal to ask at, which is always the case for an agent.)</p>
+  the write when there is no terminal to ask at, which is always the case for an agent.) It is all or nothing: if
+  any repair in the file is one it may not apply on its own, it writes none of them and reports the refused ones
+  (<code>MER_BLD_002</code>), rather than leave the file half-repaired.</p>
 
 <h3 id="repairs-safety">How safe is a repair?</h3>
-<p>Every diagnostic code has a <code>fixSafety</code> level. <code>miri fix --apply</code> writes the first three on
-  its own and refuses the rest unless you add <code>--allow-risky</code>:</p>
+<p>Every diagnostic code has a <code>fixSafety</code> level. <code>miri fix --apply</code> accepts the first three on
+  its own; a repair at any of the others needs <code>--allow-risky</code>, and without it the whole run is refused:</p>
 <table>
   <thead><tr><th>Level</th><th>Meaning</th><th>Applied by default</th></tr></thead>
   <tbody>
@@ -219,7 +226,7 @@ curl -o .claude/skills/miri-lang/SKILL.md \
     <tr><td><code>behavior-preserving</code></td><td>Changes the text, not what the program does.</td><td>yes</td></tr>
     <tr><td><code>local-edit</code></td><td>Changes one spot, and nothing outside it can notice.</td><td>yes</td></tr>
     <tr><td><code>api-changing</code></td><td>Changes something other code relies on, such as a parameter name callers can pass by name.</td><td>no</td></tr>
-    <tr><td><code>target-changing</code></td><td>Changes where or how the program runs, such as moving data to the GPU or narrowing a number.</td><td>no</td></tr>
+    <tr><td><code>target-changing</code></td><td>Changes where or how the program runs, such as moving data to the GPU.</td><td>no</td></tr>
     <tr><td><code>requires-human-review</code></td><td>Plausible, but a person should look first.</td><td>no</td></tr>
   </tbody>
 </table>
@@ -288,7 +295,8 @@ curl -o .claude/skills/miri-lang/SKILL.md \
 ← {"jsonrpc":"2.0","id":2,"result":{"schemaVersion":1,"ok":true,"command":"fix","diagnostics":[…]}}</code></pre>
 <p>Each method answers with exactly the JSON its command prints. The methods are <code>initialize</code>,
   <code>check</code>, <code>explain</code>, <code>fixApply</code>, <code>view</code>, <code>patch</code> and
-  <code>skillsGet</code>, and <code>$/cancelRequest</code> cancels one in flight. The full protocol is in
+  <code>skillsGet</code>, and <code>$/cancelRequest</code> withdraws a request that has not started yet (it answers
+  <code>-32800</code>); one already being compiled runs to completion. The full protocol is in
   <a href="https://github.com/miri-lang/miri/blob/main/docs/agent-protocol.md" target="_blank" rel="noopener">docs/agent-protocol.md</a>,
   and <a href="https://github.com/miri-lang/miri/blob/main/tools/agent_client.py" target="_blank" rel="noopener">tools/agent_client.py</a>
   is a small working client in Python.</p>

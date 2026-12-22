@@ -2,7 +2,7 @@ use system.io
 
 // Option type: might be absent
 let x int? = None
-let y int? = 42
+let y int? = Some(42)
 
 // Unwrap with if let
 if let Some(val) = y

@@ -15,5 +15,6 @@ class FileHandle
 fn main()
     let f = FileHandle(p: "config.toml")
     println("doing work...")
-    // f goes out of scope here — `drop` fires automatically.
-    // No manual .close() needed.
+    f.drop()   // releases it here: prints "closed config.toml"
+    // Left out, `drop` would still run when `f` goes out of scope, but
+    // the compiler warns (MER_OWN_001) about a resource never consumed.

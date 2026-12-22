@@ -18,7 +18,7 @@ pager_next:
 ---
 
 <h1>Resource Types &amp; <code>fn drop(self)</code></h1>
-<p>Some values represent things in the outside world — open files, sockets, GPU buffers, lock guards — and need explicit cleanup. Miri's answer is the <code>fn drop(self)</code> method. Defining one on a class or struct turns it into a <em>resource type</em>:</p>
+<p>Some values represent things in the outside world — open files, sockets, GPU buffers, lock guards — and need explicit cleanup. Miri's answer is the <code>fn drop(self)</code> method. Defining one on a class or enum turns it into a <em>resource type</em> (a struct holds data only and may not declare one):</p>
 
 {% capture ex_src %}{% include examples/docs-drop.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
@@ -27,7 +27,8 @@ pager_next:
   <li>Miri guarantees <code>drop</code> runs <strong>exactly once</strong> when the value's lifetime ends.</li>
   <li>Resource types are <strong>single-owner</strong> — they cannot be shared via reference counting and they do not participate in Copy-on-Write.</li>
   <li>Resource types are intentionally not <code>Cloneable</code> — most external resources cannot be meaningfully duplicated.</li>
-  <li>Aliasing a resource (<code>var alias = original</code>) consumes the original, just like passing it to a function.</li>
+  <li>Aliasing a resource (<code>var alias = original</code>) moves it: the original name cannot be used afterwards.</li>
+  <li>A resource that is never explicitly consumed still has its <code>drop</code> run at the end of its owner's scope, but the compiler warns (<code>MER_OWN_001</code>) because a forgotten resource is usually a bug. Call <code>value.drop()</code> to release it where you mean to.</li>
 </ul>
 
 <p>This is how Miri delivers RAII without manual <code>.close()</code> calls and without exception-handling ceremony.</p>

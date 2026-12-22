@@ -1,4 +1,4 @@
-fn describe_number(n int) string
+fn describe_number(n int) String
     match n
         0
             return "zero"

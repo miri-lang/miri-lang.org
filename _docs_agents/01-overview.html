@@ -28,10 +28,10 @@ group: Start Here
     <tr><td><a href="{{ '/docs/agents/loop/' | relative_url }}">The loop</a></td><td>One short routine — check, fix, test — that the agent repeats until the code is clean.</td></tr>
     <tr><td><a href="{{ '/docs/agents/diagnostics/' | relative_url }}"><code>miri check --format json</code></a></td><td>Every error and warning as JSON: a stable code, the exact place, a one-line <em>help</em>, and often a ready-made repair.</td></tr>
     <tr><td><a href="{{ '/docs/agents/repairs/' | relative_url }}"><code>miri fix</code></a></td><td>Applies those repairs to the file in one call.</td></tr>
-    <tr><td><a href="{{ '/docs/agents/explain/' | relative_url }}"><code>miri explain</code></a></td><td>Describes the rule behind any error code, with a before-and-after example.</td></tr>
+    <tr><td><a href="{{ '/docs/agents/explain/' | relative_url }}"><code>miri explain</code></a></td><td>Describes the rule behind any error code, with a before-and-after example for every live code.</td></tr>
     <tr><td><a href="{{ '/docs/agents/view/' | relative_url }}"><code>miri view</code></a></td><td>Answers “what can I call on this type?” and “what does this module offer?” from the real standard library.</td></tr>
-    <tr><td><a href="{{ '/docs/agents/tests/' | relative_url }}"><code>miri test</code></a></td><td>Runs <code>@test</code> functions and reports each failure with the expected and actual values.</td></tr>
-    <tr><td><a href="{{ '/docs/agents/patch/' | relative_url }}"><code>miri patch</code></a></td><td>Edits inside one function and refuses the edit if the file would stop compiling.</td></tr>
+    <tr><td><a href="{{ '/docs/agents/tests/' | relative_url }}"><code>miri test</code></a></td><td>Runs <code>@test</code> functions and reports each failure with its line — and, for an <code>assert_eq</code>, the expected and actual values.</td></tr>
+    <tr><td><a href="{{ '/docs/agents/patch/' | relative_url }}"><code>miri patch</code></a></td><td>Edits inside one function and refuses an edit that would add a new error to the file.</td></tr>
     <tr><td><a href="{{ '/docs/agents/skill-packs/' | relative_url }}">Skill packs</a></td><td>Short guides the agent reads before writing Miri: the syntax, the traps, and the loop.</td></tr>
   </tbody>
 </table>

@@ -1,4 +1,3 @@
-use system.gpu
 use system.collections.array
 
 gpu let a = [1.0, 2.0, 3.0, 4.0]

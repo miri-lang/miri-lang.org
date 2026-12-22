@@ -68,6 +68,10 @@ def strip_tags(fragment):
 
 def make_description(text):
     text = text.strip()
+    # A paragraph that introduces a code block ends in a colon; as a standalone
+    # meta description it reads as cut off, so end it as a sentence instead.
+    if text.endswith(":"):
+        text = text[:-1].rstrip() + "."
     m = re.match(r"^(.{40,200}?[.!?])(\s|$)", text)
     if m and len(m.group(1)) <= 165:
         return m.group(1)

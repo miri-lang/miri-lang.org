@@ -120,18 +120,22 @@ gpu var d = [0.0, 0.0, 0.0, 0.0]   // device-resident, mutable</code></pre>
     <tr><td><code>let h = g</code></td><td>Copy a device buffer back to the host</td><td>Fence + readback</td></tr>
     <tr><td><code>gpu let b = g</code></td><td>Move a device buffer to a new binding</td><td>Free — the device handle transfers, no copy</td></tr>
     <tr><td><code>g.slice(a..b)</code></td><td>Partial readback of <code>[a, b)</code></td><td>Fence + readback</td></tr>
-    <tr><td><code>g.reduce(init, op)</code></td><td>On-device tree reduction to a scalar</td><td>Kernel launch</td></tr>
+    <tr><td><code>g.reduce(init, op)</code></td><td>On-device tree reduction to a scalar</td><td>Kernel launch, plus a one-value fence + readback when the result lands on the host</td></tr>
   </tbody>
 </table>
 
 <h3>What may be device-resident</h3>
 <p>A type can be bound with <code>gpu</code> only if it implements the <code>Accelerable</code> capability trait.
   The standard library ships impls for <code>Array&lt;T, N&gt;</code> and <code>List&lt;T&gt;</code> over the
-  accelerable scalars — <code>int</code>, <code>i32</code>, <code>i64</code>, <code>u32</code>, <code>u64</code>,
-  <code>f16</code>, <code>f32</code>, <code>f64</code>, <code>bool</code> — plus the
-  <a href="#vectors">vector types</a>, <a href="#tensor"><code>Tensor</code></a>, and user structs declared
-  <code>implements Accelerable</code>. <code>String</code>, <code>Map</code>, <code>Set</code>, and function
-  values are not accelerable. Binding one with <code>gpu</code> is a compile error that names the missing
+  accelerable scalars — <code>int</code>, <code>i8</code>, <code>i16</code>, <code>i32</code>, <code>i64</code>,
+  <code>u8</code>, <code>u16</code>, <code>u32</code>, <code>u64</code>, <code>f16</code>, <code>f32</code>,
+  <code>f64</code> (the 64-bit integers cross to the device as 32-bit lanes — see
+  <a href="#scalars">Scalar widths</a>) — plus the <a href="#vectors">vector types</a>,
+  <a href="#tensor"><code>Tensor</code></a>, user structs whose fields are all accelerable (no marker needed — a
+  struct holds data only and cannot declare a trait), and classes declared <code>implements Accelerable</code>.
+  <code>bool</code> is not a buffer element: a kernel may capture a <code>bool</code> scalar, but
+  <code>gpu let b = [true, false]</code> is refused. <code>String</code>, <code>Map</code>, <code>Set</code>, and
+  function values are not accelerable. Binding one with <code>gpu</code> is a compile error that names the missing
   trait.</p>
 
 <div class="note">
@@ -230,12 +234,15 @@ gpu forall i, j, k in 0..2, 0..2, 0..2  // 3D
 
 <p>The runtime exposes counters so you can confirm the cost class of each line. After
   <code>gpu_reset_telemetry()</code>, the functions <code>gpu_uploads()</code>, <code>gpu_launches()</code>,
-  <code>gpu_readbacks()</code>, and <code>gpu_fences()</code> return the cumulative counts. The
-  <a href="#cb-buffer-reuse">buffer-reuse recipe</a> below asserts them directly.</p>
+  <code>gpu_readbacks()</code>, and <code>gpu_fences()</code> return the counts since that reset, and
+  <code>gpu_releases()</code> counts device buffers freed. The
+  <a href="#cb-buffer-reuse">buffer-reuse recipe</a> below asserts them directly. (A <code>.reduce</code> call also
+  registers one small upload of its own, even on a buffer already resident.)</p>
 
 <p>Two properties keep repeated launches cheap: a device buffer is <strong>persistent</strong> — uploaded once,
   reused by every subsequent kernel until the binding leaves scope (it is freed at scope exit) — and a
-  <code>gpu let b = g</code> move transfers the device handle without copying.</p>
+  <code>gpu let b = g</code> move transfers the device handle without copying. After a move the original name is
+  gone: reading <code>g</code> again is a use-after-move error (<code>MER_OWN_003</code>).</p>
 
 <!-- Forbidden pattern -->
 <h2 id="forbidden">The forbidden pattern — element cross-read</h2>
@@ -249,7 +256,7 @@ forall i in 0..8
 
 let v = arr[0]     // COMPILE ERROR: a per-element read would require a readback</code></pre>
 
-<p>The fix the compiler points to is to bulk-copy first (<code>let h = arr</code>), then index the host copy —
+<p>The error is <code>MER_TAR_006</code>. The fix the compiler points to is to bulk-copy first (<code>let h = arr</code>), then index the host copy —
   exactly the <a href="#readback">readback pattern</a> above. This keeps the readback cost visible at one
   line.</p>
 
@@ -261,7 +268,7 @@ let v = arr[0]     // COMPILE ERROR: a per-element read would require a readback
 
 <pre><code class="language-miri">gpu fn scale(src Array&lt;f32, 1024&gt;, dst out Array&lt;f32, 1024&gt;)
     let i = kernel.global_idx.x
-    if i &lt; src.length()
+    if i &lt; 1024
         dst[i] = src[i] * 2.0
 
 fn main()
@@ -405,40 +412,48 @@ fn main()
   (<code>use system.gpu.vector</code>) are value types with <code>.x/.y/.z/.w</code> component fields. Inside
   kernels they compile to native WGSL vectors, and the vector builtins — <code>dot</code>, <code>length</code>,
   <code>normalize</code>, <code>cross</code>, <code>reflect</code>, <code>mix</code> — plus scalar broadcast
-  (<code>v * 2.0</code>) compile to the hardware's vector instructions:</p>
+  (<code>v * 2.0</code>) compile to the hardware's vector instructions. Vector-by-vector arithmetic
+  (<code>a + b</code> on two <code>Vec3</code>s) is not supported yet — combine components, or use the builtins.
+  <code>mix</code> comes from <code>system.math</code>, so import it too:</p>
 
 {% capture ex_src %}{% include examples/gpu-vec-dot.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
 <p>Output: <code>2.0</code>. Arrays of vectors store their elements inline with std430 layout
   (<code>Array&lt;Vec3&lt;f32&gt;, N&gt;</code> has 16-byte stride), so a buffer of vectors round-trips
-  host → GPU → host bit-exactly for <code>f32</code>, <code>i32</code>, and <code>u32</code> elements. 64-bit
-  vector components are rejected — WGSL has no portable 64-bit vectors. The type checker enforces dimensions and
+  host → GPU → host bit-exactly for <code>f32</code>, <code>i32</code>, and <code>u32</code> elements. A vector
+  with 64-bit components is fine on the host but cannot be made gpu-resident or used in a kernel — WGSL has no
+  portable 64-bit vectors. Browser bundles do not carry vector buffers yet. The type checker enforces dimensions and
   element types: <code>cross</code> is <code>Vec3</code>-only, integer <code>normalize</code> is an error.</p>
 
-<p>The <a href="{{ '/gpu-demos/raymarch/' | relative_url }}">Raymarch</a>,
-  <a href="{{ '/gpu-demos/blackhole/' | relative_url }}">Black Hole</a>, and
-  <a href="{{ '/gpu-demos/wormhole/' | relative_url }}">Wormhole</a> demos are built on <code>Vec3</code> math.</p>
 
 <!-- Scalars -->
 <h2 id="scalars">Scalar widths &amp; <code>f16</code></h2>
-<p>Kernels support <code>i32</code>, <code>u32</code>, <code>f32</code>, and <code>f16</code> natively on every
-  adapter. Half precision works end-to-end on the device:</p>
+<p>Kernels compute in <code>i32</code>, <code>u32</code> and <code>f32</code> on every adapter, and in
+  <code>f16</code> on adapters with the <code>SHADER_F16</code> feature (one without it refuses the kernel before
+  dispatch). <code>f16</code> is a device-only type: it has no host representation, so an <code>f16</code> buffer
+  is computed on the device but cannot be read back into a host binding or interpolated, and browser bundles refuse
+  it:</p>
 
 <pre><code class="language-miri">gpu let a = Array&lt;f16, 4&gt;()
 gpu var dst = Array&lt;f16, 4&gt;()
 forall i in 0..4
     dst[i] = a[i] * 2.0        // float literals narrow to f16 automatically</code></pre>
 
-<p>64-bit scalars (<code>int</code>/<code>i64</code>, <code>u64</code>, <code>f64</code>) are gated on device
-  features: an adapter that supports them runs them natively. One that doesn't refuses the kernel
-  <em>before dispatch</em> with a clear message — never a silent truncation. Two guardrails back this up at
-  compile time: an <code>i64</code> value that provably exceeds the 32-bit range cannot be uploaded into a
-  narrow buffer, and float→int casts saturate identically on host and device.</p>
+<p>Device integers are 32-bit. <code>int</code> is the device's 32-bit default; an <code>int</code>,
+  <code>i64</code> or <code>u64</code> buffer crosses to the device as 32-bit lanes, range-checked on the way —
+  a value that provably exceeds the 32-bit range is a compile error (<code>MER_TAR_009</code>), never a silent
+  truncation. Arithmetic on an explicit <code>i64</code> inside a kernel is refused (<code>MER_TAR_002</code>),
+  because it would wrap at 32 bits. <code>f64</code> is gated on the <code>SHADER_F64</code> device feature: an
+  adapter that has it runs <code>f64</code> kernels natively, and one that doesn't refuses the kernel
+  <em>before dispatch</em> with a clear message. Float→int casts saturate identically on host and device.</p>
 
 <p><code>system.math</code> works inside kernels: <code>abs</code>, <code>min</code>, <code>max</code>,
   <code>pow</code>, <code>sqrt</code>, <code>floor</code>, <code>ceil</code>, <code>round</code>,
-  <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>tanh</code>, <code>atan2</code>,
-  <code>log</code>, <code>exp</code>, <code>step</code>, <code>clamp</code>, <code>mix</code>. Casts
+  <code>fract</code>, <code>sign</code>, <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>tanh</code>,
+  <code>atan2</code>, <code>log</code>, <code>log2</code>, <code>exp</code>, <code>exp2</code>, <code>step</code>,
+  <code>smoothstep</code>, <code>clamp</code>, <code>mix</code>, <code>sigmoid</code>, the noise helpers, and
+  <code>wrapping_add</code> / <code>wrapping_sub</code> / <code>wrapping_mul</code> for integer math that is
+  meant to wrap (plain operators stop the kernel on overflow). Casts
   (<code>x as f32</code>, <code>f as int</code>) convert between widths explicitly, and math-intrinsic results
   keep the width of their <code>f32</code> arguments — no accidental promotion to <code>f64</code> inside a
   kernel.</p>
@@ -465,11 +480,13 @@ println(f"{t.size()}")       // 6</code></pre>
 {% capture ex_src %}{% include examples/gpu-frame.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
 
-<p>A frame kernel reads one immutable buffer (<code>gpu let</code>) and writes mutable ones
-  (<code>gpu var</code>) — reading and writing the same buffer in one pass is a compile-time data-race error.
-  Multi-pass frame graphs nest ordered <code>gpu forall</code> passes inside a <code>gpu frame</code> block.
-  Each pass's read/write sets must be disjoint, and the compiler checks that per pass. The
-  <a href="{{ '/gpu-demos/life/' | relative_url }}">Game of Life</a> (5 passes) and
+<p>A frame kernel reads immutable buffers (<code>gpu let</code>) and writes mutable ones
+  (<code>gpu var</code>, at least one) — writing a <code>gpu let</code> is a compile error, and reading and
+  writing the same buffer is a compile-time data-race error. Multi-pass frame graphs nest ordered
+  <code>gpu forall</code> passes inside a <code>gpu frame</code> block. The race check spans the whole frame: a
+  buffer one pass writes cannot be read by another pass of the same frame, so state that flows from pass to pass
+  ping-pongs between two buffers (Game of Life's <code>state_a</code> / <code>state_b</code>). The
+  <a href="{{ '/gpu-demos/life/' | relative_url }}">Game of Life</a> (4 passes) and
   <a href="{{ '/gpu-demos/fluid/' | relative_url }}">Fluid</a> (pressure-solve chain) demos are the reference
   frame graphs.</p>
 
@@ -482,7 +499,7 @@ println(f"{t.size()}")       // 6</code></pre>
   </thead>
   <tbody>
     <tr><td><code>frame.time</code> / <code>frame.dt</code></td><td><code>f32</code></td><td>Seconds since start / since last frame</td></tr>
-    <tr><td><code>frame.index</code></td><td><code>i32</code></td><td>Frame counter</td></tr>
+    <tr><td><code>frame.index</code></td><td><code>int</code></td><td>Frame counter</td></tr>
     <tr><td><code>frame.mouse_x</code> / <code>frame.mouse_y</code></td><td><code>f32</code></td><td>Pointer position (normalized)</td></tr>
     <tr><td><code>frame.mouse_down</code></td><td><code>bool</code></td><td>Button state</td></tr>
     <tr><td><code>frame.drag_dx</code> / <code>frame.drag_dy</code></td><td><code>f32</code></td><td>Drag delta this frame</td></tr>
@@ -499,14 +516,15 @@ println(f"{t.size()}")       // 6</code></pre>
 
 <p>The bundle contains:</p>
 <ul>
-  <li><code>&lt;name&gt;.json</code> — the manifest: compiled WGSL kernels, buffer layouts, frame passes,
-    per-frame input layout, canvas size, and WGSL↔Miri source maps.</li>
+  <li><code>&lt;name&gt;.json</code> — the manifest: compiled WGSL kernels, buffer layouts and seed passes,
+    frame passes, the paint buffer, canvas size, and WGSL↔Miri source maps.</li>
   <li><code>miri-gpu.js</code> — the embeddable runtime. <code>mount(canvas, manifest)</code> boots the program
     on any WebGPU-capable browser, wiring <code>frame.*</code> inputs to real pointer events and presenting the
     paint buffer without a CPU round-trip.</li>
   <li><code>index.html</code> — a thin local-dev harness.</li>
   <li><code>miri-gpu-headless.js</code> — a Node/Deno headless runner for CI.</li>
-  <li>a native host binary of the same program, for running outside the browser.</li>
+  <li>a native host binary of the same program (and its object file), for running outside the browser, plus a
+    minimal <code>package.json</code>.</li>
 </ul>
 
 <p>Every demo in the <a href="{{ '/gpu-demos/' | relative_url }}">GPU Playground</a> is such a bundle, and the
@@ -515,7 +533,7 @@ println(f"{t.size()}")       // 6</code></pre>
 
 <!-- Cookbook -->
 <h2 id="cookbook">Cookbook</h2>
-<p>Each recipe below is verified by the compiler test suite. Copy one into a <code>.mi</code> file and run it
+<p>Each recipe below compiles and runs as shown. Copy one into a <code>.mi</code> file and run it
   with <code>miri run yourfile.mi</code>.</p>
 
 <h3 id="cb-vector-add">Vector add</h3>
@@ -617,13 +635,16 @@ println(f"{t.size()}")       // 6</code></pre>
 <p><code>abs</code>, <code>min</code>, <code>max</code>, <code>pow</code>, <code>sqrt</code>,
   <code>floor</code>, <code>ceil</code>, <code>round</code>, <code>sin</code>, <code>cos</code>,
   <code>tan</code>, <code>tanh</code>, <code>atan2</code>, <code>log</code>, <code>exp</code>,
-  <code>step</code>, <code>clamp</code>, <code>mix</code> — all usable inside kernels, width-preserving on
-  <code>f32</code>.</p>
+  <code>step</code>, <code>clamp</code>, <code>mix</code>, <code>fract</code>, <code>sign</code>,
+  <code>exp2</code>, <code>log2</code>, <code>smoothstep</code>, <code>sigmoid</code>, the noise helpers and the
+  <code>wrapping_*</code> integer ops — all usable inside kernels, width-preserving on <code>f32</code>.</p>
 
 <h3 id="api-telemetry">Telemetry</h3>
 <p><code>gpu_reset_telemetry()</code>, then <code>gpu_uploads()</code> / <code>gpu_launches()</code> /
-  <code>gpu_readbacks()</code> / <code>gpu_fences()</code> return cumulative counts — the executable form of the
-  <a href="#cost-classes">cost model</a>.</p>
+  <code>gpu_readbacks()</code> / <code>gpu_fences()</code> return the counts since the last reset, and
+  <code>gpu_releases()</code> the device buffers freed — the executable form of the
+  <a href="#cost-classes">cost model</a>. <code>is_gpu_available()</code> reports whether an adapter was
+  found.</p>
 
 <!-- WGSL limits -->
 <h2 id="limits">WGSL backend limits</h2>
@@ -636,7 +657,8 @@ println(f"{t.size()}")       // 6</code></pre>
     <tr><th>Feature</th><th>Behavior today</th></tr>
   </thead>
   <tbody>
-    <tr><td>Native <code>i64</code> / <code>u64</code> / <code>f64</code></td><td>Run on adapters that support them (checked before dispatch). Refused otherwise. Not available in browser bundles.</td></tr>
+    <tr><td>64-bit integers</td><td>Device integers are 32-bit: <code>int</code>/<code>i64</code>/<code>u64</code> buffers cross as range-checked 32-bit lanes, and <code>i64</code> arithmetic in a kernel is refused.</td></tr>
+    <tr><td><code>f64</code> / <code>f16</code></td><td>Run on adapters with <code>SHADER_F64</code> / <code>SHADER_F16</code> (checked before dispatch). Refused otherwise. Not available in browser bundles, which store <code>i32</code>, <code>u32</code> and <code>f32</code> elements only.</td></tr>
     <tr><td>Warp / subgroup ops</td><td>Run on adapters with subgroup support. Refused otherwise.</td></tr>
     <tr><td>64-bit atomics</td><td>Unavailable — <code>Atomic&lt;T&gt;</code> is 32-bit only.</td></tr>
     <tr><td>Cooperative matrix (tensor cores)</td><td>Unavailable until the native backends land.</td></tr>

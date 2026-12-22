@@ -7,8 +7,8 @@ use system.io.{print, println}
 // Module aliasing
 use system.collections.list as L
 
-// Multiple aliases in one statement
-use system.{io, collections.map as M}
+// Alias a selectively imported name
+use system.math.{sqrt as root}
 
 // Import from local project files
 use local.models.user

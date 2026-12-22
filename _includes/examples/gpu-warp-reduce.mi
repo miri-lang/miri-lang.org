@@ -1,4 +1,3 @@
-use system.gpu
 use system.collections.array
 
 gpu fn warp_reduce_sum(input Array<int, 32>, dst out Array<int, 1>)

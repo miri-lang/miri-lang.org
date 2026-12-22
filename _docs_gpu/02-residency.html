@@ -6,7 +6,7 @@ topic_id: residency
 order: 2
 nav_title: The Residency Surface
 title: The Residency Surface — Miri Programming Language
-description: 'A small set of forms covers the whole surface:'
+description: A small set of forms covers the whole surface.
 og_image: /assets/og/docs.png
 permalink: /docs/gpu/residency/
 pager_prev:
@@ -31,18 +31,22 @@ pager_next:
     <tr><td><code>let h = g</code></td><td>Copy a device buffer back to the host</td><td>Fence + readback</td></tr>
     <tr><td><code>gpu let b = g</code></td><td>Move a device buffer to a new binding</td><td>Free — the device handle transfers, no copy</td></tr>
     <tr><td><code>g.slice(a..b)</code></td><td>Partial readback of <code>[a, b)</code></td><td>Fence + readback</td></tr>
-    <tr><td><code>g.reduce(init, op)</code></td><td>On-device tree reduction to a scalar</td><td>Kernel launch</td></tr>
+    <tr><td><code>g.reduce(init, op)</code></td><td>On-device tree reduction to a scalar</td><td>Kernel launch, plus a one-value fence + readback when the result lands on the host</td></tr>
   </tbody>
 </table>
 
 <h3>What may be device-resident</h3>
 <p>A type can be bound with <code>gpu</code> only if it implements the <code>Accelerable</code> capability trait.
   The standard library ships impls for <code>Array&lt;T, N&gt;</code> and <code>List&lt;T&gt;</code> over the
-  accelerable scalars — <code>int</code>, <code>i32</code>, <code>i64</code>, <code>u32</code>, <code>u64</code>,
-  <code>f16</code>, <code>f32</code>, <code>f64</code>, <code>bool</code> — plus the
-  <a href="{{ '/docs/gpu/vectors/' | relative_url }}">vector types</a>, <a href="{{ '/docs/gpu/tensor/' | relative_url }}"><code>Tensor</code></a>, and user structs declared
-  <code>implements Accelerable</code>. <code>String</code>, <code>Map</code>, <code>Set</code>, and function
-  values are not accelerable. Binding one with <code>gpu</code> is a compile error that names the missing
+  accelerable scalars — <code>int</code>, <code>i8</code>, <code>i16</code>, <code>i32</code>, <code>i64</code>,
+  <code>u8</code>, <code>u16</code>, <code>u32</code>, <code>u64</code>, <code>f16</code>, <code>f32</code>,
+  <code>f64</code> (the 64-bit integers cross to the device as 32-bit lanes — see
+  <a href="{{ '/docs/gpu/scalars/' | relative_url }}">Scalar widths</a>) — plus the <a href="{{ '/docs/gpu/vectors/' | relative_url }}">vector types</a>,
+  <a href="{{ '/docs/gpu/tensor/' | relative_url }}"><code>Tensor</code></a>, user structs whose fields are all accelerable (no marker needed — a
+  struct holds data only and cannot declare a trait), and classes declared <code>implements Accelerable</code>.
+  <code>bool</code> is not a buffer element: a kernel may capture a <code>bool</code> scalar, but
+  <code>gpu let b = [true, false]</code> is refused. <code>String</code>, <code>Map</code>, <code>Set</code>, and
+  function values are not accelerable. Binding one with <code>gpu</code> is a compile error that names the missing
   trait.</p>
 
 <div class="note">

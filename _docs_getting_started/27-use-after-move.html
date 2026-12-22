@@ -6,7 +6,7 @@ topic_id: use-after-move
 order: 27
 nav_title: Use-After-Move
 title: Use-After-Move — Miri Programming Language
-description: Once you pass a resource to a function, the compiler refuses to let you use that variable again.
+description: Once a resource has been given away — to a function that keeps it, to another binding, or to .drop() — the compiler refuses to let you use that variable again.
 og_image: /assets/og/docs.png
 permalink: /docs/getting-started/use-after-move/
 pager_prev:
@@ -18,17 +18,17 @@ pager_next:
 ---
 
 <h1>Use-After-Move &amp; Escape Analysis</h1>
-<p>Once you pass a resource to a function, the compiler refuses to let you use that variable again. This is enforced statically — there is no runtime check, just a compile error.</p>
+<p>Once a resource has been given away — to a function that keeps it, to another binding, or to <code>.drop()</code> — the compiler refuses to let you use that variable again. This is enforced statically — there is no runtime check, just a compile error.</p>
 
 {% capture ex_src %}{% include examples/docs-use-after-move.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
 
-<p>The rule has two layers:</p>
+<p>The rule:</p>
 <ul>
-  <li><strong>Resource types</strong> are tracked strictly at every scope. Pass one to a function, store it in a field, or alias it via assignment, and the original binding is marked consumed. Any subsequent use is a compile error with diagnostic <code>E0110</code>.</li>
-  <li><strong>Managed types</strong> are tracked at the top level (script-style code) and inside function bodies via <em>escape analysis</em>. The compiler examines each callee's body to see whether your argument is just being read (a borrow) or genuinely escapes — returned, stored on the heap, or captured into a returned closure. Reads do not consume. Escapes do. The diagnostic explains the multi-hop chain that led to the move.</li>
+  <li><strong>A call lends its arguments.</strong> The compiler infers, over the whole program, which callees <em>keep</em> an argument — return it, store it, or capture it. A resource passed to a callee that only reads it is lent and is still yours afterwards; a resource passed to a callee that keeps it is consumed. Assigning a resource to another binding, returning it, or calling <code>.drop()</code> on it consumes it too. Any later use is a compile error, <code>MER_OWN_003</code> (Use of Moved Value), and the diagnostic explains the chain of calls that kept it.</li>
+  <li><strong>Only resources are ever consumed.</strong> Every other value — numbers, strings, collections, structs, classes without a <code>drop</code> hook — is lent by every call and shared under Copy-on-Write on assignment, so it stays usable no matter where you pass it. The rule is the same at the top level of a file as inside a function.</li>
 </ul>
 
-<p>The fix is always the same: <code>.clone()</code> the value before the consuming call. Because escape analysis is precise, you only need to clone at the spots that actually matter — the borrow-checker tax of "clone everywhere just in case" is gone.</p>
+<p>Because ownership is inferred precisely, there is no "clone everywhere just in case" tax: an ordinary value never needs a <code>.clone()</code> to stay usable, and a resource is moved only where your code actually hands it over.</p>
 
 <!-- The out Keyword -->

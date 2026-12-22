@@ -1,2 +1,3 @@
+let list = [1, 2, 3]
 unless list.is_empty()
-    print(f"List has {list.len()} items")
+    print(f"List has {list.length()} items")
