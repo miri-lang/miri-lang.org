@@ -27,7 +27,11 @@ pager_next:
 {% capture ex_src %}{% include examples/gpu-warp-reduce.mi %}{% endcapture %}
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
 <p>Output: <code>528</code> — the sum of 1..32, reduced in five shuffle steps with no shared memory and no
-  barrier. Warp ops require adapter subgroup support. A device without it refuses the kernel before dispatch
+  barrier. Each thread stores its partial sum in its own element, and lane 0's is the whole sum. A single
+  <code>if lane == 0</code> write to one element is refused: <code>kernel.warp.lane_id</code> repeats in every
+  warp, and how many warps a block holds depends on the device, so the compiler cannot prove one thread makes
+  it. Add <code>kernel.global_idx.x == 0</code> to the guard to pin one thread. Warp ops require adapter
+  subgroup support. A device without it refuses the kernel before dispatch
   rather than miscomputing.</p>
 
 <!-- Vectors -->
