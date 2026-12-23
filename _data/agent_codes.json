@@ -1710,7 +1710,7 @@
       "title": "Backend Not Supported",
       "severity": "error",
       "area": "CG",
-      "retired": false,
+      "retired": true,
       "fixSafety": "local-edit",
       "repairs": []
     },
