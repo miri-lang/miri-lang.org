@@ -33,5 +33,13 @@ pager_next:
   it. Add <code>kernel.global_idx.x == 0</code> to the guard to pin one thread. Warp ops require adapter
   subgroup support. A device without it refuses the kernel before dispatch
   rather than miscomputing.</p>
+<p><code>shuffle_down(v, n)</code> is defined on every lane: a lane whose source, <code>n</code> places further
+  down, is past the end of its subgroup or not running gets its own value back, so the upper lanes' partial sums
+  above are numbers too, never garbage. The offset is a literal from 0 to 127 and below the block's thread count,
+  and <code>lane_id</code> and shuffles need a one-axis block; the compiler refuses anything else. How wide a
+  subgroup is belongs to the device (4 to 128 lanes: 32 on NVIDIA and Apple, 32 or 64 on AMD, 8 to 32 on Intel).
+  A subgroup with no more running lanes than the offset can serve no lane, so the program stops with
+  <code>MER_RT_022</code> instead of printing a wrong sum: the reduction above needs subgroups of at least 32
+  lanes, and a block whose size is a multiple of that.</p>
 
 <!-- Vectors -->

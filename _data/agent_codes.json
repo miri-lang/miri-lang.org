@@ -1913,6 +1913,15 @@
       "repairs": []
     },
     {
+      "code": "MER_RT_022",
+      "title": "Shuffle Past Subgroup",
+      "severity": "error",
+      "area": "RT",
+      "retired": false,
+      "fixSafety": "requires-human-review",
+      "repairs": []
+    },
+    {
       "code": "MER_TAR_001",
       "title": "Shuffle Offset Exceeds Subgroup Size",
       "severity": "error",

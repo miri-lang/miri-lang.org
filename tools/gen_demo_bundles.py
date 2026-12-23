@@ -42,8 +42,8 @@ class GenerationError(RuntimeError):
     """A condition that would otherwise publish stale or wrong artifacts."""
 
 
-def run(cmd: list[str], env: dict | None = None) -> str:
-    done = subprocess.run(cmd, capture_output=True, text=True, env=env)
+def run(cmd: list[str], env: dict | None = None, cwd: pathlib.Path | None = None) -> str:
+    done = subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=cwd)
     if done.returncode != 0:
         raise GenerationError(
             f"command failed: {' '.join(cmd)}\n{done.stdout}\n{done.stderr}"
@@ -78,7 +78,9 @@ def build_compiler() -> None:
             "regenerated without the Rust toolchain."
         )
     print("building the release compiler ...")
-    run(["cargo", "build", "--release", "--manifest-path", str(REPO / "Cargo.toml")])
+    # Built from the compiler's checkout, so the toolchain it pins is the one
+    # that builds it rather than whatever this directory defaults to.
+    run(["cargo", "build", "--release"], cwd=REPO)
     if not COMPILER.is_file():
         raise GenerationError(f"expected the compiler at {COMPILER} after building")
 
