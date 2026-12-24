@@ -131,7 +131,7 @@
     which the build needs, then <code>git clone https://github.com/miri-lang/miri.git</code>, <code>cd miri</code>
     and <code>make build</code> — the binary lands at <code>target/debug/miri</code>, or
     <code>target/release/miri</code> after <code>make release</code>. Add it to your PATH and run
-    <code>miri run hello.mi</code>. The <a href="/docs/getting-started/#installation">install guide</a> has the
+    <code>miri run hello.mi</code>. The <a href="/docs/getting-started/installation/">install guide</a> has the
     full sequence.</p>
 
 - id: open-source
