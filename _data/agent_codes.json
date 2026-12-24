@@ -1400,6 +1400,15 @@
       "repairs": []
     },
     {
+      "code": "MER_TYP_105",
+      "title": "Float Literal Out of Range",
+      "severity": "error",
+      "area": "TYP",
+      "retired": false,
+      "fixSafety": "local-edit",
+      "repairs": []
+    },
+    {
       "code": "MER_OWN_001",
       "title": "Resource Not Consumed at Scope Exit",
       "severity": "warning",
