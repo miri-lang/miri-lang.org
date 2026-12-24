@@ -1382,6 +1382,15 @@
       "repairs": []
     },
     {
+      "code": "MER_TYP_103",
+      "title": "Value of an Assignment Read",
+      "severity": "error",
+      "area": "TYP",
+      "retired": false,
+      "fixSafety": "local-edit",
+      "repairs": []
+    },
+    {
       "code": "MER_OWN_001",
       "title": "Resource Not Consumed at Scope Exit",
       "severity": "warning",
@@ -1485,7 +1494,7 @@
       "title": "Value of a Resource Store Read",
       "severity": "error",
       "area": "OWN",
-      "retired": false,
+      "retired": true,
       "fixSafety": "local-edit",
       "repairs": []
     },
