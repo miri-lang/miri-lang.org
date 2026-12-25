@@ -1535,6 +1535,15 @@
       "repairs": []
     },
     {
+      "code": "MER_OWN_014",
+      "title": "Resource Live Across a Call That May End the Process",
+      "severity": "error",
+      "area": "OWN",
+      "retired": false,
+      "fixSafety": "requires-human-review",
+      "repairs": []
+    },
+    {
       "code": "MER_MIR_001",
       "title": "Unsupported Expression",
       "severity": "error",
