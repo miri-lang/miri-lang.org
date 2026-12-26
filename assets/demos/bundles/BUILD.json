@@ -2,10 +2,10 @@
   "generatedBy": "tools/gen_demo_bundles.py",
   "compiledFrom": "assets/demos/<name>.mi",
   "compiler": {
-    "commit": "9a74b4b8d8127b107ffeb86f2fa850bcf4771d71",
+    "commit": "a7beb8a807a574a73257b359e4c216ac4a9d9418",
     "dirty": false
   },
-  "runtimeJsBytes": 51183,
+  "runtimeJsBytes": 51646,
   "demos": {
     "mandelbrot": {
       "raw": 62366,
