@@ -25,98 +25,10 @@ title: "Miri: GPU-first programming language"
   <div class="hero-scroll">SCROLL ▾</div>
 </section>
 
-<!-- ================= REFUSED AT COMPILE TIME ================= -->
-{%- comment -%}
-  Three programs and what `miri check --color never` prints for each, pasted
-  from the compiler with the local path cut to the file name. When a diagnostic
-  changes, re-run the program and paste the new output; never edit it by hand.
-  The compiler README carries the same block.
-{%- endcomment -%}
-<section class="section-pad" id="refused">
-  <div class="wrap">
-    <div class="kicker reveal">01 / REFUSED AT COMPILE TIME</div>
-    <h2 class="section-title reveal">Refused at compile time</h2>
-    <p class="section-sub reveal">Three small programs and what <code>miri check</code> prints for each. None of
-      them builds, so none of them runs.</p>
-
-    <div class="refusals">
-      <div class="code-window reveal">
-        <div class="code-titlebar">
-          <div class="code-dots"><span></span><span></span><span></span></div>
-          <span class="code-filename">optional.mi — a value that may be absent, used unchecked</span>
-        </div>
-        <div class="code-body">
-<pre>use system.collections.list
-
-let scores = List([90, 75])
-let best = scores.first()
-println(f"{best + 10}")</pre>
-        </div>
-        <div class="code-output">
-          <span class="out-label">$ miri check optional.mi</span>
-<pre>error[MER_TYP_002]: Type Mismatch
---> optional.mi:5:12
-   |
- 5 | println(f"{best + 10}")
-   |            ^^^^^^^^^ Invalid types for arithmetic operation: int? and int
-   |
-  = help: An optional value must be unwrapped before arithmetic: supply a default with '??' (e.g. `v ?? 0`) or match on it first.</pre>
-        </div>
-      </div>
-
-      <div class="code-window reveal">
-        <div class="code-titlebar">
-          <div class="code-dots"><span></span><span></span><span></span></div>
-          <span class="code-filename">race.mi — GPU threads writing the same element</span>
-        </div>
-        <div class="code-body">
-<pre>gpu let src = [1, 2, 3, 4]
-gpu var total = [0, 0, 0, 0]
-
-forall i in 0..4
-    total[0] = src[i]</pre>
-        </div>
-        <div class="code-output">
-          <span class="out-label">$ miri check race.mi</span>
-<pre>error[MER_TAR_005]: Invalid GPU Parallel Construct
---> race.mi:5:5
-   |
- 5 |     total[0] = src[i]
-   |     ^^^^^^^^ concurrent write to gpu buffer 'total': the index of 'total[0]' is not provably unique per thread: threads (i = 1) and (i = 0) both write element 0
-   |
-  = help: index by every thread coordinate, each scaled past the ones below it ('y * W + x' with 'x' in '0..W'); to combine values from many threads into one element, use an atomic element ('Array&lt;Atomic&lt;T&gt;, N&gt;') or '.reduce'</pre>
-        </div>
-      </div>
-
-      <div class="code-window reveal">
-        <div class="code-titlebar">
-          <div class="code-dots"><span></span><span></span><span></span></div>
-          <span class="code-filename">store.mi — a value the GPU cannot store</span>
-        </div>
-        <div class="code-body">
-<pre>gpu let names = ["ada", "linus"]</pre>
-        </div>
-        <div class="code-output">
-          <span class="out-label">$ miri check store.mi</span>
-<pre>error[MER_TAR_007]: Type Not Accelerable
---> store.mi:1:5
-   |
- 1 | gpu let names = ["ada", "linus"]
-   |     ^^^ 'Array(String, 2)' does not implement 'Accelerable' and cannot be gpu-resident.</pre>
-        </div>
-      </div>
-    </div>
-
-    <p class="section-sub reveal refusals-note">What the compiler cannot prove, it checks while the program runs:
-      an index out of range stops the program with the code <code>MER_RT_011</code>, on the CPU and on the GPU.</p>
-  </div>
-</section>
-
-
 <!-- ================= EXAMPLES ================= -->
 <section class="section-pad" id="examples">
   <div class="wrap">
-    <div class="kicker reveal">02 / THE LANGUAGE</div>
+    <div class="kicker reveal">01 / THE LANGUAGE</div>
     <h2 class="section-title reveal">See Miri in action</h2>
     <p class="section-sub reveal">Indentation for blocks, no semicolons, types inferred where they can be. Pick a
       topic — every sample is real, runnable Miri.</p>
@@ -360,7 +272,7 @@ fn main()
 <!-- ================= FEATURES ================= -->
 <section class="section-pad" id="features">
   <div class="wrap">
-    <div class="kicker reveal">03 / FEATURES</div>
+    <div class="kicker reveal">02 / FEATURES</div>
     <h2 class="section-title reveal">What the compiler does for you</h2>
     <p class="section-sub reveal">Each card is something the current compiler does. The
       <a href="{{ '/faq/#what-works-today' | relative_url }}">FAQ</a> lists what it does not do yet.</p>
@@ -382,7 +294,7 @@ fn main()
           unchecked; a <code>match</code> that misses a case; GPU threads that could write the same element of a
           <code>gpu</code> buffer, or read one another's; a type the GPU cannot store. What it cannot prove becomes a
           run-time check that stops the program with a stable code, such as <code>MER_RT_011</code> for an index out of
-          range. <a href="#refused">See the refusals →</a></p>
+          range.</p>
       </div>
       <div class="feature-card reveal">
         <div class="pix" data-px="0111001010111111101111111"></div>
@@ -439,7 +351,7 @@ fn main()
 {%- endcomment -%}
 <section class="section-pad agents-section" id="agents">
   <div class="wrap">
-    <div class="kicker reveal">04 / FOR CODING AGENTS</div>
+    <div class="kicker reveal">03 / FOR CODING AGENTS</div>
     <h2 class="section-title reveal">Written by agents, checked by the compiler</h2>
     <p class="section-sub reveal">Coding agents such as Claude Code, Cursor and Codex write Miri with the compiler as
       their check. It reports each problem as data, applies the repairs it is sure of, and installs skill packs that
@@ -484,7 +396,7 @@ miri skill install</pre>
 <!-- ================= GPU DEMOS ================= -->
 <section class="section-pad demos-section" id="gpu-demos">
   <div class="wrap">
-    <div class="kicker reveal">05 / GPU PLAYGROUND</div>
+    <div class="kicker reveal">04 / GPU PLAYGROUND</div>
     <h2 class="section-title reveal">Running on your GPU. <span style="color: var(--yellow);">Right now.</span></h2>
     <p class="section-sub reveal">These aren't videos. Every tile below is computed live on your graphics card, and each one is a real, CI-tested Miri program that compiles to WebGPU. Click any demo to play with it and read its source.</p>
 
@@ -592,7 +504,7 @@ miri skill install</pre>
 {%- endcomment -%}
 <section class="section-pad answer" id="what-is-miri">
   <div class="wrap">
-    <div class="kicker reveal">06 / OVERVIEW</div>
+    <div class="kicker reveal">05 / OVERVIEW</div>
     <h2 class="section-title reveal">What is Miri?</h2>
     <p class="answer-lead reveal">Miri is a general-purpose, statically typed, compiled programming language with GPU
       programming built in. CPU code and GPU code live in the same source and are checked by the same compiler. You

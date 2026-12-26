@@ -1635,12 +1635,6 @@ html.no-anim *, html.no-anim *::before, html.no-anim *::after {
   .nav-toggle { background: rgba(4, 7, 15, 0.72); border-radius: 8px; }
 }
 
-/* ---------- homepage: refused at compile time ---------- */
-.refusals { display: flex; flex-direction: column; gap: 22px; margin-top: 44px; }
-.refusals .code-output { overflow-x: auto; }
-.refusals .code-output pre { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; color: #c4d4ff; }
-.refusals-note { margin-top: 28px; }
-
 /* ---------- homepage: for coding agents ---------- */
 .agents-grid {
   display: grid;
