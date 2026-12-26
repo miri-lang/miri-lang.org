@@ -279,9 +279,8 @@ section { position: relative; }
   text-wrap: pretty;
 }
 
-/* ---------- "what is Miri" answer block (P0-3) ---------- */
-/* Prose, not cards: this section exists to be read straight through and quoted,
-   so it keeps a single measure (~68ch) rather than the grid used elsewhere.
+/* ---------- "what is Miri" answer block ---------- */
+/* Prose, not cards: this section exists to be read straight through, so it keeps a single measure (~68ch) rather than the grid used elsewhere.
    One paragraph and a link row — the long-form Q&A lives on /faq/. */
 .answer { padding-bottom: 40px; }
 .answer-lead {
@@ -321,7 +320,7 @@ section { position: relative; }
 }
 .answer-links a.answer-links-all { color: var(--blue-bright); }
 
-/* ---------- FAQ page (P3-2) ---------- */
+/* ---------- FAQ page ---------- */
 /* One column at a reading measure, with the questions set far enough apart that
    the page scans as a list of answers rather than as a slab of prose. */
 .faq-page { padding: 150px 0 110px; }
@@ -994,7 +993,7 @@ html.no-anim *, html.no-anim *::before, html.no-anim *::after {
 
 .pg-demo { padding: 70px 0; }
 .pg-demo + .pg-demo { border-top: 1px solid var(--line); }
-/* P1-2 — a per-demo page's own section: no shared-page border (breadcrumb
+/* A per-demo page's own section: no shared-page border (breadcrumb
    above carries the top spacing), and no bottom padding — .pg-howto right
    below already carries its own 64px top padding + border-top, so stacking
    both left a ~134px dead gap. */
@@ -1099,7 +1098,7 @@ html.no-anim *, html.no-anim *::before, html.no-anim *::after {
   text-wrap: pretty;
 }
 
-/* ---------- P1-2: gallery of preview cards, each linking to its own /gpu-demos/<slug>/ ---------- */
+/* ---------- gallery of preview cards, each linking to its own /gpu-demos/<slug>/ ---------- */
 .pg-gallery { padding: 10px 0 70px; }
 .pg-gallery .demos-grid { margin-top: 0; }
 .pg-gallery-foot { color: var(--dim); font-size: 14px; margin-top: 26px; text-wrap: pretty; }
@@ -1237,7 +1236,7 @@ html.no-anim *, html.no-anim *::before, html.no-anim *::after {
   margin: 8px 0;
   overflow-x: auto;
 }
-/* P1-2 — prev/next between demo pages */
+/* Prev/next between demo pages */
 .pg-demo-pager { padding: 0 0 70px; }
 .pg-demo-pager .docs-pager { margin-top: 0; }
 .pg-howto-foot {

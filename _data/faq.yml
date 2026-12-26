@@ -1,13 +1,8 @@
 # ---------------------------------------------------------------------------
-# FAQ content (P3-2) — the single source for /faq/.
-#
-# faq.html renders these twice: once as readable HTML, once as `FAQPage`
-# JSON-LD. Nothing is written twice by hand, so the markup a crawler reads and
-# the text a human reads cannot drift apart.
+# FAQ content for /faq/. faq.html renders it as HTML and as `FAQPage` JSON-LD.
 #
 # Rules for editing:
-#   * `q` is phrased the way the question is actually asked of a search engine
-#     or an LLM — a full question, not a topic label.
+#   * `q` is a full question, not a topic label.
 #   * `a` is 40-100 words and self-contained: it must answer correctly when
 #     quoted with none of the surrounding page. No "as mentioned above", no
 #     pronoun whose referent is another entry.
@@ -15,14 +10,9 @@
 #     never let markup carry meaning that the plain text loses.
 #   * Every claim must be true of the shipped compiler and match the docs. If a
 #     feature is planned, the answer says planned.
-#   * No entry names another project in order to contrast Miri with it — see the
-#     disambiguation policy in notes/seo-aeo-audit.md. `standalone-language`
-#     below does the disambiguation positively, by category.
 #
 # The first entry carries `source: entity_description` instead of its own text:
-# its answer is `entity.description` from _config.yml, the same string the
-# SoftwareApplication JSON-LD emits and the homepage prints. One definition of
-# Miri exists on this site, and this is it.
+# its answer is `entity.description` from _config.yml.
 # ---------------------------------------------------------------------------
 
 - id: what-is-miri

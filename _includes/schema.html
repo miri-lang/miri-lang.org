@@ -1,17 +1,12 @@
 {%- comment -%}
-  Sitewide schema.org JSON-LD (P0-1 — entity disambiguation).
-
-  One `@graph` with stable `@id`s so every page reinforces the *same* entity
-  instead of declaring a new one per URL:
+  Sitewide schema.org JSON-LD: one `@graph` with stable `@id`s.
 
     #miri     — the language itself (SoftwareApplication)
     #source   — the compiler repository (SoftwareSourceCode)
     #website  — miri-lang.org
     #author   — the person
 
-  Everything quoted here comes from `entity:` in _config.yml; nothing is
-  hard-coded, so the site, the JSON-LD and the GitHub repo can be kept in sync
-  from one place.
+  The values come from `entity:` in _config.yml.
 
   All string interpolation goes through `| jsonify` — it emits the surrounding
   quotes and escapes anything inside them, which is what keeps an apostrophe or a
@@ -50,12 +45,7 @@
       "alternateName": [{% for alt in site.entity.alternate_names %}{{ alt | jsonify }}{% unless forloop.last %}, {% endunless %}{% endfor %}],
       "description": {{ entity_description | jsonify }},
       {%- comment -%}
-        Entity disambiguation, stated positively. The bare name "Miri" is shared
-        with unrelated projects, so this says what category Miri occupies — a
-        language in its own right, with its own syntax, type system and compiler
-        — rather than naming anything it is not. Naming another project here
-        would frame Miri against it and put that name in front of readers who
-        never had the association.
+        States which category of software Miri is.
       {%- endcomment %}
       "disambiguatingDescription": "Miri is a standalone programming language and compiler with its own syntax, type system and toolchain — not a library, framework or tool built on top of another language.",
       "applicationCategory": "DeveloperApplication",
@@ -63,10 +53,8 @@
       "operatingSystem": {{ site.entity.operating_systems | jsonify }},
       "url": {{ site.url | append: '/' | jsonify }},
       {%- comment -%}
-        The same 1200x630 card the Open Graph tags point at (P0-4), so a crawler
-        reading the markup and one reading the meta tags get one image for the
-        entity. No `logo` alongside it: schema.org defines that on Organization,
-        not on SoftwareApplication, and the validator warns.
+        The default Open Graph card. schema.org defines `logo` on Organization,
+        not on SoftwareApplication, so there is none here.
       {%- endcomment %}
       "image": {{ '/assets/og/default.png' | absolute_url | jsonify }},
       {%- comment -%}
@@ -100,12 +88,6 @@
       "name": {{ site.entity.positioning | jsonify }},
       "description": {{ entity_description | jsonify }},
       "codeRepository": {{ site.github_url | jsonify }},
-      {%- comment -%}
-        No `programmingLanguage` here. It would have to name the implementation
-        language of the compiler, which puts an unrelated language name on every
-        page of the site for no ranking benefit — GitHub already reports the
-        repo's language, and `codeRepository` points there.
-      {%- endcomment %}
       "runtimePlatform": "Cranelift (native), WebGPU (GPU)",
       "license": {{ site.entity.license_url | jsonify }},
       "author": { "@id": {{ author_id | jsonify }} },

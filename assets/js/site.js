@@ -205,10 +205,8 @@
   }
 
   // ---------- copy-to-clipboard on demo code windows ----------
-  // Delegated on document, not per code-window: the GPU playground gallery
-  // (P1-2) split into one page per demo, so this needs to work on all nine
-  // pages (the eight demo pages plus any future code window) without each
-  // one shipping its own inline copy of this handler.
+  // Delegated on document, not per code-window: one handler
+  // covers every page that shows demo code.
   function initCodeCopy() {
     document.addEventListener("click", function (e) {
       var btn = e.target.closest("[data-copy]");

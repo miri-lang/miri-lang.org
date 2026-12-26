@@ -1,11 +1,6 @@
 #!/usr/bin/env python3
 """Regenerate the logo SVGs and every raster icon from one source of truth.
 
-The original `logo.png` was a 700x700, 790 KB PNG doing four jobs at once:
-favicon, Open Graph image, Twitter image, and a 26-64 px mark in the nav,
-footer and CTA. That is 790 KB downloaded on every page view to draw a 30 px
-square, and a link preview that fails the 1.91:1 ratio.
-
 The logo is a pixel grid, so it is exactly representable as vector art. This
 script holds the grid (extracted cell-by-cell from the original raster, see
 GRID below) and emits:

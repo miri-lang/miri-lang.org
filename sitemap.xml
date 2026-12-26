@@ -26,7 +26,7 @@ layout: null
   {% endunless %}
   {% endfor %}
   {%- comment -%}
-    site.html_pages does not include collection documents (P1-1's per-topic
+    site.html_pages does not include collection documents (the per-topic
     docs pages) — list the docs collections explicitly.
   {%- endcomment -%}
   {% for doc in site.docs_getting_started %}
@@ -48,7 +48,7 @@ layout: null
   </url>
   {% endfor %}
   {%- comment -%}
-    P1-2's per-demo pages (_gpu_demos/) are collection documents too, so they
+    The per-demo pages (_gpu_demos/) are collection documents too, so they
     don't show up in site.html_pages either.
   {%- endcomment -%}
   {% for doc in site.gpu_demos %}
