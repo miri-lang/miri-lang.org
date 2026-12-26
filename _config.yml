@@ -1,13 +1,13 @@
 title: Miri Programming Language
 # The positioning sentence, and the only copy of it: the homepage inherits this as
 # its meta description, and _includes/schema.html emits it as the WebSite
-# description. 154 chars — inside the 140–160 window Google renders without
-# truncating. It names a concrete capability instead of asserting adjectives, and
-# deliberately drops the old "in the age of Generative AI" line, which has no
-# search volume and dates the copy.
+# description. 141 chars — inside the 140–160 window Google renders without
+# truncating, and under the 155 the homepage allows. It says what kind of
+# language Miri is first (general-purpose, compiled), so the GPU reads as the
+# primary case rather than the only one.
 description: >-
-  Miri is a statically typed, natively compiled programming language with
-  first-class GPU programming: mark data gpu, launch with forall, no CUDA toolchain.
+  Miri is a general-purpose compiled language with GPU programming built in:
+  memory safe, statically typed, with errors caught at compile time.
 url: "https://miri-lang.org"
 baseurl: ""
 
@@ -44,16 +44,19 @@ entity:
   # minus the <code> markup — edit one, edit the other, so what a crawler reads
   # in the markup and what a reader sees on the page cannot drift apart.
   description: >-
-    Miri is a statically typed, natively compiled programming language with
-    first-class GPU programming built into the language rather than bolted on
-    through a library. You mark data gpu to make it device-resident and launch a
-    kernel with forall; the compiler infers every upload, launch and readback.
-    Kernels compile to WGSL and run on Metal, Vulkan, DX12 and WebGPU; host code
-    compiles to native machine code through Cranelift. There are no shader files,
-    no FFI layer and no CUDA toolchain.
+    Miri is a general-purpose, statically typed, compiled programming language
+    with GPU programming built in. CPU code and GPU code live in the same source
+    and are checked by the same compiler. You mark data gpu to place it on the
+    GPU and loop over it with forall; the compiler copies each array to the GPU
+    and back where the source assigns it across. CPU code compiles to a native
+    executable through Cranelift. GPU code compiles to WebGPU shaders and runs on
+    Apple GPUs through Metal and in browsers with WebGPU. The compiler refuses the
+    mistakes it can prove before the program runs, manages memory by reference
+    counting with no garbage collector and no lifetime annotations, and gives
+    every diagnostic a stable code a coding agent can act on.
   operating_systems: "macOS, Linux, Windows"
   license_url: "https://www.apache.org/licenses/LICENSE-2.0"
-  keywords: "GPU-first programming language, single-source GPU programming, WGSL, WebGPU, compiler, Cranelift, statically typed, systems programming"
+  keywords: "GPU-first programming language, general-purpose programming language, single-source GPU programming, GPU programming, WebGPU, compiler, Cranelift, statically typed, memory safe, coding agents"
   # sameAs — the properties Google can use to fuse them into one entity. Only
   # URLs that actually resolve belong here; a 404 in sameAs is a negative signal,
   # so the not-yet-created ones stay commented until they exist (see P3-3).
