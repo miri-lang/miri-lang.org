@@ -1,16 +1,6 @@
 {%- comment -%}
-  Contact address, lightly hardened against scraping.
-
-  The "@" and every "." are emitted as HTML entities, so the raw source never
-  contains a literal address for a regex like \S+@\S+ to match, and a display:none
-  decoy breaks naive extraction from rendered DOM text.
-
-  Deliberately NOT JavaScript-assembled: § 5 DDG wants the contact route permanently
-  available, and browsers decode entities natively, so this still works with
-  JavaScript disabled, is read correctly by screen readers, and copy-pastes cleanly
-  (display:none content is excluded from selections).
-
-  This stops bulk harvesters, not a targeted human. That is the intended bar.
+  Contact address, lightly hardened against scraping. It works without JavaScript
+  and stays readable by screen readers.
 
   Params:
     include.address — address to render (defaults to site.email; on this site pass

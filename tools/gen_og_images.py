@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """Render the Open Graph / Twitter card images (1200x630) for the site.
 
-Link previews were pointing at `logo.png`: a 700x700 square, so every share of
-this site rendered as a letterboxed or cropped postage stamp regardless of the
-page. These cards are built from the site's own design system — the same
+The cards are built from the site's own design system — the same
 palette, the same self-hosted Space Grotesk / JetBrains Mono, the same pixel
 grid — by rendering a small HTML template in headless Chrome at exactly
 1200x630, which is why they cannot drift away from how the site actually looks.
@@ -12,7 +10,7 @@ Emits:
     assets/og/default.png     every page that does not override it
     assets/og/docs.png        /docs/ and the guides
     assets/og/gpu-demos.jpg   /gpu-demos/, built over the real demo posters
-    assets/og/gpu-demos-<slug>.jpg   each /gpu-demos/<slug>/ page (P1-2), one poster each
+    assets/og/gpu-demos-<slug>.jpg   each /gpu-demos/<slug>/ page, one poster each
 
 A page opts into a card other than the default with `og_image:` in its front
 matter (see _layouts/default.html).
@@ -178,7 +176,7 @@ CARDS = {
 
 
 def demo_card(poster, kicker, headline, sub, foot_right):
-    """A per-demo card (P1-2): the demo's own poster, full-bleed, under the
+    """A per-demo card: the demo's own poster, full-bleed, under the
     same veil gradient as the gallery collage — so a share of one demo shows
     that demo, not a generic card or the eight-tile collage."""
     return card(

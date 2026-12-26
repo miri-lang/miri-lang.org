@@ -19,8 +19,7 @@ const RUNTIME = new URL("./miri-gpu.js", import.meta.url);
 const COMPILED_NAME = { life: "game_of_life" };
 
 // Descriptive alt text for each demo's still-frame poster — shown in the
-// no-WebGPU fallback, and the same posters Google Images can index. Empty alt
-// text here would ship on every page that mounts a demo (the playground, its
+// no-WebGPU fallback. Empty alt text here would ship on every page that mounts a demo (the playground, its
 // per-demo URLs, and the homepage's preview grid), so it lives once, by slug.
 const POSTER_ALT = {
     mandelbrot: "A zoomed Mandelbrot fractal rendered on the GPU by a Miri program.",

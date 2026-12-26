@@ -1,10 +1,5 @@
 title: Miri Programming Language
-# The positioning sentence, and the only copy of it: the homepage inherits this as
-# its meta description, and _includes/schema.html emits it as the WebSite
-# description. 141 chars — inside the 140–160 window Google renders without
-# truncating, and under the 155 the homepage allows. It says what kind of
-# language Miri is first (general-purpose, compiled), so the GPU reads as the
-# primary case rather than the only one.
+# Default meta description, also used by _includes/schema.html.
 description: >-
   Miri is a general-purpose compiled language with GPU programming built in:
   memory safe, statically typed, with errors caught at compile time.
@@ -15,20 +10,9 @@ github_url: "https://github.com/miri-lang/miri"
 author: "Viacheslav Shynkarenko"
 
 # ---------------------------------------------------------------------------
-# Entity identity — the single source of truth for the JSON-LD emitted by
-# _includes/schema.html.
+# Project metadata, rendered as JSON-LD by _includes/schema.html.
 #
-# "Miri" is a short, widely-used name — a city, a given name, and unrelated
-# software all share it — so the bare word is not winnable and is not the target.
-# Everything here aims at the *compound* entity ("Miri programming language",
-# "Miri lang", "miri-lang") and defines Miri positively, by category. We do not
-# name other projects: that would frame Miri against them and put their names in
-# front of readers who never had the association. Disambiguation is carried by
-# the entity markup, the alternate names, `sameAs`, and later a Wikidata item.
-#
-# `positioning` must stay character-for-character identical to the GitHub repo
-# About line and the README H1 — entity consistency across the two properties
-# Google actually trusts.
+# `positioning` matches the compiler repo's About line and README title.
 # ---------------------------------------------------------------------------
 entity:
   positioning: "Miri: GPU-first programming language"
@@ -37,12 +21,7 @@ entity:
     - "Miri Lang"
     - "Miri programming language"
     - "miri-lang"
-  # Kept separate from site.description: this is the definitional paragraph an
-  # answer engine quotes back, so it is written to stand alone and to place Miri
-  # in its category in the first clause. It is word-for-word the lead paragraph
-  # of the "What is Miri?" block on the homepage (index.html, `.answer-lead`),
-  # minus the <code> markup — edit one, edit the other, so what a crawler reads
-  # in the markup and what a reader sees on the page cannot drift apart.
+  # Same text as the "What is Miri?" paragraph in index.html; keep them in sync.
   description: >-
     Miri is a general-purpose, statically typed, compiled programming language
     with GPU programming built in. CPU code and GPU code live in the same source
@@ -57,40 +36,24 @@ entity:
   operating_systems: "macOS, Linux, Windows"
   license_url: "https://www.apache.org/licenses/LICENSE-2.0"
   keywords: "GPU-first programming language, general-purpose programming language, single-source GPU programming, GPU programming, WebGPU, compiler, Cranelift, statically typed, memory safe, coding agents"
-  # sameAs — the properties Google can use to fuse them into one entity. Only
-  # URLs that actually resolve belong here; a 404 in sameAs is a negative signal,
-  # so the not-yet-created ones stay commented until they exist (see P3-3).
   same_as:
     - "https://github.com/miri-lang"
     - "https://github.com/miri-lang/miri"
-  # - "https://www.wikidata.org/wiki/Q000000"  # P3-3 — create the Wikidata item
-  # - "https://x.com/..."                      # P3-3 — once the account exists
-  # - "https://discord.gg/..."                 # P3-3 — once the server exists
-  # - "https://pldb.io/concepts/miri.html"     # P3-3 — once the PLDB entry is live
 
 # ---------------------------------------------------------------------------
-# Legal pages — /impressum/ and /datenschutz/
-#
-# §5 DDG requires a *ladungsfähige Anschrift* — a real street address where legal
-# service can be effected. A Postfach does NOT satisfy this. A c/o address from an
-# Impressum service does. Same details as slavikdev.com, which is operated by the
-# same person; the two sites deliberately share one verified address.
+# Legal pages — /impressum/ and /datenschutz/. They are published only when
+# `street` and `city` are set.
 # ---------------------------------------------------------------------------
 legal:
-  legal_name: 'Viacheslav Shynkarenko'   # Klarname — the Impressum service requires the
-                                         # real name, not the byline or a pseudonym
-  known_as: 'Slavik Shynkarenko'         # name used publicly
-  # Impressum-service address (Anschrift.net / COCENTER), set up 2026-08-15. The service
-  # instructs that ONLY this address be published — do not add a home city or region.
-  care_of: 'c/o COCENTER'                # rendered on its own line, per their Muster
+  legal_name: 'Viacheslav Shynkarenko'
+  known_as: 'Slavik Shynkarenko'
+  care_of: 'c/o COCENTER'
   street: 'Koppoldstr. 1'
   postal_code: '86551'
   city: 'Aichach'
   country: 'Germany'
-  email: 'slavik@slavikdev.com'          # rendered scrape-hardened via _includes/email.html
-  # Supervisory authority for data-protection complaints. Aichach is in Bavaria, and so
-  # is Munich, so BayLDA is competent whether jurisdiction follows the service address or
-  # the actual establishment.
+  email: 'slavik@slavikdev.com'
+  # Supervisory authority for data-protection complaints.
   supervisory_authority: 'Bayerisches Landesamt für Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach'
   supervisory_authority_url: 'https://www.lda.bayern.de/'
   # Flip to true only if the Cloudflare Web Analytics snippet is actually enabled.
@@ -101,7 +64,7 @@ kramdown:
   input: GFM
 
 # ---------------------------------------------------------------------------
-# Docs collections (P1-1) — one document per <h2> topic in the two guides.
+# Docs collections — one document per <h2> topic in the two guides.
 # Generated by tools/split_docs.py from docs/getting-started/index.html and
 # docs/gpu/index.html, which stay the source of truth for guide content; do
 # not hand-edit files under _docs_getting_started/ or _docs_gpu/. Each
@@ -117,10 +80,8 @@ collections:
   # tools/gen_agent_docs.py; see that script before editing the guide.
   docs_agents:
     output: true
-  # P1-2 — one page per GPU demo, split out of gpu-demos.html so each demo has
-  # its own title/description/OG image/source instead of sharing the gallery's.
-  # gpu-demos.html itself became the slim gallery (grid of preview cards); each
-  # file under _gpu_demos/ is hand-authored except its `<pre class="lang-miri">`
+  # One page per GPU demo. The `<pre class="lang-miri">` block in each file is
+  # written by tools/gen_displayed_demos.py; the rest is edited by hand.
   # block, which tools/gen_displayed_demos.py rewrites from the Miri repo's
   # examples/gpu/web/<name>.mi.
   gpu_demos:

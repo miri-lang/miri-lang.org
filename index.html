@@ -4,9 +4,7 @@ hero: true
 examples: true
 demos: true
 title: "Miri: GPU-first programming language"
-# No `description:` here on purpose — the homepage inherits site.description from
-# _config.yml, which is the single source of truth for the positioning sentence
-# (it also feeds the JSON-LD). Overriding it here is how the two drift apart.
+# No `description:` here: the page inherits site.description from _config.yml.
 ---
 
 <!-- ================= HERO ================= -->
@@ -14,12 +12,6 @@ title: "Miri: GPU-first programming language"
   <canvas id="hero-gl"></canvas>
   <div class="wrap hero-content">
     <div class="hero-kicker">$ general-purpose · compiled · <b>gpu-first</b></div>
-    {%- comment -%}
-      The H1 leads with the entity and the category noun (P0-2). The old
-      "GPU-First. Safe. Fast." was three adjectives and no subject: the strongest
-      on-page signal on the strongest page named neither the product nor what it
-      is. The two-line, highlighted-fragment treatment survives the rewrite.
-    {%- endcomment -%}
     <h1>Miri: <span class="hl">GPU-first</span><br>programming language</h1>
     <p class="hero-sub"><strong>A general-purpose compiled language with GPU programming built in.</strong>
       Write whole programs in Miri, from graph algorithms to a browser game; CPU code compiles to a native
@@ -595,22 +587,10 @@ miri skill install</pre>
   </div>
 </section>
 
-<!-- ================= WHAT IS MIRI (answer-first block) ================= -->
+<!-- ================= WHAT IS MIRI ================= -->
 {%- comment -%}
-  P0-3. Answer engines extract a definitional paragraph and re-emit it, so the
-  page needs one: plain prose, no bullets, readable with zero surrounding
-  context. The paragraph is deliberately the same text as `entity.description`
-  in _config.yml (which feeds the SoftwareApplication JSON-LD) minus the <code>
-  markup — if you edit one, edit the other, so that what a crawler reads in the
-  markup and what a human reads on the page agree.
-
-  It sits at the foot of the page, not under the hero. Position on the page is
-  not what makes a passage quotable — being self-contained is, and a crawler
-  reads the whole DOM either way — but a visitor who came to look at a language
-  should meet the code and the demos before a page of prose. The Q&A that used
-  to live here moved to /faq/, which is a better match for the queries anyway:
-  a question deserves a URL that is about that question. What stays here is the
-  definition and the links.
+  The paragraph is the same text as `entity.description` in _config.yml, minus the
+  <code> markup; keep them in sync.
 {%- endcomment -%}
 <section class="section-pad answer" id="what-is-miri">
   <div class="wrap">
