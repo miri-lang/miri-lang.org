@@ -1409,6 +1409,15 @@
       "repairs": []
     },
     {
+      "code": "MER_TYP_106",
+      "title": "Order Redeclared Below Comparable",
+      "severity": "error",
+      "area": "TYP",
+      "retired": false,
+      "fixSafety": "requires-human-review",
+      "repairs": []
+    },
+    {
       "code": "MER_OWN_001",
       "title": "Resource Not Consumed at Scope Exit",
       "severity": "warning",
@@ -1519,6 +1528,15 @@
     {
       "code": "MER_OWN_013",
       "title": "Module-Level Binding Holds a Resource",
+      "severity": "error",
+      "area": "OWN",
+      "retired": false,
+      "fixSafety": "requires-human-review",
+      "repairs": []
+    },
+    {
+      "code": "MER_OWN_014",
+      "title": "Resource Live Across a Call That May End the Process",
       "severity": "error",
       "area": "OWN",
       "retired": false,

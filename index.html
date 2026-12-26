@@ -13,7 +13,7 @@ title: "Miri: GPU-first programming language"
 <section class="hero">
   <canvas id="hero-gl"></canvas>
   <div class="wrap hero-content">
-    <div class="hero-kicker">$ statically-typed · compiled · <b>gpu-first</b></div>
+    <div class="hero-kicker">$ general-purpose · compiled · <b>gpu-first</b></div>
     {%- comment -%}
       The H1 leads with the entity and the category noun (P0-2). The old
       "GPU-First. Safe. Fast." was three adjectives and no subject: the strongest
@@ -21,9 +21,11 @@ title: "Miri: GPU-first programming language"
       is. The two-line, highlighted-fragment treatment survives the rewrite.
     {%- endcomment -%}
     <h1>Miri: <span class="hl">GPU-first</span><br>programming language</h1>
-    <p class="hero-sub">Write GPU kernels in the same statically typed language as your CPU code. Mark a binding
-      <code>gpu</code>, launch it with <code>forall</code>, and the compiler infers every upload, launch and readback.
-      Host code compiles to native machine code. Kernels compile to WGSL for Metal, Vulkan, DX12 and WebGPU.</p>
+    <p class="hero-sub"><strong>A general-purpose compiled language with GPU programming built in.</strong>
+      Write whole programs in Miri, from graph algorithms to a browser game; CPU code compiles to a native
+      executable. When part of a program belongs on the GPU, write that part in Miri too: same file, same compiler.
+      No shader language, no bindings, no vendor toolchain. Mark the data <code>gpu</code>, loop over it with
+      <code>forall</code>, and the compiler copies it to the GPU and back.</p>
     <div class="btn-row">
       <a class="btn btn-primary" href="{{ '/docs/getting-started/' | relative_url }}">Get Started</a>
       <a class="btn btn-ghost" href="{{ '/gpu-demos/' | relative_url }}">▶ Live GPU Demos</a>
@@ -33,13 +35,101 @@ title: "Miri: GPU-first programming language"
   <div class="hero-scroll">SCROLL ▾</div>
 </section>
 
+<!-- ================= REFUSED AT COMPILE TIME ================= -->
+{%- comment -%}
+  Three programs and what `miri check --color never` prints for each, pasted
+  from the compiler with the local path cut to the file name. When a diagnostic
+  changes, re-run the program and paste the new output; never edit it by hand.
+  The compiler README carries the same block.
+{%- endcomment -%}
+<section class="section-pad" id="refused">
+  <div class="wrap">
+    <div class="kicker reveal">01 / REFUSED AT COMPILE TIME</div>
+    <h2 class="section-title reveal">Refused at compile time</h2>
+    <p class="section-sub reveal">Three small programs and what <code>miri check</code> prints for each. None of
+      them builds, so none of them runs.</p>
+
+    <div class="refusals">
+      <div class="code-window reveal">
+        <div class="code-titlebar">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-filename">optional.mi — a value that may be absent, used unchecked</span>
+        </div>
+        <div class="code-body">
+<pre>use system.collections.list
+
+let scores = List([90, 75])
+let best = scores.first()
+println(f"{best + 10}")</pre>
+        </div>
+        <div class="code-output">
+          <span class="out-label">$ miri check optional.mi</span>
+<pre>error[MER_TYP_002]: Type Mismatch
+--> optional.mi:5:12
+   |
+ 5 | println(f"{best + 10}")
+   |            ^^^^^^^^^ Invalid types for arithmetic operation: int? and int
+   |
+  = help: An optional value must be unwrapped before arithmetic: supply a default with '??' (e.g. `v ?? 0`) or match on it first.</pre>
+        </div>
+      </div>
+
+      <div class="code-window reveal">
+        <div class="code-titlebar">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-filename">race.mi — GPU threads writing the same element</span>
+        </div>
+        <div class="code-body">
+<pre>gpu let src = [1, 2, 3, 4]
+gpu var total = [0, 0, 0, 0]
+
+forall i in 0..4
+    total[0] = src[i]</pre>
+        </div>
+        <div class="code-output">
+          <span class="out-label">$ miri check race.mi</span>
+<pre>error[MER_TAR_005]: Invalid GPU Parallel Construct
+--> race.mi:5:5
+   |
+ 5 |     total[0] = src[i]
+   |     ^^^^^^^^ concurrent write to gpu buffer 'total': the index of 'total[0]' is not provably unique per thread: threads (i = 1) and (i = 0) both write element 0
+   |
+  = help: index by every thread coordinate, each scaled past the ones below it ('y * W + x' with 'x' in '0..W'); to combine values from many threads into one element, use an atomic element ('Array&lt;Atomic&lt;T&gt;, N&gt;') or '.reduce'</pre>
+        </div>
+      </div>
+
+      <div class="code-window reveal">
+        <div class="code-titlebar">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-filename">store.mi — a value the GPU cannot store</span>
+        </div>
+        <div class="code-body">
+<pre>gpu let names = ["ada", "linus"]</pre>
+        </div>
+        <div class="code-output">
+          <span class="out-label">$ miri check store.mi</span>
+<pre>error[MER_TAR_007]: Type Not Accelerable
+--> store.mi:1:5
+   |
+ 1 | gpu let names = ["ada", "linus"]
+   |     ^^^ 'Array(String, 2)' does not implement 'Accelerable' and cannot be gpu-resident.</pre>
+        </div>
+      </div>
+    </div>
+
+    <p class="section-sub reveal refusals-note">What the compiler cannot prove, it checks while the program runs:
+      an index out of range stops the program with the code <code>MER_RT_011</code>, on the CPU and on the GPU.</p>
+  </div>
+</section>
+
 
 <!-- ================= EXAMPLES ================= -->
 <section class="section-pad" id="examples">
   <div class="wrap">
-    <div class="kicker reveal">01 / THE LANGUAGE</div>
+    <div class="kicker reveal">02 / THE LANGUAGE</div>
     <h2 class="section-title reveal">See Miri in action</h2>
-    <p class="section-sub reveal">Clean syntax, powerful features, zero boilerplate. Pick a topic — every sample is real, runnable Miri.</p>
+    <p class="section-sub reveal">Indentation for blocks, no semicolons, types inferred where they can be. Pick a
+      topic — every sample is real, runnable Miri.</p>
 
     <div class="examples-layout reveal">
       <div class="ex-rail" role="tablist" aria-label="Code examples"></div>
@@ -69,18 +159,18 @@ use system.io
 let name = "Miri"
 println(f"Hello, {name}!")</pre>
   <pre data-name="GPU" data-file="gpu.mi" data-output="6.0 8.0 10.0 12.0">
-// gpu = device-resident; upload is visible at the binding
+// gpu = lives on the GPU; the copy there is visible at the binding
 gpu let a = [1.0, 2.0, 3.0, 4.0]
 gpu let b = [5.0, 6.0, 7.0, 8.0]
 gpu var dst = [0.0, 0.0, 0.0, 0.0]
 
-// one GPU thread per index; runs on the GPU because it captures device data
+// one GPU thread per index; runs on the GPU because it reads GPU data
 forall i in 0..4
     dst[i] = a[i] + b[i]
 
-// readback: the only host&#8596;device copy in the program
-let host = dst
-println(f"{host[0]} {host[1]} {host[2]} {host[3]}")</pre>
+// copy back: the only GPU-to-CPU copy in the program
+let result = dst
+println(f"{result[0]} {result[1]} {result[2]} {result[3]}")</pre>
   <pre data-name="Structs" data-file="structs.mi" data-output="11, 22">
 use system.io
 
@@ -280,36 +370,53 @@ fn main()
 <!-- ================= FEATURES ================= -->
 <section class="section-pad" id="features">
   <div class="wrap">
-    <div class="kicker reveal">02 / FEATURES</div>
-    <h2 class="section-title reveal">Built for the future</h2>
-    <p class="section-sub reveal">A modern language designed from the ground up.</p>
+    <div class="kicker reveal">03 / FEATURES</div>
+    <h2 class="section-title reveal">What the compiler does for you</h2>
+    <p class="section-sub reveal">Each card is something the current compiler does. The
+      <a href="{{ '/faq/#what-works-today' | relative_url }}">FAQ</a> lists what it does not do yet.</p>
 
     <div class="features-grid">
       <div class="feature-card reveal">
         <div class="pix blue" data-px="1101111011000001101111011"></div>
-        <h3>GPU-First Programming</h3>
-        <p>GPU kernels live alongside CPU code in the same language — no shader files, no FFI. Mark a binding <code>gpu</code>, launch with <code>forall</code>, and every upload, launch, and readback is visible in the source. Runs natively and in the browser via WebGPU.</p>
+        <h3>GPU programming, built in</h3>
+        <p>Code that runs on the GPU sits next to the rest of your program, in the same language: mark the data
+          <code>gpu</code> and loop over it with <code>forall</code>. No shader files, no FFI, no vendor toolchain. An
+          array reaches the GPU only through a <code>gpu</code> binding and comes back only by assignment, so every
+          buffer copy is in the source. CI runs the GPU tests on Apple GPUs through Metal and checks every demo against
+          a browser's WebGPU shader compiler.</p>
       </div>
       <div class="feature-card reveal">
         <div class="pix" data-px="0010001110111110111000100"></div>
-        <h3>AI-Assisted Development</h3>
-        <p>Diagnostics come as JSON with a stable code and a <code>help</code> line, and <code>miri fix</code> applies the recorded repairs for you. Your coding agent reads the error and knows exactly what to change.
-          <a href="{{ '/docs/agents/' | relative_url }}">Miri for agents →</a></p>
+        <h3>Wrong programs do not compile</h3>
+        <p>The compiler refuses what it can prove is wrong before anything runs: a value that may be absent, used
+          unchecked; a <code>match</code> that misses a case; GPU threads that could write the same element of a
+          <code>gpu</code> buffer, or read one another's; a type the GPU cannot store. What it cannot prove becomes a
+          run-time check that stops the program with a stable code, such as <code>MER_RT_011</code> for an index out of
+          range. <a href="#refused">See the refusals →</a></p>
       </div>
       <div class="feature-card reveal">
         <div class="pix" data-px="0111001010111111101111111"></div>
-        <h3>Memory Safety</h3>
-        <p>Invisible ownership with optimized reference counting. Copy-on-Write collections give value semantics with reference-pass speed. The only ownership keyword you ever write is <code>out</code>.</p>
+        <h3>Memory safe, with nothing to annotate</h3>
+        <p>No garbage collector and no lifetime annotations. Values behave like values: after
+          <code>var b = a</code>, the first write to <code>b</code> copies, and <code>a</code> is untouched. A type with
+          a <code>drop</code> hook has one owner, and using it after giving it away is a compile error. The compiler
+          counts references and deletes the updates it can prove unneeded. The only ownership word you write is
+          <code>out</code>.</p>
       </div>
       <div class="feature-card reveal">
         <div class="pix" data-px="0100000100000100010001000"></div>
-        <h3>Native Compilation</h3>
-        <p>Compiles to native machine code via Cranelift. Fast compilation, fast execution, small binaries.</p>
+        <h3>Built for coding agents to write</h3>
+        <p>Every diagnostic has a stable code, an exact place and a page in <code>miri explain</code>, with a one-line
+          fix where the compiler knows one and often the edit itself. <code>miri check --format json</code> reports,
+          <code>miri fix --apply --yes</code> applies the repairs marked safe, and <code>miri skill install</code> gives
+          your agent the language guide. The loop is write, check, fix, with no error text to scrape.
+          <a href="{{ '/docs/agents/' | relative_url }}">Miri for agents →</a></p>
       </div>
       <div class="feature-card reveal">
         <div class="pix" data-px="0000100010101000100001000"></div>
-        <h3>Static Typing &amp; Type Inference</h3>
-        <p>Catch errors at compile time with a powerful type system that stays out of your way. Types are inferred where possible.</p>
+        <h3>Compiled to a native executable</h3>
+        <p>CPU code compiles to machine code through Cranelift, and types are inferred where they can be. The same
+          source builds to byte-identical files: <code>miri determinism check</code> verifies it.</p>
       </div>
       <div class="feature-card reveal">
         <div class="pix" data-px="0000100010101000100000000"></div>
@@ -328,7 +435,7 @@ fn main()
         <li><strong>Classes &amp; inheritance</strong> — constructors, visibility, abstract classes, virtual dispatch.</li>
         <li><strong>First-class closures</strong> — capture by value; pass, store and return them.</li>
         <li><strong>Batteries-included standard library</strong> — files, time, regex and JSON. Disk access is a capability you pass in, and failures come back as values instead of panics.</li>
-        <li><strong>Async &amp; parallelism</strong> <span class="soon-inline">coming soon</span> — async/await and parallel primitives.</li>
+        <li><strong>Async &amp; parallelism</strong> <span class="soon-inline">planned</span> — async/await and parallel primitives are not implemented.</li>
       </ul>
     </div>
   </div>
@@ -342,10 +449,11 @@ fn main()
 {%- endcomment -%}
 <section class="section-pad agents-section" id="agents">
   <div class="wrap">
-    <div class="kicker reveal">03 / FOR CODING AGENTS</div>
-    <h2 class="section-title reveal">Let your agent write it</h2>
-    <p class="section-sub reveal">Claude Code, Cursor, Codex and friends can write Miri from day one. The compiler
-      tells them exactly what went wrong and how to fix it, and skill packs teach them the language.</p>
+    <div class="kicker reveal">04 / FOR CODING AGENTS</div>
+    <h2 class="section-title reveal">Written by agents, checked by the compiler</h2>
+    <p class="section-sub reveal">Coding agents such as Claude Code, Cursor and Codex write Miri with the compiler as
+      their check. It reports each problem as data, applies the repairs it is sure of, and installs skill packs that
+      teach the agent the language.</p>
 
     <div class="agents-grid">
       <div class="code-window reveal">
@@ -366,8 +474,8 @@ miri skill install</pre>
       <ul class="agents-points reveal">
         <li><strong>Errors an agent can act on.</strong> <code>miri check --format json</code> gives every problem
           a stable code, its exact place, a one-line fix hint and often the edit itself.</li>
-        <li><strong>Fixes in one call.</strong> <code>miri fix --apply</code> writes the edits the compiler is sure
-          of.</li>
+        <li><strong>Fixes in one call.</strong> <code>miri fix --apply --yes</code> writes the edits the compiler is
+          sure of.</li>
         <li><strong>No guessing names.</strong> <code>miri view --type List</code> lists what a type really
           offers.</li>
         <li><strong>Tests it can read.</strong> <code>miri test --format json</code> reports expected and actual
@@ -386,7 +494,7 @@ miri skill install</pre>
 <!-- ================= GPU DEMOS ================= -->
 <section class="section-pad demos-section" id="gpu-demos">
   <div class="wrap">
-    <div class="kicker reveal">04 / GPU PLAYGROUND</div>
+    <div class="kicker reveal">05 / GPU PLAYGROUND</div>
     <h2 class="section-title reveal">Running on your GPU. <span style="color: var(--yellow);">Right now.</span></h2>
     <p class="section-sub reveal">These aren't videos. Every tile below is computed live on your graphics card, and each one is a real, CI-tested Miri program that compiles to WebGPU. Click any demo to play with it and read its source.</p>
 
@@ -506,13 +614,16 @@ miri skill install</pre>
 {%- endcomment -%}
 <section class="section-pad answer" id="what-is-miri">
   <div class="wrap">
-    <div class="kicker reveal">05 / OVERVIEW</div>
+    <div class="kicker reveal">06 / OVERVIEW</div>
     <h2 class="section-title reveal">What is Miri?</h2>
-    <p class="answer-lead reveal">Miri is a statically typed, natively compiled programming language with first-class
-      GPU programming built into the language rather than bolted on through a library. You mark data <code>gpu</code>
-      to make it device-resident and launch a kernel with <code>forall</code>. The compiler infers every upload, launch
-      and readback. Kernels compile to WGSL and run on Metal, Vulkan, DX12 and WebGPU. Host code compiles to native
-      machine code through Cranelift. There are no shader files, no FFI layer and no CUDA toolchain.</p>
+    <p class="answer-lead reveal">Miri is a general-purpose, statically typed, compiled programming language with GPU
+      programming built in. CPU code and GPU code live in the same source and are checked by the same compiler. You
+      mark data <code>gpu</code> to place it on the GPU and loop over it with <code>forall</code>; the compiler copies
+      each array to the GPU and back where the source assigns it across. CPU code compiles to a native executable
+      through Cranelift. GPU code compiles to WebGPU shaders and runs on Apple GPUs through Metal and in browsers with
+      WebGPU. The compiler refuses the mistakes it can prove before the program runs, manages memory by reference
+      counting with no garbage collector and no lifetime annotations, and gives every diagnostic a stable code a
+      coding agent can act on.</p>
 
     <div class="answer-links reveal">
       <a href="{{ '/faq/#production-ready' | relative_url }}">Is Miri production ready?</a>

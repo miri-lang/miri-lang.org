@@ -1338,6 +1338,20 @@ html.no-anim *, html.no-anim *::before, html.no-anim *::after {
 .docs-main ul, .docs-main ol { margin: 14px 0 14px 22px; color: var(--muted); }
 .docs-main li { margin: 7px 0; }
 .docs-main li::marker { color: var(--yellow); }
+/* guide hub contents list (_layouts/docs.html) */
+.guide-toc h3 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin: 34px 0 6px;
+}
+.guide-toc ol { margin-top: 6px; }
+.guide-toc li { margin: 12px 0; padding-left: 4px; }
+.guide-toc li a { font-weight: 600; }
+.guide-toc li p { margin: 3px 0 0; font-size: 15px; line-height: 1.55; }
 .docs-main a:not(.btn) { color: var(--blue-bright); }
 .docs-main a:not(.btn):hover { color: var(--blue); }
 .docs-main code:not(pre code) {
@@ -1621,6 +1635,12 @@ html.no-anim *, html.no-anim *::before, html.no-anim *::after {
   .nav-links { border-width: 0 0 1px; border-radius: 0; box-shadow: none; }
   .nav-toggle { background: rgba(4, 7, 15, 0.72); border-radius: 8px; }
 }
+
+/* ---------- homepage: refused at compile time ---------- */
+.refusals { display: flex; flex-direction: column; gap: 22px; margin-top: 44px; }
+.refusals .code-output { overflow-x: auto; }
+.refusals .code-output pre { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; color: #c4d4ff; }
+.refusals-note { margin-top: 28px; }
 
 /* ---------- homepage: for coding agents ---------- */
 .agents-grid {

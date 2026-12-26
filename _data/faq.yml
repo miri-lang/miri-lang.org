@@ -32,11 +32,12 @@
 - id: who-is-miri-for
   q: "Who is Miri for?"
   a: >-
-    <p>Three groups. AI and ML engineers writing custom kernels, who would rather express them as ordinary typed
-    loops than as shader source handed to a runtime as a string. Graphics and GPU-compute programmers who want
-    kernels, host code and data layout in one language and one type system. And compiler and language engineers,
-    for whom the whole pipeline — lexer, parser, type checker, MIR, Cranelift and WGSL backends, standard
-    library — sits readable in a single repository.</p>
+    <p>Developers who want a compiled, statically typed language that checks their program before it runs, and
+    especially those whose program has a part that belongs on the GPU: simulations, graphics, numeric code and
+    machine-learning work. The CPU code and the GPU code are written in the same language and checked by the same
+    compiler, with no shader files. Miri is also built for coding agents to write: every diagnostic has a stable
+    code, and the compiler applies the repairs it is sure of. Compiler engineers will find the whole pipeline in
+    one readable repository.</p>
 
 - id: production-ready
   q: "Is Miri production ready?"
@@ -44,7 +45,7 @@
     <p>No. Miri is in beta and not production ready. The current release is v0.7.0-beta.5, and there are no
     prebuilt binaries yet — you install it by cloning the repository and building the compiler from source.
     Async and parallelism are unimplemented, WGSL/WebGPU is the only GPU backend, and Cranelift is the only CPU
-    backend. Use it to explore the language, write kernels and file issues; do not put it under a production
+    backend. Use it to explore the language, write GPU code and file issues; do not put it under a production
     workload yet.</p>
 
 - id: what-works-today
@@ -55,36 +56,38 @@
     modules — over a standard library that now covers files, the environment, time, regular expressions, JSON
     and the collection types (including <code>Queue</code> and <code>Stack</code>), with a native
     <code>miri test</code> runner and attributes. Plus the GPU preview: <code>gpu</code> residency, 1–3D
-    <code>forall</code>, <code>gpu fn</code> kernels with shared memory, atomics and warp operations, vector
-    types, and <code>miri build --target web-gpu</code>. Not there yet: async and parallelism, trait objects,
-    capture-by-reference closures, native SPIR-V/Vulkan and Metal backends, and an LLVM CPU backend.</p>
+    <code>forall</code>, <code>gpu fn</code> functions that run on the GPU with shared memory, atomics and
+    warp operations, vector types, and <code>miri build --target web-gpu</code>. Not there yet: async and
+    parallelism, trait objects, capture-by-reference closures, reading standard input, and GPU backends other
+    than WebGPU.</p>
 
 - id: different-from-wgsl-cuda
-  q: "How is Miri different from writing GPU kernels by hand?"
+  q: "How is Miri different from writing GPU code by hand?"
   a: >-
-    <p>Hand-written GPU code lives in a second language and a second build: shader or kernel sources, plus a host
-    program that allocates buffers, copies data in, dispatches, and copies results back — with no type checking
-    across that boundary. In Miri the kernel is ordinary code in the same file, checked by the same type checker
-    against the same struct definitions. Residency is a property of a binding (<code>gpu let</code>), not a
-    manual allocation, and the emitted WGSL is compiler output, not something you maintain.</p>
+    <p>Hand-written GPU code lives in a second language and a second build: shader sources, plus a CPU program
+    that allocates buffers, copies data in, starts the GPU work and copies results back — with no type checking
+    across that boundary. In Miri the code that runs on the GPU is ordinary code in the same file, checked by the
+    same type checker, and one function can be called from both sides. Where data lives is a property of a
+    binding (<code>gpu let</code>), not a manual allocation, and the emitted WGSL is compiler output, not
+    something you maintain.</p>
 
 - id: write-a-kernel
   q: "How do I write a GPU kernel in Miri?"
   a: >-
-    <p>Mark the data <code>gpu</code> so it becomes device-resident, then launch a loop over it with
-    <code>forall</code>; the body of that loop is the kernel. A kernel you want to name, reuse or give shared
-    memory and atomics to becomes a <code>gpu fn</code>. You never write an upload, a dispatch or a readback —
-    the compiler infers each one from where values cross residency. The
+    <p>A kernel is a function that runs on the GPU, one thread per index. Mark the data <code>gpu</code> so it
+    lives on the GPU, then launch a loop over it with <code>forall</code>; the body of that loop is the kernel.
+    A kernel you want to name, reuse or give shared memory and atomics to becomes a <code>gpu fn</code>. You
+    never write an upload, a dispatch or a readback — the compiler infers each one from where values cross
+    residency. The
     <a href="/docs/gpu/">GPU programming guide</a> starts from a first kernel and assumes no GPU background.</p>
 
 - id: gpu-support
   q: "What GPUs and platforms does Miri support?"
   a: >-
-    <p>The compiler runs on macOS, Linux and Windows. Kernels compile to WGSL and execute through WebGPU, so any
-    adapter reachable that way runs them — Metal on Apple hardware, Vulkan on Linux and Windows, DirectX 12 on
-    Windows. No vendor SDK and no CUDA toolchain is involved, so the same kernel runs on AMD, Intel, Apple and
-    NVIDIA hardware. Additional native backends, starting with a SPIR-V / Vulkan path, are planned but not
-    shipped.</p>
+    <p>The compiler runs on macOS, Linux and Windows. GPU code compiles to WGSL and runs through WebGPU, with no
+    vendor SDK involved. Two platforms are tested: Metal on Apple GPUs, where CI runs the GPU tests, and the
+    browser, where CI checks every demo with a browser's WebGPU shader compiler and the demos on this site run
+    live. The runtime also selects Vulkan and DirectX 12 adapters, but no CI job tests them yet.</p>
 
 - id: browser
   q: "Can Miri programs run in a browser?"
@@ -99,30 +102,31 @@
 - id: garbage-collector
   q: "Does Miri have a garbage collector?"
   a: >-
-    <p>No, and you never write a memory annotation either. Primitives, and small structs, tuples and enums made only of
-    them, are copied bitwise; strings and collections are reference counted, with the IncRef and DecRef calls emitted by the
-    compiler. The compiler then infers which calls only lend a value and which locals borrow one the function
-    already holds, and deletes the counter traffic those never needed, so idiomatic code compiles to
-    straight-line allocation and drop. Assignment shares a buffer, the first mutation forks it, and
-    using a resource (a type with a <code>drop</code> hook) after giving it away is a compile error.</p>
+    <p>No, and there are no lifetime annotations: the only ownership word you write is <code>out</code>, the
+    parameter mode through which a function writes its caller's variable. Primitives, and small structs, tuples
+    and enums made only of them, are copied bitwise; strings and collections are reference counted, with the
+    IncRef and DecRef calls emitted by the compiler. The compiler then infers which calls only lend a value and
+    which locals borrow one the function already holds, and deletes the count updates it can prove unneeded.
+    Assignment shares a buffer, the first mutation forks it, and using a resource (a type with a
+    <code>drop</code> hook) after giving it away is a compile error.</p>
 
 - id: machine-learning
   q: "Can I use Miri for machine learning?"
   a: >-
-    <p>For writing custom kernels, yes — that is one of the three audiences the language targets, and
-    <code>Tensor&lt;T, Rank&gt;</code> in the standard library is the intended carrier for ML data reaching the
-    device. It is not a training framework: there is no automatic differentiation, no optimizer library and no
-    pretrained-model ecosystem, and cooperative-matrix (tensor core) instructions are unavailable until the
-    native backends land. <code>f16</code> (on adapters that support it) is the smallest float today.</p>
+    <p>For writing your own GPU code, yes, and <code>Tensor&lt;T, Rank&gt;</code> in the standard library is the
+    intended carrier for ML data reaching the GPU. It is not a training framework: there is no automatic
+    differentiation, no optimizer library and no pretrained-model ecosystem, and cooperative-matrix (tensor core)
+    instructions are not available. <code>f16</code> (on adapters that support it) is the smallest float
+    today.</p>
 
 - id: standalone-language
   q: "Is Miri a standalone language or a library for another language?"
   a: >-
     <p>Miri is a standalone programming language with its own syntax, type system, standard library and compiler.
-    It is not a library, a framework, an embedded DSL or a preprocessor hosted inside another language, and GPU
-    kernels are not strings handed to a runtime — they are ordinary Miri code, type checked against the same
-    definitions as the host code, that the compiler lowers to WGSL. Host code is lowered to native machine code
-    through Cranelift.</p>
+    It is not a library, a framework, an embedded DSL or a preprocessor inside another language. Whole programs
+    are written in it, and the code that runs on the GPU is not a string handed to a runtime: it is ordinary Miri
+    code, checked by the same type checker as the CPU code, that the compiler lowers to WGSL. CPU code is
+    compiled to a native executable through Cranelift.</p>
 
 - id: install
   q: "How do I install Miri?"
@@ -131,7 +135,7 @@
     which the build needs, then <code>git clone https://github.com/miri-lang/miri.git</code>, <code>cd miri</code>
     and <code>make build</code> — the binary lands at <code>target/debug/miri</code>, or
     <code>target/release/miri</code> after <code>make release</code>. Add it to your PATH and run
-    <code>miri run hello.mi</code>. The <a href="/docs/getting-started/#installation">install guide</a> has the
+    <code>miri run hello.mi</code>. The <a href="/docs/getting-started/installation/">install guide</a> has the
     full sequence.</p>
 
 - id: open-source
@@ -139,5 +143,5 @@
   a: >-
     <p>Yes. Miri is released under the Apache License 2.0 and developed in the open at
     <a href="https://github.com/miri-lang/miri">github.com/miri-lang/miri</a> — compiler, standard library, test
-    suite and the examples behind every demo on this site are all in that one repository. The issue tracker is
-    where the roadmap is discussed, and each release records what changed.</p>
+    suite and the examples behind every demo on this site are all in that one repository. Bug reports and
+    questions go to its issue tracker, and each release records what changed.</p>
