@@ -1,4 +1,4 @@
-/* Miri syntax highlighter + small site utilities (nav, reveal, pixel icons, mobile menu) */
+/* Miri syntax highlighter + small site utilities (nav, reveal, mobile menu) */
 (function () {
   "use strict";
 
