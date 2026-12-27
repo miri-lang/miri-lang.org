@@ -270,46 +270,55 @@ fn main()
 </div>
 
 <!-- ================= AFKADE ================= -->
+{%- comment -%}
+  The code is the sample in the README of miri-lang/afkade, from its src/afkade.mi.
+{%- endcomment -%}
 <section class="section-pad" id="afkade">
   <div class="wrap">
     <div class="kicker reveal">02 / MADE WITH MIRI</div>
     <h2 class="section-title reveal">A whole arcade game, on the GPU</h2>
     <p class="section-sub reveal">In Afkade, up to 100,000 drones hunt you. Lead them into one big crowd, then light
-      them all with a single spark. The swarm, the lightning and every pixel on the screen are computed by a Miri
-      program that runs on your GPU. It is free, it plays in your browser, and its source is open.</p>
+      them all with a single spark. It is free and plays in your browser.</p>
 
-    <a class="afkade-shot afkade-main reveal" href="https://afkade.me">
-      <img src="{{ '/assets/img/afkade/chain.webp' | relative_url }}" width="1600" height="900" loading="lazy"
-        alt="Afkade on the screen of an arcade machine: a chain of fire runs through a swarm of drones">
-      <span class="afkade-play">▶ Play it now</span>
+    <a class="afkade-shots reveal" href="https://afkade.me" aria-label="Play Afkade">
+      <img src="{{ '/assets/img/afkade/undercity.webp' | relative_url }}" width="1276" height="718" loading="lazy"
+        alt="Lightning runs from the ship along a canal and through thousands of green drones">
+      <img src="{{ '/assets/img/afkade/dunes.webp' | relative_url }}" width="800" height="450" loading="lazy"
+        alt="An explosion among solar panels in a blue desert, with white drones all around">
+      <img src="{{ '/assets/img/afkade/yard.webp' | relative_url }}" width="800" height="450" loading="lazy"
+        alt="A chain of fire among blue drones and containers in a freight yard at night">
     </a>
-    <div class="afkade-maps reveal">
-      <figure class="afkade-shot">
-        <img src="{{ '/assets/img/afkade/yard.webp' | relative_url }}" width="800" height="450" loading="lazy"
-          alt="The first map: drones between coloured containers in a freight yard at night">
-        <figcaption>Halcyon Yard</figcaption>
-      </figure>
-      <figure class="afkade-shot">
-        <img src="{{ '/assets/img/afkade/dunes.webp' | relative_url }}" width="800" height="450" loading="lazy"
-          alt="The second map: white drones among solar panels in a blue desert">
-        <figcaption>Glass Dunes</figcaption>
-      </figure>
-      <figure class="afkade-shot">
-        <img src="{{ '/assets/img/afkade/undercity.webp' | relative_url }}" width="800" height="450" loading="lazy"
-          alt="The third map: green drones between houses and canals under a city">
-        <figcaption>The Undercity</figcaption>
-      </figure>
-    </div>
 
-    <div class="afkade-learn reveal">
-      <div>
-        <h3>Build one yourself</h3>
-        <p>The tutorial makes a small game like this in six steps, each running live on its page. You need no
-          experience with games or GPUs. Or give the prompt to your coding agent and start playing.</p>
+    <div class="afkade-core reveal">
+      <div class="code-window">
+        <div class="code-titlebar">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-filename">afkade.mi</span>
+        </div>
+        <div class="code-body">
+<pre class="lang-miri">
+gpu var first = Array&lt;Atomic&lt;i32&gt;, CELLS&gt;()
+gpu var next = Array&lt;i32, DRONES&gt;()
+
+gpu frame
+    forall cell in 0..CELLS
+        atomic_exchange(first, cell, NOBODY as i32)
+
+    forall i in 0..DRONES
+        let at = i * DRONE_FIELDS
+        next[i] = NOBODY as i32
+        if drone_a[at + BURN] >= 0.0
+            next[i] = atomic_exchange(first, cell_at(drone_a[at + X], drone_a[at + Y]), i as i32)
+</pre>
+        </div>
       </div>
-      <div class="btn-row">
-        <a class="btn btn-primary" href="{{ '/docs/game/' | relative_url }}">Build a Game in Miri</a>
-        <a class="btn btn-ghost" href="https://github.com/miri-lang/afkade" target="_blank" rel="noopener">Afkade's Source</a>
+      <div class="afkade-text">
+        <h3>The core of it</h3>
+        <p>In every frame, each drone gets a GPU thread and signs up in its cell of the floor. That is how a spark finds
+          the next drone. No shader files, just Miri.</p>
+        <a class="btn btn-primary" href="https://afkade.me">▶ Play Afkade</a>
+        <a class="btn btn-ghost" href="{{ '/docs/game/' | relative_url }}">Build a Game Like It</a>
+        <a class="afkade-source" href="https://github.com/miri-lang/afkade" target="_blank" rel="noopener">Read the source ↗</a>
       </div>
     </div>
   </div>
