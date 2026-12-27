@@ -92,7 +92,7 @@ gpu frame
     <div class="code-window ex-window reveal">
       <div class="code-titlebar">
         <div class="code-dots"><span></span><span></span><span></span></div>
-        <span class="code-filename" id="ex-filename">hello.mi</span>
+        <span class="code-filename" id="ex-filename">gpu.mi</span>
       </div>
       <div class="ex-split">
         <div class="code-body" id="ex-panels"></div>
@@ -107,12 +107,6 @@ gpu frame
 
 <!-- example sources (hidden; rendered into the switcher by script) -->
 <div id="ex-data" hidden>
-  <pre data-group="Basics" data-name="Hello World" data-file="hello.mi" data-output="Hello, Miri!">
-use system.io
-
-// Hello, Miri!
-let name = "Miri"
-println(f"Hello, {name}!")</pre>
   <pre data-group="Basics" data-name="GPU" data-file="gpu.mi" data-output="6.0 8.0 10.0 12.0">
 // gpu = lives on the GPU; the copy there is visible at the binding
 gpu let a = [1.0, 2.0, 3.0, 4.0]
@@ -126,6 +120,12 @@ forall i in 0..4
 // copy back: the only GPU-to-CPU copy in the program
 let result = dst
 println(f"{result[0]} {result[1]} {result[2]} {result[3]}")</pre>
+  <pre data-group="Basics" data-name="Hello World" data-file="hello.mi" data-output="Hello, Miri!">
+use system.io
+
+// Hello, Miri!
+let name = "Miri"
+println(f"Hello, {name}!")</pre>
   <pre data-group="Basics" data-name="Functions" data-file="functions.mi" data-output="3 + 4 = 7&#10;10! = 3628800">
 use system.io.{println}
 
