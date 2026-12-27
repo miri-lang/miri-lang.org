@@ -71,22 +71,6 @@
     }
   }
 
-  // ---------- pixel icons ----------
-  // data-px is a string of 25 chars ('1' = lit cell), row-major 5x5
-  function buildPixelIcons() {
-    var els = document.querySelectorAll(".pix[data-px]");
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      if (el.children.length) continue;
-      var bits = el.getAttribute("data-px");
-      var html = "";
-      for (var j = 0; j < 25; j++) {
-        html += bits.charAt(j) === "1" ? '<i class="on"></i>' : "<i></i>";
-      }
-      el.innerHTML = html;
-    }
-  }
-
   // ---------- dead-animation probe ----------
   function initAnimProbe() {
     var style = document.createElement("style");
@@ -227,7 +211,6 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     highlightAll();
-    buildPixelIcons();
     initNav();
     initMobileMenu();
     initReveal();

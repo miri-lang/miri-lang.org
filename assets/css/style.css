@@ -491,27 +491,6 @@ section { position: relative; }
 .tok-com { color: #4d5d85; font-style: italic; }
 .tok-int { color: #c4d4ff; }
 
-/* ---------- pixel icons ---------- */
-.pix {
-  display: grid;
-  grid-template-columns: repeat(5, 7px);
-  grid-auto-rows: 7px;
-  gap: 2.5px;
-  width: max-content;
-}
-.pix i {
-  border-radius: 1.5px;
-  background: rgba(110, 142, 255, 0.12);
-}
-.pix i.on {
-  background: var(--yellow);
-  box-shadow: 0 0 7px rgba(255, 216, 61, 0.55);
-}
-.pix.blue i.on {
-  background: var(--blue-bright);
-  box-shadow: 0 0 7px rgba(91, 140, 255, 0.55);
-}
-
 /* ---------- footer ---------- */
 .site-footer {
   border-top: 1px solid var(--line);
@@ -856,7 +835,7 @@ html.no-anim *, html.no-anim *::before, html.no-anim *::after {
   font-size: 18.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  margin: 18px 0 8px;
+  margin: 0 0 8px;
 }
 .feature-card p { font-size: 14.5px; color: var(--muted); line-height: 1.65; }
 .feature-card p code {
