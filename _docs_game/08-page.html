@@ -23,35 +23,60 @@ group: Show It
 <p>The game runs on your computer. This page shows how to put it on a website of your own, so that others can play it,
   with the score above the picture.</p>
 
-<h3 id="page-files">The two files that matter</h3>
-<p>The build put several files into the folder <code>game</code>. Your website needs two of them: <code>game.json</code>
-  is your game, translated for the GPU, and <code>miri-gpu.js</code> starts it in the browser. The third file is the page
-  itself, and you write that one.</p>
+<h3 id="page-build">Build the game</h3>
+<p>You need the <code>miri</code> command. The
+  <a href="{{ '/docs/getting-started/installation/' | relative_url }}">install guide</a> shows how to get it. Open a
+  terminal in an empty folder and type these two commands. The first one downloads the finished game, and you can skip
+  it if you have a <code>game.mi</code> of your own. The second one builds it:</p>
+
+<pre><code>curl -o game.mi https://miri-lang.org/docs/game/game.mi
+miri build --release --target web-gpu --out game game.mi</code></pre>
+
+<p>Now there is a folder named <code>game</code>. Three of the files in it matter to you:</p>
+
+<table>
+  <thead><tr><th>File</th><th>What it is</th></tr></thead>
+  <tbody>
+    <tr><td><code>game.json</code></td><td>Your game, translated for the GPU.</td></tr>
+    <tr><td><code>miri-gpu.js</code></td><td>Starts the game in the browser.</td></tr>
+    <tr><td><code>index.html</code></td><td>A simple page for trying the game out. A double click opens it.</td></tr>
+  </tbody>
+</table>
+
+<p>Your website needs the first two. Instead of <code>index.html</code> you write a page of your own.</p>
 
 <h3 id="page-score">Telling the page the score</h3>
 <p>The score is in the memory of the GPU, where a web page cannot see it. So the game copies what the page may know to a
   small array, like a scoreboard. The finished game already does this, in a loop of its own right after the
   one for the ship:</p>
 
-<pre><code class="language-miri">    forall _ in 0..1
-        board[0] = ship_b[SCORE]
-        board[1] = ship_b[LIVES]</code></pre>
+<pre><code class="language-miri">forall _ in 0..1
+    board[0] = ship_b[SCORE]
+    board[1] = ship_b[LIVES]</code></pre>
 
 <h3 id="page-html">The page</h3>
-<p>Save this as <code>play.html</code> in the same folder. It is an ordinary web page, written in HTML, CSS and
+<p>Save this as <code>play.html</code> in the folder <code>game</code>. It is an ordinary web page, written in HTML, CSS and
   JavaScript and not in Miri. The line with <code>statsBuffer</code> names the scoreboard,
   and the function below it gets the new numbers several times a second:</p>
 
 {% capture page_src %}{% include examples/game-page.html %}{% endcapture %}
 <pre><code class="language-html">{{ page_src | strip | escape }}</code></pre>
 
-<p>The page from the build had everything packed inside. This one loads other files, and browsers allow that only when the
-  page comes from a web server. If you have Python, you have a small one for testing. Type this in a terminal:</p>
+<h3 id="page-server">Try it out</h3>
+<p>A double click is not enough for this page. It loads the two other files, and browsers allow that only when the page
+  comes from a web server. Miri has no web server of its own yet, so borrow one from another tool. Any will do. If you
+  have <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a>, type this:</p>
 
-<pre><code>cd game
-python3 -m http.server</code></pre>
+<pre><code>npx http-server game -p 8000 -c-1</code></pre>
 
-<p>Now open <code>http://localhost:8000/play.html</code> and play.</p>
+<p>The first time, it asks whether it may download <code>http-server</code>, a small free program. If you have Python
+  instead, this does the same:</p>
+
+<pre><code>python3 -m http.server 8000 --directory game</code></pre>
+
+<p>Then open <code>http://localhost:8000/play.html</code> in your browser and play. <code>Ctrl+C</code> in the terminal
+  stops the server. When you change <code>game.mi</code>, build again and reload the page. Your
+  <code>play.html</code> stays where it is.</p>
 
 <h3 id="page-publish">Publish it</h3>
 <p>Copy <code>play.html</code>, <code>game.json</code> and <code>miri-gpu.js</code> to any service that hosts simple websites. You do not need a powerful server, because the game

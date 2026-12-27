@@ -784,6 +784,57 @@ html.no-anim *, html.no-anim *::before, html.no-anim *::after {
 @keyframes panelIn { from { opacity: 0; transform: translateY(8px); } }
 .ex-code-col { min-width: 0; }
 
+/* Afkade, the game made in Miri */
+.afkade-shot {
+  position: relative;
+  display: block;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.afkade-shot img { display: block; width: 100%; height: auto; }
+.afkade-main { margin-top: 48px; transition: border-color 0.2s, box-shadow 0.2s; }
+.afkade-main:hover, .afkade-main:focus-visible {
+  border-color: rgba(255, 216, 61, 0.5);
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.5), 0 0 60px rgba(150, 80, 255, 0.18);
+}
+.afkade-play {
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  transform: translateX(-50%);
+  padding: 13px 26px;
+  border-radius: 100px;
+  background: var(--yellow);
+  color: #14110a;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+.afkade-maps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 18px; }
+.afkade-maps figcaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 30px 16px 12px;
+  background: linear-gradient(transparent, rgba(4, 7, 15, 0.9));
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.afkade-learn { display: flex; gap: 24px 48px; align-items: center; justify-content: space-between; margin-top: 36px; }
+.afkade-learn h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.afkade-learn p { margin-top: 8px; max-width: 58ch; color: var(--muted); line-height: 1.65; }
+.afkade-learn .btn-row { flex-shrink: 0; }
+@media (max-width: 980px) {
+  .afkade-learn { flex-direction: column; align-items: flex-start; }
+  .afkade-learn .btn-row { flex-shrink: 1; }
+}
+@media (max-width: 600px) {
+  .afkade-maps { grid-template-columns: 1fr; }
+  .afkade-play { padding: 9px 18px; font-size: 14px; }
+}
+
 /* features */
 .features-grid {
   display: grid;

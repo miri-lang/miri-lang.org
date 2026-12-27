@@ -6,7 +6,7 @@ topic_id: swarm
 order: 4
 nav_title: Twelve Thousand Drones
 title: Twelve Thousand Drones — Miri Programming Language
-description: Here comes the swarm. All drones fly towards the ship.
+description: Here comes the swarm. The drones come in from all sides and fly towards the ship.
 og_image: /assets/og/docs.png
 permalink: /docs/game/swarm/
 pager_prev:
@@ -19,7 +19,7 @@ demos: true
 ---
 
 <h1>Twelve thousand drones</h1>
-<p>Here comes the swarm. All drones fly towards the ship:</p>
+<p>Here comes the swarm. The drones come in from all sides and fly towards the ship:</p>
 
 {% include game-step.html step="game-3-swarm" hint="move the pointer: they follow" %}
 
@@ -46,17 +46,41 @@ demos: true
   can return. Dividing by it gives something between 0 and 1.</p>
 
 <h3 id="swarm-fly">How they fly</h3>
-<p>A drone moves like the ship did, only that its goal is the ship and not the pointer. Each one is a bit slower or
-  faster than the others. Without that they would move like one solid block:</p>
+<p>A drone moves like the ship did, only that its goal is the ship and not the pointer. If that were all, the twelve
+  thousand would soon fly in one straight line, like beads on a string. A swarm looks alive because no two of its
+  members do the same. So each drone has its own speed, and on its way it also flies small circles, each in its own
+  time:</p>
 
-<pre><code class="language-miri">        let speed = DRONE_SPEED * (0.7 + 0.6 * chance(i))
-        let vx = dx / away * speed
-        let vy = dy / away * speed
-        drones_b[i * DRONE_FIELDS] = clamp(x + vx * frame.dt, 0.0, WIDTH as f32)
-        drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, 0.0, HEIGHT as f32)</code></pre>
+<pre><code class="language-miri">let speed = DRONE_SPEED * (0.7 + 0.6 * chance(i))
+// Each drone flies small circles as well, in its own time.
+let turn = frame.time * (1.0 + 2.0 * chance(i + 7)) + chance(i + 13) * 6.28
+let vx = dx / away * speed + cos(turn) * WEAVE
+let vy = dy / away * speed + sin(turn) * WEAVE
+drones_b[i * DRONE_FIELDS] = clamp(x + vx * frame.dt, 0.0, WIDTH as f32)
+drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, 0.0, HEIGHT as f32)</code></pre>
+
+<p><code>vx</code> and <code>vy</code> are the speed to the side and the speed up or down. The first part of each leads to
+  the ship. The second part is the circle: <code>turn</code> says where on its circle the drone is, and
+  <code>cos</code> and <code>sin</code> turn that into a direction. <code>WEAVE</code> is how strong the
+  circling is.</p>
 
 <p>The new place is the old one plus a small step. <code>clamp</code> keeps it between two numbers, so that no drone
   leaves the floor.</p>
+
+<h3 id="swarm-again">More and more of them</h3>
+<p>A drone that gets to the ship starts again at the edge, which the code calls the <em>rim</em>. A drone may also get
+  tired of following you, on average after six seconds. So the stream never ends, and there are always new ones coming
+  from all sides:</p>
+
+<pre><code class="language-miri">let luck = i + frame.index * DRONES
+let tired = chance(luck) &lt; frame.dt / FLIGHT_SECONDS
+if away &lt; ARRIVED or tired
+    drones_b[i * DRONE_FIELDS] = rim_x(luck + 1)
+    drones_b[i * DRONE_FIELDS + Y] = rim_y(luck + 1)</code></pre>
+
+<p><code>frame.index</code> counts the pictures, so <code>luck</code> is a different number for each drone and in each
+  picture. It is what we give to <code>chance</code>, like throwing the dice again. <code>rim_x</code> and
+  <code>rim_y</code> are two small functions that pick a place on the rim.</p>
 
 <h3 id="swarm-draw">How they are drawn</h3>
 <p>For the ship, every pixel asked whether the ship was near. Asking that about twelve thousand drones would take far too
@@ -69,22 +93,21 @@ demos: true
 
 <p>A drone is a little square of three by three pixels. That is nine marks, and each one gets its own thread:</p>
 
-<pre><code class="language-miri">    forall i in 0..DOTS
-        let drone = i / DOT * DRONE_FIELDS
-        let x = drones_b[drone] as int + i % 3 - 1
-        let y = drones_b[drone + Y] as int + i / 3 % 3 - 1
-        let inside = x &gt;= 0 and x &lt; WIDTH and y &gt;= 0 and y &lt; HEIGHT
-        if inside: atomic_max(dots, y * WIDTH + x, 1 as i32)</code></pre>
+<pre><code class="language-miri">forall i in 0..DOTS
+    let drone = i / DOT * DRONE_FIELDS
+    let x = drones_b[drone] as int + i % 3 - 1
+    let y = drones_b[drone + Y] as int + i / 3 % 3 - 1
+    let inside = x &gt;= 0 and x &lt; WIDTH and y &gt;= 0 and y &lt; HEIGHT
+    if inside: atomic_max(dots, y * WIDTH + x, 1 as i32)</code></pre>
 
 <p>Then the pixels get their turn, and a pixel with a mark turns blue. Atomic numbers have their own commands, and
   adding zero is the way to just read one:</p>
 
-<pre><code class="language-miri">        if atomic_add(dots, pixel, 0 as i32) == 1
-            red = red + 0.12
-            green = green + 0.62
-            blue = blue + 0.68</code></pre>
+<pre><code class="language-miri">if atomic_add(dots, pixel, 0 as i32) == 1
+    red = red + 0.12
+    green = green + 0.62
+    blue = blue + 0.68</code></pre>
 
-<p>Now hold the ship still for a moment. All the drones pile up on one point. That is the next thing to solve.</p>
 
 {% capture prompt %}
 Download https://miri-lang.org/docs/game/swarm.mi with curl. The page https://miri-lang.org/docs/game/swarm/ explains it. Build it for the browser and open it. Then make one drone in fifty a scout: twice as fast, and drawn in another colour. Explain to me in simple words how a drone knows that it is a scout.

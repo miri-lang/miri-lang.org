@@ -6,8 +6,8 @@ Run from anywhere:  python3 tools/gen_game_tutorial.py
 Each step of docs/game/index.html is a whole program, `_includes/examples/game-*.mi`.
 This script compiles every one with `miri build --target web-gpu` and vendors the
 manifest to `assets/demos/bundles/`, where assets/js/miri-demos.js finds it. It also
-checks that each excerpt a page shows stands in that step's program, so an edit to a
-program cannot leave the text behind.
+checks that each excerpt a page shows stands in that step's program, at any depth of
+indentation, so an edit to a program cannot leave the text behind.
 
 Expects the Miri repo checked out as a sibling directory named `miri`, with a release
 compiler built.
@@ -17,6 +17,7 @@ import pathlib
 import re
 import sys
 import tempfile
+import textwrap
 
 from gen_demo_bundles import BUNDLES, COMPILER, RUNTIME_JS_DST, SITE, compiler_env, run
 
@@ -36,7 +37,7 @@ def check_excerpts() -> int:
             program = (PROGRAMS / f"{step.group(1)}.mi").read_text()
         for excerpt in EXCERPT.findall(section):
             code = html.unescape(excerpt)
-            if code + "\n" not in program:
+            if not any(textwrap.indent(code, " " * depth) + "\n" in program for depth in (0, 4, 8, 12)):
                 sys.exit(f"not in the program of its step:\n{code}")
             count += 1
     return count

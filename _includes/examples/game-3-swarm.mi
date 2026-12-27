@@ -22,6 +22,9 @@ const SHIP_FIELDS = 2
 const SHIP_SPEED = 420.0
 const SHIP_SIZE = 9.0
 const DRONE_SPEED = 62.0
+const WEAVE = 75.0
+const ARRIVED = 30.0
+const FLIGHT_SECONDS = 6.0
 
 gpu var ship_a = Array<f32, SHIP_FIELDS>()
 gpu var ship_b = Array<f32, SHIP_FIELDS>()
@@ -36,6 +39,19 @@ fn chance(key int) f32
 
 fn distance(dx f32, dy f32) f32
     return sqrt(dx * dx + dy * dy)
+
+// Where a drone enters: somewhere on the rim of the screen.
+fn rim_x(key int) f32
+    let along = chance(key) * WIDTH as f32
+    if key % 4 == 0: return 0.0
+    if key % 4 == 1: return WIDTH as f32
+    return along
+
+fn rim_y(key int) f32
+    let along = chance(key) * HEIGHT as f32
+    if key % 4 == 2: return 0.0
+    if key % 4 == 3: return HEIGHT as f32
+    return along
 
 forall i in 0..DRONES
     drones_a[i * DRONE_FIELDS] = chance(i) * WIDTH as f32
@@ -63,10 +79,19 @@ gpu frame
         let away = max(distance(dx, dy), 0.001)
 
         let speed = DRONE_SPEED * (0.7 + 0.6 * chance(i))
-        let vx = dx / away * speed
-        let vy = dy / away * speed
+        // Each drone flies small circles as well, in its own time.
+        let turn = frame.time * (1.0 + 2.0 * chance(i + 7)) + chance(i + 13) * 6.28
+        let vx = dx / away * speed + cos(turn) * WEAVE
+        let vy = dy / away * speed + sin(turn) * WEAVE
         drones_b[i * DRONE_FIELDS] = clamp(x + vx * frame.dt, 0.0, WIDTH as f32)
         drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, 0.0, HEIGHT as f32)
+
+        // At the ship, or tired of following it: start again at the rim.
+        let luck = i + frame.index * DRONES
+        let tired = chance(luck) < frame.dt / FLIGHT_SECONDS
+        if away < ARRIVED or tired
+            drones_b[i * DRONE_FIELDS] = rim_x(luck + 1)
+            drones_b[i * DRONE_FIELDS + Y] = rim_y(luck + 1)
 
     forall pixel in 0..PIXELS
         atomic_exchange(dots, pixel, 0 as i32)
@@ -82,10 +107,11 @@ gpu frame
     forall pixel in 0..PIXELS
         let x = pixel % WIDTH
         let y = pixel / WIDTH
-        let line = 0.05 if x % 60 == 0 or y % 60 == 0 else 0.0
-        var red = 0.03 + line
-        var green = 0.03 + line
-        var blue = 0.08 + line * 2.0
+        let line = 0.10 if x % 60 == 0 or y % 60 == 0 else 0.0
+        let wave = 0.5 + 0.5 * sin((x + y) as f32 * 0.008 - frame.time * 1.5)
+        var red = 0.05 + line + wave * 0.05
+        var green = 0.06 + line + wave * 0.04
+        var blue = 0.16 + line * 2.0 + wave * 0.16
 
         if atomic_add(dots, pixel, 0 as i32) == 1
             red = red + 0.12

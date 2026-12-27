@@ -6,7 +6,7 @@ topic_id: crowd
 order: 5
 nav_title: Room for Each Other
 title: Room for Each Other — Miri Programming Language
-description: Drones need some space, so that they form a crowd and not a point.
+description: In the last step, the drones came and went.
 og_image: /assets/og/docs.png
 permalink: /docs/game/crowd/
 pager_prev:
@@ -19,7 +19,8 @@ demos: true
 ---
 
 <h1>Room for each other</h1>
-<p>Drones need some space, so that they form a crowd and not a point:</p>
+<p>In the last step, the drones came and went. Now they stay and gather around the ship. For that they need
+  some space, or they would all end up in one spot:</p>
 
 {% include game-step.html step="game-4-crowd" hint="hold still, and let them gather" %}
 
@@ -42,25 +43,25 @@ demos: true
 <h3 id="crowd-count">Counting</h3>
 <p>Every drone adds one to its cell. Again many of them do it at the same moment, so the counters are atomic:</p>
 
-<pre><code class="language-miri">    forall i in 0..DRONES
-        let cell = cell_at(drones_a[i * DRONE_FIELDS], drones_a[i * DRONE_FIELDS + Y])
-        atomic_add(flying, cell, 1 as i32)</code></pre>
+<pre><code class="language-miri">forall i in 0..DRONES
+    let cell = cell_at(drones_a[i * DRONE_FIELDS], drones_a[i * DRONE_FIELDS + Y])
+    atomic_add(flying, cell, 1 as i32)</code></pre>
 
 <p>The next loop writes down the results and sets the counters back to zero for the next picture.
   <code>atomic_exchange</code> does both in one go: it puts in a new number and hands you the old one.</p>
 
-<pre><code class="language-miri">    forall cell in 0..CELLS
-        crowd[cell] = atomic_exchange(flying, cell, 0 as i32) as f32</code></pre>
+<pre><code class="language-miri">forall cell in 0..CELLS
+    crowd[cell] = atomic_exchange(flying, cell, 0 as i32) as f32</code></pre>
 
 <h3 id="crowd-push">Making room</h3>
 <p>If there are too many drones in its cell, a drone compares left with right and above with below. It drifts towards the
   side with fewer:</p>
 
-<pre><code class="language-miri">        let push = PUSH if crowd[cell] &gt; ROOM else 0.0
-        let push_x = (crowd[cell - 1] - crowd[cell + 1]) * push
-        let push_y = (crowd[cell - COLUMNS] - crowd[cell + COLUMNS]) * push</code></pre>
+<pre><code class="language-miri">let push = PUSH if crowd[cell] &gt; ROOM else 0.0
+let push_x = (crowd[cell - 1] - crowd[cell + 1]) * push
+let push_y = (crowd[cell - COLUMNS] - crowd[cell + COLUMNS]) * push</code></pre>
 
-<p>This push is added to the speed with which the drone flies to the ship. <code>ROOM</code> is how many drones fit into a
+<p>This push is added to <code>vx</code> and <code>vy</code>. <code>ROOM</code> is how many drones fit into a
   cell before it gets uncomfortable: a larger number makes a denser crowd. <code>PUSH</code> is how hard they push: a larger
   number makes them jump apart. Try other values. These two numbers decide whether the swarm behaves like sand, like water or like a cloud
   of flies.</p>

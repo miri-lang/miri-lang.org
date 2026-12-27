@@ -29,30 +29,30 @@ demos: true
   thread keeps it. So the drones report: there is one counter for “I was lit” and one for “I hit the ship”, and both are
   atomic.</p>
 
-<pre><code class="language-miri">        if lights
-            atomic_add(reports, LIT, 1 as i32)
-            drones_b[i * DRONE_FIELDS + STATE] = BURN_SECONDS
-        if flies and away &lt; SHIP_SIZE: atomic_add(reports, HITS, 1 as i32)</code></pre>
+<pre><code class="language-miri">if lights
+    atomic_add(reports, LIT, 1 as i32)
+    drones_b[i * DRONE_FIELDS + STATE] = BURN_SECONDS
+if flies and away &lt; SHIP_SIZE: atomic_add(reports, HITS, 1 as i32)</code></pre>
 
 <p>In the next picture the ship's thread reads both counters and sets them back to zero:</p>
 
-<pre><code class="language-miri">        let lit = atomic_exchange(reports, LIT, 0 as i32) as f32
-        let hits = atomic_exchange(reports, HITS, 0 as i32)</code></pre>
+<pre><code class="language-miri">let lit = atomic_exchange(reports, LIT, 0 as i32) as f32
+let hits = atomic_exchange(reports, HITS, 0 as i32)</code></pre>
 
 <h3 id="rules-rules">The rules</h3>
 <p>All the rules stand together in that one thread. The round is over when there are no lives left, and a press then begins
   a new one:</p>
 
-<pre><code class="language-miri">        let over = ship_a[LIVES] &lt;= 0.0
-        let begins = over and frame.clicked</code></pre>
+<pre><code class="language-miri">let over = ship_a[LIVES] &lt;= 0.0
+let begins = over and frame.clicked</code></pre>
 
 <p>The other rules follow, and you can almost read them aloud:</p>
 
-<pre><code class="language-miri">        let hurt = hits &gt; 0 and ship_a[SAFE] &lt;= 0.0 and not over
-        let lives = ship_a[LIVES] - (1.0 if hurt else 0.0)
-        ship_b[LIVES] = FULL_LIVES as f32 if begins else lives
-        ship_b[SAFE] = SAFE_SECONDS as f32 if hurt or begins else max(0.0, ship_a[SAFE] - frame.dt)
-        ship_b[SCORE] = 0.0 if begins else ship_a[SCORE] + (0.0 if over else lit)</code></pre>
+<pre><code class="language-miri">let hurt = hits &gt; 0 and ship_a[SAFE] &lt;= 0.0 and not over
+let lives = ship_a[LIVES] - (1.0 if hurt else 0.0)
+ship_b[LIVES] = FULL_LIVES as f32 if begins else lives
+ship_b[SAFE] = SAFE_SECONDS as f32 if hurt or begins else max(0.0, ship_a[SAFE] - frame.dt)
+ship_b[SCORE] = 0.0 if begins else ship_a[SCORE] + (0.0 if over else lit)</code></pre>
 
 <ul>
   <li>You are hurt if a drone hit you, unless you are safe or the round is over.</li>
