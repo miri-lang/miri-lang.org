@@ -1,0 +1,73 @@
+---
+layout: docs-topic
+guide: game
+guide_title: Build a Game
+topic_id: rules
+order: 7
+nav_title: Score, Lives, Another Try
+title: Score, Lives, Another Try — Miri Programming Language
+description: A game needs something to win and something to lose.
+og_image: /assets/og/docs.png
+permalink: /docs/game/rules/
+pager_prev:
+  title: The Spark and the Chain
+  url: /docs/game/chain/
+pager_next:
+  title: Put It on a Page
+  url: /docs/game/page/
+demos: true
+---
+
+<h1>Score, lives, another try</h1>
+<p>A game needs something to win and something to lose. You win a point for each drone you light. You lose one of three
+  lives when a drone touches you:</p>
+
+{% include game-step.html step="game-6-rules" stats=true hint="press to start, then press to throw a spark" %}
+
+<h3 id="rules-report">From twelve thousand to one</h3>
+<p>Each drone knows whether it was lit and whether it touched the ship. But the score is one number, and only the ship's
+  thread keeps it. So the drones report: there is one counter for “I was lit” and one for “I hit the ship”, and both are
+  atomic.</p>
+
+<pre><code class="language-miri">        if lights
+            atomic_add(reports, LIT, 1 as i32)
+            drones_b[i * DRONE_FIELDS + STATE] = BURN_SECONDS
+        if flies and away &lt; SHIP_SIZE: atomic_add(reports, HITS, 1 as i32)</code></pre>
+
+<p>In the next picture the ship's thread reads both counters and sets them back to zero:</p>
+
+<pre><code class="language-miri">        let lit = atomic_exchange(reports, LIT, 0 as i32) as f32
+        let hits = atomic_exchange(reports, HITS, 0 as i32)</code></pre>
+
+<h3 id="rules-rules">The rules</h3>
+<p>All the rules stand together in that one thread. The round is over when there are no lives left, and a press then begins
+  a new one:</p>
+
+<pre><code class="language-miri">        let over = ship_a[LIVES] &lt;= 0.0
+        let begins = over and frame.clicked</code></pre>
+
+<p>The other rules follow, and you can almost read them aloud:</p>
+
+<pre><code class="language-miri">        let hurt = hits &gt; 0 and ship_a[SAFE] &lt;= 0.0 and not over
+        let lives = ship_a[LIVES] - (1.0 if hurt else 0.0)
+        ship_b[LIVES] = FULL_LIVES as f32 if begins else lives
+        ship_b[SAFE] = SAFE_SECONDS as f32 if hurt or begins else max(0.0, ship_a[SAFE] - frame.dt)
+        ship_b[SCORE] = 0.0 if begins else ship_a[SCORE] + (0.0 if over else lit)</code></pre>
+
+<ul>
+  <li>You are hurt if a drone hit you, unless you are safe or the round is over.</li>
+  <li>Being hurt costs a life. A new round gives you all three.</li>
+  <li>After a hit, and at the start, nothing can hurt you for two seconds. Without this rule the swarm would take all your
+    lives at once.</li>
+  <li>The score grows with every drone you light, and starts at zero in a new round.</li>
+</ul>
+
+<p>One nice thing comes for free. When the game opens, all its memory is filled with zeros. So the ship has no lives, the
+  round counts as over, and the game waits for your press.</p>
+
+{% capture prompt %}
+Work on game.mi, the finished game from https://miri-lang.org/docs/game/. Reward long chains: the first drones of a chain count one point each, and the longer the chain gets, the more each further drone counts. Show me on the screen how long the chain is, with a bar and without text. Build it, let me play, and ask me whether the reward feels right.
+{% endcapture %}
+{% include agent-prompt.html title="Try it with your agent" prompt=prompt %}
+
+<!-- Page -->

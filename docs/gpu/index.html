@@ -495,8 +495,8 @@ println(f"{t.size()}")       // 6</code></pre>
 <p>A frame kernel reads immutable buffers (<code>gpu let</code>) and writes mutable ones
   (<code>gpu var</code>, at least one) — writing a <code>gpu let</code> is a compile error, and reading and
   writing the same buffer is a compile-time data-race error. Multi-pass frame graphs nest ordered
-  <code>gpu forall</code> passes inside a <code>gpu frame</code> block. The race check spans the whole frame: a
-  buffer one pass writes cannot be read by another pass of the same frame, so state that flows from pass to pass
+  <code>gpu forall</code> passes inside a <code>gpu frame</code> block. The passes run in
+  order, and a later one may read what an earlier one wrote. State that lives on from frame to frame
   ping-pongs between two buffers (Game of Life's <code>state_a</code> / <code>state_b</code>). The
   <a href="{{ '/gpu-demos/life/' | relative_url }}">Game of Life</a> (4 passes) and
   <a href="{{ '/gpu-demos/fluid/' | relative_url }}">Fluid</a> (pressure-solve chain) demos are the reference

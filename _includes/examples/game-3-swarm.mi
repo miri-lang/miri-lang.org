@@ -1,0 +1,104 @@
+use system.collections.array
+use system.gpu.atomic
+use system.math
+
+const WIDTH = 960
+const HEIGHT = 540
+const PIXELS = WIDTH * HEIGHT
+const CHANNELS = 4
+const PAINT = PIXELS * CHANNELS
+
+const DRONES = 12000
+const DRONE_FIELDS = 2
+const DRONE_NUMBERS = DRONES * DRONE_FIELDS
+const DOT = 9
+const DOTS = DRONES * DOT
+
+// What the ship remembers from frame to frame. A drone starts with its place too.
+const X = 0
+const Y = 1
+const SHIP_FIELDS = 2
+
+const SHIP_SPEED = 420.0
+const SHIP_SIZE = 9.0
+const DRONE_SPEED = 62.0
+
+gpu var ship_a = Array<f32, SHIP_FIELDS>()
+gpu var ship_b = Array<f32, SHIP_FIELDS>()
+gpu var drones_a = Array<f32, DRONE_NUMBERS>()
+gpu var drones_b = Array<f32, DRONE_NUMBERS>()
+gpu var dots = Array<Atomic<i32>, PIXELS>()
+gpu var paint = Array<f32, PAINT>()
+
+// A number from 0 to 1 that looks random and is the same for the same key.
+fn chance(key int) f32
+    return hash_u32(key as u32) as f32 / 4294967295.0
+
+fn distance(dx f32, dy f32) f32
+    return sqrt(dx * dx + dy * dy)
+
+forall i in 0..DRONES
+    drones_a[i * DRONE_FIELDS] = chance(i) * WIDTH as f32
+    drones_a[i * DRONE_FIELDS + Y] = chance(i + DRONES) * HEIGHT as f32
+
+forall x, y in 0..WIDTH, 0..HEIGHT
+    paint[(y * WIDTH + x) * CHANNELS + 3] = 1.0
+
+gpu frame
+    // The ship: one thread that reads the pointer.
+    forall _ in 0..1
+        let dx = frame.mouse_x * WIDTH as f32 - ship_a[X]
+        let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y]
+        let away = max(distance(dx, dy), 0.001)
+        let step = min(away, SHIP_SPEED * frame.dt)
+        ship_b[X] = ship_a[X] + dx / away * step
+        ship_b[Y] = ship_a[Y] + dy / away * step
+
+    // The swarm: one thread for each drone.
+    forall i in 0..DRONES
+        let x = drones_a[i * DRONE_FIELDS]
+        let y = drones_a[i * DRONE_FIELDS + Y]
+        let dx = ship_b[X] - x
+        let dy = ship_b[Y] - y
+        let away = max(distance(dx, dy), 0.001)
+
+        let speed = DRONE_SPEED * (0.7 + 0.6 * chance(i))
+        let vx = dx / away * speed
+        let vy = dy / away * speed
+        drones_b[i * DRONE_FIELDS] = clamp(x + vx * frame.dt, 0.0, WIDTH as f32)
+        drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, 0.0, HEIGHT as f32)
+
+    forall pixel in 0..PIXELS
+        atomic_exchange(dots, pixel, 0 as i32)
+
+    // A drone is a dot of nine pixels, and every pixel of it a thread.
+    forall i in 0..DOTS
+        let drone = i / DOT * DRONE_FIELDS
+        let x = drones_b[drone] as int + i % 3 - 1
+        let y = drones_b[drone + Y] as int + i / 3 % 3 - 1
+        let inside = x >= 0 and x < WIDTH and y >= 0 and y < HEIGHT
+        if inside: atomic_max(dots, y * WIDTH + x, 1 as i32)
+
+    forall pixel in 0..PIXELS
+        let x = pixel % WIDTH
+        let y = pixel / WIDTH
+        let line = 0.05 if x % 60 == 0 or y % 60 == 0 else 0.0
+        var red = 0.03 + line
+        var green = 0.03 + line
+        var blue = 0.08 + line * 2.0
+
+        if atomic_add(dots, pixel, 0 as i32) == 1
+            red = red + 0.12
+            green = green + 0.62
+            blue = blue + 0.68
+
+        let away = distance(x as f32 - ship_b[X], y as f32 - ship_b[Y])
+        if away < SHIP_SIZE
+            red = 1.0
+            green = 0.85
+            blue = 0.35
+
+        paint[pixel * CHANNELS] = red
+        paint[pixel * CHANNELS + 1] = green
+        paint[pixel * CHANNELS + 2] = blue
+        paint[pixel * CHANNELS + 3] = 1.0

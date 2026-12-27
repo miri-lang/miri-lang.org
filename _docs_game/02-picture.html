@@ -1,0 +1,118 @@
+---
+layout: docs-topic
+guide: game
+guide_title: Build a Game
+topic_id: picture
+order: 2
+nav_title: A Picture from the GPU
+title: A Picture from the GPU — Miri Programming Language
+description: A game is a film that is made while you watch it.
+og_image: /assets/og/docs.png
+permalink: /docs/game/picture/
+pager_prev:
+  title: Build It with an Agent
+  url: /docs/game/with-an-agent/
+pager_next:
+  title: A Ship to Fly
+  url: /docs/game/ship/
+demos: true
+group: How It Works
+---
+
+<h1>A picture from the GPU</h1>
+<p>A game is a film that is made while you watch it. About 60 times a second it paints a new picture, called a
+  <em>frame</em>. The first program paints the empty floor of the game, over and over:</p>
+
+{% include game-step.html step="game-1-picture" hint="it looks still, but it is painted anew 60 times a second" %}
+
+<h3 id="picture-gpu">What is a GPU?</h3>
+<p>This picture has more than 500,000 dots, called <em>pixels</em>. The main chip of a computer, the CPU, would work
+  through them more or less one after another. The GPU, the chip that makes the graphics, is built differently. It is
+  like a hall with thousands of workers who all follow the same short instruction, each for a different pixel. That is
+  why it can paint them all in a moment.</p>
+
+<p>Usually the instructions for the GPU are written in a separate language, in files of their own. In Miri they are
+  simply a part of your program.</p>
+
+<h3 id="picture-read">How to read the code</h3>
+<p>Miri is easy to read once you know a few words:</p>
+
+<table>
+  <thead><tr><th>In the code</th><th>What it means</th></tr></thead>
+  <tbody>
+    <tr><td><code>const WIDTH = 960</code></td><td>A fixed number for the whole program. You find these at the top of the file.</td></tr>
+    <tr><td><code>let x = 5</code></td><td>A name for a value that was just worked out. It does not change afterwards.</td></tr>
+    <tr><td><code>var x = 5</code></td><td>The same, but it may change afterwards.</td></tr>
+    <tr><td><code>Array&lt;f32, 10&gt;</code></td><td>A row of ten numbers. <code>f32</code> means numbers with a decimal point. <code>i32</code> and <code>int</code> mean whole numbers.</td></tr>
+    <tr><td><code>a if test else b</code></td><td>Takes <code>a</code> when the test is true, and <code>b</code> when it is not.</td></tr>
+    <tr><td><code>min(a, b)</code></td><td>The smaller of the two. <code>max</code> takes the larger one.</td></tr>
+    <tr><td><code>7 % 3</code></td><td>What is left over when you divide: 1.</td></tr>
+    <tr><td><code>x as f32</code></td><td>The same number, as another type.</td></tr>
+    <tr><td><code>// text</code></td><td>A note for people. The computer skips it.</td></tr>
+  </tbody>
+</table>
+
+<p>Lines that are indented belong to the line above them.</p>
+
+<h3 id="picture-paint">The picture is a row of numbers</h3>
+<p>Each pixel has four numbers from 0 to 1: how much red, green and blue it has, and how solid it is
+  (0 is see-through). The numbers of all pixels stand in one long row, line after line of the picture, like the words on a
+  page. The last line of this code creates the row, and <code>gpu var</code> puts it into the memory of the GPU:</p>
+
+<pre><code class="language-miri">const WIDTH = 960
+const HEIGHT = 540
+const PIXELS = WIDTH * HEIGHT
+const CHANNELS = 4
+const PAINT = PIXELS * CHANNELS
+
+gpu var paint = Array&lt;f32, PAINT&gt;()</code></pre>
+
+<h3 id="picture-forall">Give every pixel a worker</h3>
+<p><code>forall</code> hands out the work. It says: for every number in this range, one worker, and all of them at the
+  same time. Such a worker is called a <em>thread</em>.</p>
+
+<p>Everything under <code>gpu frame</code> happens again for each new picture. Here every pixel gets a thread. The
+  thread knows only the number of its pixel, so it first works out the column <code>x</code> and the row
+  <code>y</code>. Every sixtieth column and row becomes a faint line:</p>
+
+<pre><code class="language-miri">gpu frame
+    forall pixel in 0..PIXELS
+        let x = pixel % WIDTH
+        let y = pixel / WIDTH
+        let line = 0.05 if x % 60 == 0 or y % 60 == 0 else 0.0</code></pre>
+
+<p>The colour is a very dark blue, and a bit lighter on a line:</p>
+
+<pre><code class="language-miri">        let red = 0.03 + line
+        let green = 0.03 + line
+        let blue = 0.08 + line * 2.0</code></pre>
+
+<p>Then the thread writes its four numbers into the row:</p>
+
+<pre><code class="language-miri">        paint[pixel * CHANNELS] = red
+        paint[pixel * CHANNELS + 1] = green
+        paint[pixel * CHANNELS + 2] = blue
+        paint[pixel * CHANNELS + 3] = 1.0</code></pre>
+
+<p>There is one more loop, above <code>gpu frame</code>. It runs only once, at the start. Its real use is the first line:
+  from the two ranges Miri learns how wide and how high the picture is.</p>
+
+<pre><code class="language-miri">forall x, y in 0..WIDTH, 0..HEIGHT
+    paint[(y * WIDTH + x) * CHANNELS + 3] = 1.0</code></pre>
+
+<h3 id="picture-run">Run it yourself</h3>
+<p>Copy the whole program from below the picture into a file named <code>game.mi</code>. You need the
+  <code>miri</code> command, and the <a href="{{ '/docs/getting-started/installation/' | relative_url }}">install
+  guide</a> shows how to get it. Then type:</p>
+
+<pre><code>miri build --release --target web-gpu --out game game.mi</code></pre>
+
+<p>This makes a folder named <code>game</code>. Open the file <code>index.html</code> in it with a double click. This
+  page has the whole game packed inside, so it needs nothing else. After every change, build again and reload it.</p>
+
+{% capture prompt %}
+Download https://miri-lang.org/docs/game/picture.mi with curl. The page https://miri-lang.org/docs/game/picture/ explains it. Build it for the browser and open it. Then change the floor so that it looks like a night sky with a few hundred stars, and explain to me in simple words what you changed.
+{% endcapture %}
+{% include agent-prompt.html title="Try it with your agent" prompt=prompt %}
+
+<!-- Step 2 -->

@@ -1,0 +1,26 @@
+use system.collections.array
+
+const WIDTH = 960
+const HEIGHT = 540
+const PIXELS = WIDTH * HEIGHT
+const CHANNELS = 4
+const PAINT = PIXELS * CHANNELS
+
+gpu var paint = Array<f32, PAINT>()
+
+forall x, y in 0..WIDTH, 0..HEIGHT
+    paint[(y * WIDTH + x) * CHANNELS + 3] = 1.0
+
+gpu frame
+    forall pixel in 0..PIXELS
+        let x = pixel % WIDTH
+        let y = pixel / WIDTH
+        let line = 0.05 if x % 60 == 0 or y % 60 == 0 else 0.0
+        let red = 0.03 + line
+        let green = 0.03 + line
+        let blue = 0.08 + line * 2.0
+
+        paint[pixel * CHANNELS] = red
+        paint[pixel * CHANNELS + 1] = green
+        paint[pixel * CHANNELS + 2] = blue
+        paint[pixel * CHANNELS + 3] = 1.0

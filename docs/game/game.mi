@@ -1,0 +1,5 @@
+---
+layout: null
+permalink: /docs/game/game.mi
+---
+{% include examples/game-6-rules.mi %}

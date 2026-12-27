@@ -1,0 +1,84 @@
+---
+layout: docs-topic
+guide: game
+guide_title: Build a Game
+topic_id: ship
+order: 3
+nav_title: A Ship to Fly
+title: A Ship to Fly — Miri Programming Language
+description: Now there is something to steer. The ship follows your pointer, but it has a top speed, so a quick hand leaves it behind.
+og_image: /assets/og/docs.png
+permalink: /docs/game/ship/
+pager_prev:
+  title: A Picture from the GPU
+  url: /docs/game/picture/
+pager_next:
+  title: Twelve Thousand Drones
+  url: /docs/game/swarm/
+demos: true
+---
+
+<h1>A ship to fly</h1>
+<p>Now there is something to steer. The ship follows your pointer, but it has a top speed, so a quick hand leaves it
+  behind:</p>
+
+{% include game-step.html step="game-2-ship" hint="move the pointer" %}
+
+<h3 id="ship-memory">The game needs a memory</h3>
+<p>To move the ship a little further in each picture, the program has to know where it was in the last one. So it keeps
+  two numbers: how far the ship is from the left edge, and how far from the top. Names make them easy to find:</p>
+
+<pre><code class="language-miri">const X = 0
+const Y = 1
+const SHIP_FIELDS = 2</code></pre>
+
+<p>These numbers exist twice:</p>
+
+<pre><code class="language-miri">gpu var ship_a = Array&lt;f32, SHIP_FIELDS&gt;()
+gpu var ship_b = Array&lt;f32, SHIP_FIELDS&gt;()</code></pre>
+
+<p>Why twice? Imagine a group of people who all read from one sheet of paper and write on it at the same time. Nobody
+  knows which numbers are old and which are new. With two sheets it is simple: everybody reads the old one and writes on
+  the new one. Here <code>ship_a</code> is the old sheet and <code>ship_b</code> the new one. After each picture the two trade
+  places. Miri does that by itself when two names end in <code>_a</code> and <code>_b</code>. And if you ever read and
+  write the same sheet by mistake, it refuses to build the program and tells you where.</p>
+
+<h3 id="ship-move">Move it</h3>
+<p>There is only one ship, so one thread is enough. (The <code>_</code> means: this loop has no use for its number.) <code>frame</code> knows what is going on right now:
+  <code>frame.mouse_x</code> and <code>frame.mouse_y</code> say where the pointer is, from 0 at one edge to 1 at the
+  other, and <code>frame.dt</code> says how many seconds passed since the last picture.</p>
+
+<pre><code class="language-miri">    forall _ in 0..1
+        let dx = frame.mouse_x * WIDTH as f32 - ship_a[X]
+        let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y]
+        let away = max(distance(dx, dy), 0.001)
+        let step = min(away, SHIP_SPEED * frame.dt)
+        ship_b[X] = ship_a[X] + dx / away * step
+        ship_b[Y] = ship_a[Y] + dy / away * step</code></pre>
+
+<p>Line by line: <code>dx</code> and <code>dy</code> are how far the pointer is to the side and up or down.
+  <code>away</code> is the distance in a straight line. <code>step</code> is how far the ship gets in this picture, and
+  never further than the pointer. The last two lines go that far in the right direction: when the
+  pointer is mostly to the right, most of the step goes to the right. The tiny 0.001 is there because nothing can be divided
+  by zero. <code>distance</code> is a small function at the top of the file.</p>
+
+<p>Speed times <code>frame.dt</code> is a rule in every game. Some screens show 60 pictures a second and some 144. With
+  this rule the ship is equally fast on all of them.</p>
+
+<h3 id="ship-draw">Draw it</h3>
+<p>The loops under <code>gpu frame</code> run one after the other. When the pixels get their turn, the ship has already
+  moved. Each pixel asks one question: am I close to the ship? If so, it turns yellow, and together those pixels make a
+  round dot:</p>
+
+<pre><code class="language-miri">        let away = distance(x as f32 - ship_b[X], y as f32 - ship_b[Y])
+        if away &lt; SHIP_SIZE
+            red = 1.0
+            green = 0.85
+            blue = 0.35</code></pre>
+
+{% capture prompt %}
+Download https://miri-lang.org/docs/game/ship.mi with curl. The page https://miri-lang.org/docs/game/ship/ explains it. Build it for the browser and open it. Then make the ship feel heavier: it should speed up slowly and glide on a little when I stop the pointer. Explain to me in simple words what the ship has to remember for that.
+{% endcapture %}
+{% include agent-prompt.html title="Try it with your agent" prompt=prompt %}
+
+<!-- Step 3 -->

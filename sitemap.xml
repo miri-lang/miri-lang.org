@@ -41,6 +41,12 @@ layout: null
     <lastmod>{{ site.time | date_to_xmlschema }}</lastmod>
   </url>
   {% endfor %}
+  {% for doc in site.docs_game %}
+  <url>
+    <loc>{{ doc.url | absolute_url }}</loc>
+    <lastmod>{{ site.time | date_to_xmlschema }}</lastmod>
+  </url>
+  {% endfor %}
   {% for doc in site.docs_agents %}
   <url>
     <loc>{{ doc.url | absolute_url }}</loc>

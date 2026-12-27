@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Swarm</title>
+<style>
+  body { margin: 0; background: #07070f; color: #ffd95a; }
+  body { font: 1.3rem system-ui; text-align: center; }
+  canvas { width: min(100vw, 150vh); touch-action: none; }
+</style>
+<p id="score">Press to start</p>
+<canvas id="screen"></canvas>
+<script type="module">
+  import { mount } from "./miri-gpu.js";
+
+  const score = document.getElementById("score");
+  const game = await (await fetch("game.json")).json();
+  await mount(document.getElementById("screen"), game, {
+    statsBuffer: "board",
+    onStats([lit, lives]) {
+      score.textContent = lives > 0 ? `${lit} lit` : `${lit} lit. Press to start`;
+    },
+  });
+</script>

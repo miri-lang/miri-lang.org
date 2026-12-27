@@ -212,7 +212,7 @@
       var btn = e.target.closest("[data-copy]");
       if (!btn) return;
       var win = btn.closest(".code-window");
-      var pre = win && win.querySelector("pre.lang-miri");
+      var pre = win && win.querySelector("pre.lang-miri, pre.prompt-text");
       if (!pre) return;
       navigator.clipboard.writeText(pre.textContent.replace(/^\n+/, "").replace(/\s+$/, "") + "\n").then(function () {
         var old = btn.textContent;

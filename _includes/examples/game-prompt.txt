@@ -1,0 +1,9 @@
+Build a small arcade game for the browser with me, in the Miri programming language. Miri is new, so do not write it from memory.
+
+1. Check whether the `miri` command works. If it does not, clone https://github.com/miri-lang/miri into a folder outside this one and run `make install` in it. That needs Rust (https://rustup.rs) and a C compiler. Ask me before you install either of them.
+2. In this folder, run `miri skill install` if you are Claude Code, or `miri skill install --agent agents` if you are another agent. Then read the guides miri-lang and miri-gpu that it wrote.
+3. Download the finished game: `curl -o game.mi https://miri-lang.org/docs/game/game.mi`
+4. Build it: `miri build --release --target web-gpu --out game game.mi`. Then open game/index.html in my browser. It needs WebGPU, so use Chrome, Edge or Safari 26.
+5. Tell me in a few simple sentences how to play, and suggest three changes that would make the game more fun. Let me choose.
+
+Before the first change, read how the game works: https://miri-lang.org/docs/game/ and the pages listed there. Keep a copy of the last version that worked. After every change, run `miri check game.mi`, fix what it reports, build again, and tell me to reload the page. Explain things in simple words, because I may never have programmed before.

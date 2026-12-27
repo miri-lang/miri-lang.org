@@ -1,0 +1,55 @@
+use system.collections.array
+use system.math
+
+const WIDTH = 960
+const HEIGHT = 540
+const PIXELS = WIDTH * HEIGHT
+const CHANNELS = 4
+const PAINT = PIXELS * CHANNELS
+
+// What the ship remembers from frame to frame.
+const X = 0
+const Y = 1
+const SHIP_FIELDS = 2
+
+const SHIP_SPEED = 420.0
+const SHIP_SIZE = 9.0
+
+gpu var ship_a = Array<f32, SHIP_FIELDS>()
+gpu var ship_b = Array<f32, SHIP_FIELDS>()
+gpu var paint = Array<f32, PAINT>()
+
+fn distance(dx f32, dy f32) f32
+    return sqrt(dx * dx + dy * dy)
+
+forall x, y in 0..WIDTH, 0..HEIGHT
+    paint[(y * WIDTH + x) * CHANNELS + 3] = 1.0
+
+gpu frame
+    // The ship: one thread that reads the pointer.
+    forall _ in 0..1
+        let dx = frame.mouse_x * WIDTH as f32 - ship_a[X]
+        let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y]
+        let away = max(distance(dx, dy), 0.001)
+        let step = min(away, SHIP_SPEED * frame.dt)
+        ship_b[X] = ship_a[X] + dx / away * step
+        ship_b[Y] = ship_a[Y] + dy / away * step
+
+    forall pixel in 0..PIXELS
+        let x = pixel % WIDTH
+        let y = pixel / WIDTH
+        let line = 0.05 if x % 60 == 0 or y % 60 == 0 else 0.0
+        var red = 0.03 + line
+        var green = 0.03 + line
+        var blue = 0.08 + line * 2.0
+
+        let away = distance(x as f32 - ship_b[X], y as f32 - ship_b[Y])
+        if away < SHIP_SIZE
+            red = 1.0
+            green = 0.85
+            blue = 0.35
+
+        paint[pixel * CHANNELS] = red
+        paint[pixel * CHANNELS + 1] = green
+        paint[pixel * CHANNELS + 2] = blue
+        paint[pixel * CHANNELS + 3] = 1.0
