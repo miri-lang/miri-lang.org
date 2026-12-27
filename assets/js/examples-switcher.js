@@ -1,4 +1,4 @@
-/* Examples switcher — builds the tab rail + panels from #ex-data */
+/* Examples switcher — builds the tabs, one row for each data-group, and the panels from #ex-data */
 (function () {
   "use strict";
 
@@ -12,7 +12,7 @@
     if (!data || !rail || !panels) return;
 
     var sources = data.querySelectorAll("pre");
-    var tabs = [], panes = [], meta = [];
+    var tabs = [], panes = [], meta = [], group = null;
 
     for (var i = 0; i < sources.length; i++) {
       var src = sources[i];
@@ -25,9 +25,16 @@
       tab.className = "ex-tab";
       tab.setAttribute("role", "tab");
       tab.setAttribute("aria-selected", "false");
-      tab.innerHTML = '<span class="num">' + String(i + 1).padStart(2, "0") +
-        '</span><span>' + src.getAttribute("data-name") + "</span>";
-      rail.appendChild(tab);
+      tab.textContent = src.getAttribute("data-name");
+      var name = src.getAttribute("data-group");
+      if (!group || group.getAttribute("data-label") !== name) {
+        group = document.createElement("div");
+        group.className = "ex-group";
+        group.setAttribute("data-label", name);
+        group.setAttribute("role", "presentation");
+        rail.appendChild(group);
+      }
+      group.appendChild(tab);
       tabs.push(tab);
 
       var pane = document.createElement("div");
