@@ -56,4 +56,4 @@ Some files come from the [compiler repo](https://github.com/miri-lang/miri), che
 
 Site content and code: [Apache-2.0](https://github.com/miri-lang/miri/blob/main/LICENSE), same as the compiler.
 
-The screenshots of [Afkade](https://github.com/miri-lang/afkade) in `assets/img/afkade/` show its artwork, which is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The screenshots of [Afkade](https://github.com/miri-lang/afkade) in `assets/img/afkade/` show its artwork. [All rights to it are reserved](https://github.com/miri-lang/afkade/blob/main/LICENSES/LicenseRef-Afkade-Art.txt).
