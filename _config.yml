@@ -24,14 +24,13 @@ entity:
   # Same text as the "What is Miri?" paragraph in index.html; keep them in sync.
   description: >-
     Miri is a general-purpose, statically typed, compiled programming language
-    with GPU programming built in. CPU code and GPU code live in the same source
-    and are checked by the same compiler. You mark data gpu to place it on the
-    GPU and loop over it with forall; the compiler copies each array to the GPU
-    and back where the source assigns it across. CPU code compiles to a native
-    executable through Cranelift. GPU code compiles to WebGPU shaders and runs on
-    Apple GPUs through Metal and in browsers with WebGPU. The compiler refuses the
-    mistakes it can prove before the program runs, manages memory by reference
-    counting with no garbage collector and no lifetime annotations, and gives
+    with GPU programming built in. CPU code and GPU code live in the same
+    source, are checked by the same compiler, and share one type system and one
+    memory model. You mark data gpu to place it on the GPU and loop over it with
+    forall; the compiler copies each array to the GPU and back where the source
+    assigns it across. A program compiles to a single native executable. The
+    compiler catches as many mistakes as it can before the program runs, keeps
+    memory safe with no garbage collector and no lifetime annotations, and gives
     every diagnostic a stable code a coding agent can act on.
   operating_systems: "macOS, Linux, Windows"
   license_url: "https://www.apache.org/licenses/LICENSE-2.0"
