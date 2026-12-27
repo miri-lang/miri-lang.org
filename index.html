@@ -25,257 +25,13 @@ title: "Miri: GPU-first programming language"
   <div class="hero-scroll">SCROLL ▾</div>
 </section>
 
-<!-- ================= EXAMPLES ================= -->
-<section class="section-pad" id="examples">
-  <div class="wrap">
-    <div class="kicker reveal">01 / THE LANGUAGE</div>
-    <h2 class="section-title reveal">See Miri in action</h2>
-    <p class="section-sub reveal">Indentation for blocks, no semicolons, types inferred where they can be. Pick a
-      topic — every sample is real, runnable Miri.</p>
-
-    <div class="examples-layout reveal">
-      <div class="ex-rail" role="tablist" aria-label="Code examples"></div>
-      <div class="ex-code-col">
-        <div class="code-window">
-          <div class="code-titlebar">
-            <div class="code-dots"><span></span><span></span><span></span></div>
-            <span class="code-filename" id="ex-filename">hello.mi</span>
-          </div>
-          <div class="code-body" id="ex-panels"></div>
-          <div class="code-output" id="ex-output" hidden>
-            <span class="out-label">OUTPUT</span>
-            <span id="ex-output-text"></span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- example sources (hidden; rendered into the switcher by script) -->
-<div id="ex-data" hidden>
-  <pre data-name="Hello World" data-file="hello.mi" data-output="Hello, Miri!">
-use system.io
-
-// Hello, Miri!
-let name = "Miri"
-println(f"Hello, {name}!")</pre>
-  <pre data-name="GPU" data-file="gpu.mi" data-output="6.0 8.0 10.0 12.0">
-// gpu = lives on the GPU; the copy there is visible at the binding
-gpu let a = [1.0, 2.0, 3.0, 4.0]
-gpu let b = [5.0, 6.0, 7.0, 8.0]
-gpu var dst = [0.0, 0.0, 0.0, 0.0]
-
-// one GPU thread per index; runs on the GPU because it reads GPU data
-forall i in 0..4
-    dst[i] = a[i] + b[i]
-
-// copy back: the only GPU-to-CPU copy in the program
-let result = dst
-println(f"{result[0]} {result[1]} {result[2]} {result[3]}")</pre>
-  <pre data-name="Structs" data-file="structs.mi" data-output="11, 22">
-use system.io
-
-struct Point
-    x int
-    y int
-
-fn offset(p Point, dx int, dy int) Point
-    Point(x: p.x + dx, y: p.y + dy)
-
-fn main()
-    let p = Point(x: 1, y: 2)
-    let q = offset(p, 10, 20)
-    println(f"{q.x}, {q.y}")</pre>
-  <pre data-name="Enums" data-file="enums.mi" data-output="Area: 78.5">
-use system.io
-
-enum Shape
-    Circle(float)
-    Rect(float, float)
-
-fn area(s Shape) float
-    match s
-        Shape.Circle(r): 3.14 * r * r
-        Shape.Rect(w, h): w * h
-
-fn main()
-    let s = Shape.Circle(5.0)
-    println(f"Area: {area(s)}")</pre>
-  <pre data-name="Collections" data-file="collections.mi" data-output="Length: 4&#10;Alice: 95">
-use system.io
-use system.collections.list
-
-// Dynamic list
-var items = List([1, 2, 3])
-items.push(4)
-println(f"Length: {items.length()}")
-
-// Key-value map
-let scores = {"Alice": 95, "Bob": 87}
-println(f"Alice: {scores['Alice']}")</pre>
-  <pre data-name="Options" data-file="options.mi" data-output="got 10&#10;value: 10">
-use system.io
-
-fn find(name String?)
-    if let Some(s) = name
-        println(f"Found: {s}")
-
-fn main()
-    let val int? = Some(10)
-
-    match val
-        Some(n): println(f"got {n}")
-        None: println("nothing")
-
-    let fallback = val ?? 0
-    println(f"value: {fallback}")</pre>
-  <pre data-name="Pattern Matching" data-file="match.mi" data-output="200: OK&#10;201: OK&#10;…&#10;404: Not Found&#10;…">
-use system.io
-
-fn status_code(code int) String
-    match code
-        200 | 201 | 202: "OK"
-        404: "Not Found"
-        500 | 501 | 502: "Internal Server Error"
-        503: "Service Unavailable"
-        c if code &gt;= 300 and code &lt; 400: f"Redirect {c}"
-        _: "Unknown"
-
-for code in 200..504
-    println(f"{code}: {status_code(code)}")</pre>
-  <pre data-name="Functions" data-file="functions.mi" data-output="3 + 4 = 7&#10;10! = 3628800">
-use system.io.{println}
-
-fn add(a int, b int) int: a + b
-
-fn factorial(n int) int
-    1 if n &lt;= 1 else n * factorial(n - 1)
-
-fn main()
-    let result = add(3, 4)
-    println(f"3 + 4 = {result}")
-    println(f"10! = {factorial(10)}")</pre>
-  <pre data-name="Classes" data-file="classes.mi" data-output="I am Rex&#10;Woof!">
-use system.io
-
-class Animal
-    protected name String
-
-    fn init(n String)
-        self.name = n
-
-    fn speak()
-        println(f"I am {self.name}")
-
-class Dog extends Animal
-    fn speak()
-        super.speak()
-        println("Woof!")
-
-fn main()
-    let d = Dog(n: "Rex")
-    d.speak()</pre>
-  <pre data-name="Traits" data-file="traits.mi" data-output="Woof!&#10;I am an animal">
-use system.io
-
-trait Speakable
-    fn speak()
-
-trait Describable extends Speakable
-    fn describe()
-        println("I am an animal")
-
-class Dog implements Describable
-    fn speak()
-        println("Woof!")
-
-fn main()
-    let d = Dog()
-    d.speak()
-    d.describe()</pre>
-  <pre data-name="Closures" data-file="closures.mi" data-output="142&#10;14">
-use system.io
-
-fn apply(f fn(int) int, x int) int
-    f(x)
-
-fn main()
-    var base = 100
-    let add = fn(n int) int: base + n
-    println(f"{add(42)}")
-
-    let double = fn(x int) int: x * 2
-    println(f"{apply(double, 7)}")</pre>
-  <pre data-name="Memory" data-file="memory.mi" data-output="3 4&#10;42">
-use system.io
-use system.collections.list
-
-fn inc(n out int)
-    n = n + 1
-
-fn main()
-    // Copy-on-Write — assignment shares, mutation forks.
-    let a = List([1, 2, 3])
-    var b = a
-    b.push(4)
-    println(f"{a.length()} {b.length()}")
-
-    // `out` — explicit, in-place mutation through a function.
-    var x = 41
-    inc(x)
-    println(f"{x}")</pre>
-  <pre data-name="Generics" data-file="generics.mi" data-output="42&#10;hello&#10;99">
-use system.io
-
-fn identity&lt;T&gt;(x T) T
-    x
-
-struct Wrapper&lt;T&gt;
-    value T
-
-fn main()
-    println(f"{identity(42)}")
-    println(f"{identity('hello')}")
-    let w = Wrapper&lt;int&gt;(value: 99)
-    println(f"{w.value}")</pre>
-  <pre data-name="Modules" data-file="modules.mi" data-output="4.0&#10;3">
-use system.io
-use system.math as m
-use system.collections.list.{List}
-
-fn main()
-    println(f"{m.sqrt(16.0)}")
-    let items = List([1, 2, 3])
-    println(f"{items.length()}")</pre>
-  <pre data-name="Multi-File" data-file="main.mi" data-output="Hello, Alice">
-// models/user.mi
-use system.io
-
-class User
-    public name String
-
-    fn init(n String)
-        self.name = n
-
-    public fn greet()
-        println(f"Hello, {self.name}")
-
-// main.mi
-use local.models.user
-
-fn main()
-    let u = User(n: "Alice")
-    u.greet()</pre>
-</div>
-
 <!-- ================= AFKADE ================= -->
 {%- comment -%}
   The code is the sample in the README of miri-lang/afkade, from its src/afkade.mi.
 {%- endcomment -%}
 <section class="section-pad" id="afkade">
   <div class="wrap">
-    <div class="kicker reveal">02 / MADE WITH MIRI</div>
+    <div class="kicker reveal">01 / MADE WITH MIRI</div>
     <h2 class="section-title reveal">A whole arcade game, on the GPU</h2>
     <p class="section-sub reveal">In Afkade, up to 100,000 drones hunt you. Lead them into one big crowd, then light
       them all with a single spark. It is free and plays in your browser.</p>
@@ -323,6 +79,248 @@ gpu frame
     </div>
   </div>
 </section>
+
+<!-- ================= EXAMPLES ================= -->
+<section class="section-pad" id="examples">
+  <div class="wrap">
+    <div class="kicker reveal">02 / THE LANGUAGE</div>
+    <h2 class="section-title reveal">See what Miri looks like</h2>
+    <p class="section-sub reveal">Indentation for blocks, no semicolons, types inferred where they can be. Pick a
+      topic — every sample is real, runnable Miri.</p>
+
+    <div class="ex-rail reveal" role="tablist" aria-label="Code examples"></div>
+    <div class="code-window ex-window reveal">
+      <div class="code-titlebar">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-filename" id="ex-filename">hello.mi</span>
+      </div>
+      <div class="ex-split">
+        <div class="code-body" id="ex-panels"></div>
+        <div class="code-output" id="ex-output" hidden>
+          <span class="out-label">OUTPUT</span>
+          <span id="ex-output-text"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- example sources (hidden; rendered into the switcher by script) -->
+<div id="ex-data" hidden>
+  <pre data-group="Basics" data-name="Hello World" data-file="hello.mi" data-output="Hello, Miri!">
+use system.io
+
+// Hello, Miri!
+let name = "Miri"
+println(f"Hello, {name}!")</pre>
+  <pre data-group="Basics" data-name="GPU" data-file="gpu.mi" data-output="6.0 8.0 10.0 12.0">
+// gpu = lives on the GPU; the copy there is visible at the binding
+gpu let a = [1.0, 2.0, 3.0, 4.0]
+gpu let b = [5.0, 6.0, 7.0, 8.0]
+gpu var dst = [0.0, 0.0, 0.0, 0.0]
+
+// one GPU thread per index; runs on the GPU because it reads GPU data
+forall i in 0..4
+    dst[i] = a[i] + b[i]
+
+// copy back: the only GPU-to-CPU copy in the program
+let result = dst
+println(f"{result[0]} {result[1]} {result[2]} {result[3]}")</pre>
+  <pre data-group="Basics" data-name="Functions" data-file="functions.mi" data-output="3 + 4 = 7&#10;10! = 3628800">
+use system.io.{println}
+
+fn add(a int, b int) int: a + b
+
+fn factorial(n int) int
+    1 if n &lt;= 1 else n * factorial(n - 1)
+
+fn main()
+    let result = add(3, 4)
+    println(f"3 + 4 = {result}")
+    println(f"10! = {factorial(10)}")</pre>
+  <pre data-group="Basics" data-name="Collections" data-file="collections.mi" data-output="Length: 4&#10;Alice: 95">
+use system.io
+use system.collections.list
+
+// Dynamic list
+var items = List([1, 2, 3])
+items.push(4)
+println(f"Length: {items.length()}")
+
+// Key-value map
+let scores = {"Alice": 95, "Bob": 87}
+println(f"Alice: {scores['Alice']}")</pre>
+  <pre data-group="Basics" data-name="Pattern Matching" data-file="match.mi" data-output="200: OK&#10;201: OK&#10;…&#10;404: Not Found&#10;…">
+use system.io
+
+fn status_code(code int) String
+    match code
+        200 | 201 | 202: "OK"
+        404: "Not Found"
+        500 | 501 | 502: "Internal Server Error"
+        503: "Service Unavailable"
+        c if code &gt;= 300 and code &lt; 400: f"Redirect {c}"
+        _: "Unknown"
+
+for code in 200..504
+    println(f"{code}: {status_code(code)}")</pre>
+  <pre data-group="Types" data-name="Structs" data-file="structs.mi" data-output="11, 22">
+use system.io
+
+struct Point
+    x int
+    y int
+
+fn offset(p Point, dx int, dy int) Point
+    Point(x: p.x + dx, y: p.y + dy)
+
+fn main()
+    let p = Point(x: 1, y: 2)
+    let q = offset(p, 10, 20)
+    println(f"{q.x}, {q.y}")</pre>
+  <pre data-group="Types" data-name="Enums" data-file="enums.mi" data-output="Area: 78.5">
+use system.io
+
+enum Shape
+    Circle(float)
+    Rect(float, float)
+
+fn area(s Shape) float
+    match s
+        Shape.Circle(r): 3.14 * r * r
+        Shape.Rect(w, h): w * h
+
+fn main()
+    let s = Shape.Circle(5.0)
+    println(f"Area: {area(s)}")</pre>
+  <pre data-group="Types" data-name="Options" data-file="options.mi" data-output="got 10&#10;value: 10">
+use system.io
+
+fn find(name String?)
+    if let Some(s) = name
+        println(f"Found: {s}")
+
+fn main()
+    let val int? = Some(10)
+
+    match val
+        Some(n): println(f"got {n}")
+        None: println("nothing")
+
+    let fallback = val ?? 0
+    println(f"value: {fallback}")</pre>
+  <pre data-group="Types" data-name="Classes" data-file="classes.mi" data-output="I am Rex&#10;Woof!">
+use system.io
+
+class Animal
+    protected name String
+
+    fn init(n String)
+        self.name = n
+
+    fn speak()
+        println(f"I am {self.name}")
+
+class Dog extends Animal
+    fn speak()
+        super.speak()
+        println("Woof!")
+
+fn main()
+    let d = Dog(n: "Rex")
+    d.speak()</pre>
+  <pre data-group="Types" data-name="Traits" data-file="traits.mi" data-output="Woof!&#10;I am an animal">
+use system.io
+
+trait Speakable
+    fn speak()
+
+trait Describable extends Speakable
+    fn describe()
+        println("I am an animal")
+
+class Dog implements Describable
+    fn speak()
+        println("Woof!")
+
+fn main()
+    let d = Dog()
+    d.speak()
+    d.describe()</pre>
+  <pre data-group="Types" data-name="Generics" data-file="generics.mi" data-output="42&#10;hello&#10;99">
+use system.io
+
+fn identity&lt;T&gt;(x T) T
+    x
+
+struct Wrapper&lt;T&gt;
+    value T
+
+fn main()
+    println(f"{identity(42)}")
+    println(f"{identity('hello')}")
+    let w = Wrapper&lt;int&gt;(value: 99)
+    println(f"{w.value}")</pre>
+  <pre data-group="Beyond" data-name="Closures" data-file="closures.mi" data-output="142&#10;14">
+use system.io
+
+fn apply(f fn(int) int, x int) int
+    f(x)
+
+fn main()
+    var base = 100
+    let add = fn(n int) int: base + n
+    println(f"{add(42)}")
+
+    let double = fn(x int) int: x * 2
+    println(f"{apply(double, 7)}")</pre>
+  <pre data-group="Beyond" data-name="Memory" data-file="memory.mi" data-output="3 4&#10;42">
+use system.io
+use system.collections.list
+
+fn inc(n out int)
+    n = n + 1
+
+fn main()
+    // Copy-on-Write — assignment shares, mutation forks.
+    let a = List([1, 2, 3])
+    var b = a
+    b.push(4)
+    println(f"{a.length()} {b.length()}")
+
+    // `out` — explicit, in-place mutation through a function.
+    var x = 41
+    inc(x)
+    println(f"{x}")</pre>
+  <pre data-group="Beyond" data-name="Modules" data-file="modules.mi" data-output="4.0&#10;3">
+use system.io
+use system.math as m
+use system.collections.list.{List}
+
+fn main()
+    println(f"{m.sqrt(16.0)}")
+    let items = List([1, 2, 3])
+    println(f"{items.length()}")</pre>
+  <pre data-group="Beyond" data-name="Multi-File" data-file="main.mi" data-output="Hello, Alice">
+// models/user.mi
+use system.io
+
+class User
+    public name String
+
+    fn init(n String)
+        self.name = n
+
+    public fn greet()
+        println(f"Hello, {self.name}")
+
+// main.mi
+use local.models.user
+
+fn main()
+    let u = User(n: "Alice")
+    u.greet()</pre>
+</div>
 
 <!-- ================= FEATURES ================= -->
 <section class="section-pad" id="features">
