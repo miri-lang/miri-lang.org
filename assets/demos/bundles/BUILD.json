@@ -2,42 +2,42 @@
   "generatedBy": "tools/gen_demo_bundles.py",
   "compiledFrom": "assets/demos/<name>.mi",
   "compiler": {
-    "commit": "a7beb8a807a574a73257b359e4c216ac4a9d9418",
+    "commit": "ea6212bd37565ec002402f69ba27c9fee1fa37b3",
     "dirty": false
   },
   "runtimeJsBytes": 51646,
   "demos": {
     "mandelbrot": {
-      "raw": 62366,
-      "gzip": 4835
+      "raw": 62380,
+      "gzip": 4828
     },
     "game_of_life": {
       "raw": 60458,
       "gzip": 4844
     },
     "particles": {
-      "raw": 131044,
-      "gzip": 7915
+      "raw": 131002,
+      "gzip": 7907
     },
     "fluid": {
-      "raw": 522279,
-      "gzip": 13912
+      "raw": 522219,
+      "gzip": 13896
     },
     "raymarch": {
-      "raw": 115235,
-      "gzip": 9605
+      "raw": 115269,
+      "gzip": 9604
     },
     "neural": {
-      "raw": 173378,
-      "gzip": 15106
+      "raw": 173343,
+      "gzip": 15086
     },
     "blackhole": {
-      "raw": 142570,
+      "raw": 142606,
       "gzip": 12234
     },
     "wormhole": {
-      "raw": 139278,
-      "gzip": 11980
+      "raw": 139314,
+      "gzip": 11979
     }
   }
 }
