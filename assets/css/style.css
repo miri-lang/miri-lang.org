@@ -964,18 +964,6 @@ html.no-anim *, html.no-anim *::before, html.no-anim *::after {
   font-size: 0.9em;
   color: var(--yellow);
 }
-.soon-inline {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--blue-bright);
-  border: 1px solid var(--blue-glow);
-  border-radius: 5px;
-  padding: 1px 6px;
-  margin-left: 4px;
-  vertical-align: 1px;
-}
 
 @media (max-width: 980px) {
   .features-grid { grid-template-columns: repeat(2, 1fr); }
