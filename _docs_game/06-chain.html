@@ -39,17 +39,17 @@ const STATE = 2</code></pre>
   ring around the ship. <code>SPARK</code> says how far the spark reaches. It is zero all the time, except in the one
   picture in which you press with a full battery. <code>frame.clicked</code> is true in exactly that picture:</p>
 
-<pre><code class="language-miri">        let fires = frame.clicked and ship_a[CHARGE] &gt;= 1.0
-        ship_b[SPARK] = SPARK_REACH if fires else 0.0
-        ship_b[CHARGE] = 0.0 if fires else min(1.0, ship_a[CHARGE] + frame.dt / RECHARGE_SECONDS)</code></pre>
+<pre><code class="language-miri">let fires = frame.clicked and ship_a[CHARGE] &gt;= 1.0
+ship_b[SPARK] = SPARK_REACH if fires else 0.0
+ship_b[CHARGE] = 0.0 if fires else min(1.0, ship_a[CHARGE] + frame.dt / RECHARGE_SECONDS)</code></pre>
 
 <h3 id="chain-spread">How fire finds the next drone</h3>
 <p>The tiles from the last step already know who is next to whom. This time we also count the <em>burning</em> drones on
   each tile. A drone that flies looks at its own tile and at the four around it, and if something burns there, it can
   catch fire:</p>
 
-<pre><code class="language-miri">        let beside = fire[cell - 1] + fire[cell + 1] + fire[cell - COLUMNS] + fire[cell + COLUMNS]
-        let catches = spreads and fire[cell] + beside &gt; 0.0 and chance(luck) &lt; CATCH_CHANCE</code></pre>
+<pre><code class="language-miri">let beside = fire[cell - 1] + fire[cell + 1] + fire[cell - COLUMNS] + fire[cell + COLUMNS]
+let catches = spreads and fire[cell] + beside &gt; 0.0 and chance(luck) &lt; CATCH_CHANCE</code></pre>
 
 <p>Even right next to a fire, a drone does not always catch fire. In each picture the chance is 16 in 100. This makes the
   fire spread unevenly, with a ragged edge, like real fire.</p>
@@ -57,7 +57,7 @@ const STATE = 2</code></pre>
 <p>A fire must also end at some point. The rule for that is short: while your battery charges, the fire can spread, and no
   new drones arrive. As soon as the battery is full, no other drone catches fire.</p>
 
-<pre><code class="language-miri">        let spreads = ship_b[CHARGE] &lt; 1.0</code></pre>
+<pre><code class="language-miri">let spreads = ship_b[CHARGE] &lt; 1.0</code></pre>
 
 <h3 id="chain-fun">Why this is fun</h3>
 <p>Fire runs quickly through a dense crowd and dies where the drones are far apart. So a careful player waits, lets them
@@ -68,8 +68,8 @@ const STATE = 2</code></pre>
 <p>Fire should light up the floor. Each tile also keeps a number for its light. In every picture it takes some light from
   its neighbours, gets more if something burns on it, and loses a little:</p>
 
-<pre><code class="language-miri">        let around = glow_a[inside - 1] + glow_a[inside + 1] + glow_a[inside - COLUMNS] + glow_a[inside + COLUMNS]
-        glow_b[cell] = (glow_a[inside] + around) * 0.18 + fire[inside] * 0.05</code></pre>
+<pre><code class="language-miri">let around = glow_a[inside - 1] + glow_a[inside + 1] + glow_a[inside - COLUMNS] + glow_a[inside + COLUMNS]
+glow_b[cell] = (glow_a[inside] + around) * 0.18 + fire[inside] * 0.05</code></pre>
 
 <p>(<code>inside</code> is the same tile as <code>cell</code>, only that at the edge it is the nearest tile that has all four
   neighbours.) A tile and its neighbours make five, and five times 0.18 is 0.9. So a tenth of the light fades with each picture.

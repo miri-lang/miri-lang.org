@@ -269,10 +269,56 @@ fn main()
     u.greet()</pre>
 </div>
 
+<!-- ================= AFKADE ================= -->
+<section class="section-pad" id="afkade">
+  <div class="wrap">
+    <div class="kicker reveal">02 / MADE WITH MIRI</div>
+    <h2 class="section-title reveal">A whole arcade game, on the GPU</h2>
+    <p class="section-sub reveal">In Afkade, up to 100,000 drones hunt you. Lead them into one big crowd, then light
+      them all with a single spark. The swarm, the lightning and every pixel on the screen are computed by a Miri
+      program that runs on your GPU. It is free, it plays in your browser, and its source is open.</p>
+
+    <a class="afkade-shot afkade-main reveal" href="https://afkade.me">
+      <img src="{{ '/assets/img/afkade/chain.webp' | relative_url }}" width="1600" height="900" loading="lazy"
+        alt="Afkade on the screen of an arcade machine: a chain of fire runs through a swarm of drones">
+      <span class="afkade-play">▶ Play it now</span>
+    </a>
+    <div class="afkade-maps reveal">
+      <figure class="afkade-shot">
+        <img src="{{ '/assets/img/afkade/yard.webp' | relative_url }}" width="800" height="450" loading="lazy"
+          alt="The first map: drones between coloured containers in a freight yard at night">
+        <figcaption>Halcyon Yard</figcaption>
+      </figure>
+      <figure class="afkade-shot">
+        <img src="{{ '/assets/img/afkade/dunes.webp' | relative_url }}" width="800" height="450" loading="lazy"
+          alt="The second map: white drones among solar panels in a blue desert">
+        <figcaption>Glass Dunes</figcaption>
+      </figure>
+      <figure class="afkade-shot">
+        <img src="{{ '/assets/img/afkade/undercity.webp' | relative_url }}" width="800" height="450" loading="lazy"
+          alt="The third map: green drones between houses and canals under a city">
+        <figcaption>The Undercity</figcaption>
+      </figure>
+    </div>
+
+    <div class="afkade-learn reveal">
+      <div>
+        <h3>Build one yourself</h3>
+        <p>The tutorial makes a small game like this in six steps, each running live on its page. You need no
+          experience with games or GPUs. Or give the prompt to your coding agent and start playing.</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="{{ '/docs/game/' | relative_url }}">Build a Game in Miri</a>
+        <a class="btn btn-ghost" href="https://github.com/miri-lang/afkade" target="_blank" rel="noopener">Afkade's Source</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= FEATURES ================= -->
 <section class="section-pad" id="features">
   <div class="wrap">
-    <div class="kicker reveal">02 / FEATURES</div>
+    <div class="kicker reveal">03 / FEATURES</div>
     <h2 class="section-title reveal">What the compiler does for you</h2>
     <p class="section-sub reveal">Each card is something the current compiler does. The
       <a href="{{ '/faq/#what-works-today' | relative_url }}">FAQ</a> lists what it does not do yet.</p>
@@ -351,7 +397,7 @@ fn main()
 {%- endcomment -%}
 <section class="section-pad agents-section" id="agents">
   <div class="wrap">
-    <div class="kicker reveal">03 / FOR CODING AGENTS</div>
+    <div class="kicker reveal">04 / FOR CODING AGENTS</div>
     <h2 class="section-title reveal">Written by agents, checked by the compiler</h2>
     <p class="section-sub reveal">Coding agents such as Claude Code, Cursor and Codex write Miri with the compiler as
       their check. It reports each problem as data, applies the repairs it is sure of, and installs skill packs that
@@ -396,7 +442,7 @@ miri skill install</pre>
 <!-- ================= GPU DEMOS ================= -->
 <section class="section-pad demos-section" id="gpu-demos">
   <div class="wrap">
-    <div class="kicker reveal">04 / GPU PLAYGROUND</div>
+    <div class="kicker reveal">05 / GPU PLAYGROUND</div>
     <h2 class="section-title reveal">Running on your GPU. <span style="color: var(--yellow);">Right now.</span></h2>
     <p class="section-sub reveal">These aren't videos. Every tile below is computed live on your graphics card, and each one is a real, CI-tested Miri program that compiles to WebGPU. Click any demo to play with it and read its source.</p>
 
@@ -504,7 +550,7 @@ miri skill install</pre>
 {%- endcomment -%}
 <section class="section-pad answer" id="what-is-miri">
   <div class="wrap">
-    <div class="kicker reveal">05 / OVERVIEW</div>
+    <div class="kicker reveal">06 / OVERVIEW</div>
     <h2 class="section-title reveal">What is Miri?</h2>
     <p class="answer-lead reveal">Miri is a general-purpose, statically typed, compiled programming language with GPU
       programming built in. CPU code and GPU code live in the same source and are checked by the same compiler. You

@@ -33,6 +33,7 @@ const STATE = 2
 const SHIP_SPEED = 420.0
 const SHIP_SIZE = 9.0
 const DRONE_SPEED = 62.0
+const WEAVE = 75.0
 const ROOM = 7.0
 const PUSH = 14.0
 const SPARK_REACH = 55.0
@@ -138,8 +139,10 @@ gpu frame
         let flies = state == 0.0
         let lights = flies and (away < ship_b[SPARK] or catches)
         let speed = DRONE_SPEED * (0.7 + 0.6 * chance(i))
-        let vx = dx / away * speed + push_x
-        let vy = dy / away * speed + push_y
+        // Each drone flies small circles as well, in its own time.
+        let turn = frame.time * (1.0 + 2.0 * chance(i + 7)) + chance(i + 13) * 6.28
+        let vx = dx / away * speed + cos(turn) * WEAVE + push_x
+        let vy = dy / away * speed + sin(turn) * WEAVE + push_y
 
         let moves = frame.dt if flies else 0.0
         drones_b[i * DRONE_FIELDS] = clamp(x + vx * moves, 0.0, WIDTH as f32)
@@ -177,10 +180,11 @@ gpu frame
     forall pixel in 0..PIXELS
         let x = pixel % WIDTH
         let y = pixel / WIDTH
-        let line = 0.05 if x % 60 == 0 or y % 60 == 0 else 0.0
-        var red = 0.03 + line
-        var green = 0.03 + line
-        var blue = 0.08 + line * 2.0
+        let line = 0.10 if x % 60 == 0 or y % 60 == 0 else 0.0
+        let wave = 0.5 + 0.5 * sin((x + y) as f32 * 0.008 - frame.time * 1.5)
+        var red = 0.05 + line + wave * 0.05
+        var green = 0.06 + line + wave * 0.04
+        var blue = 0.16 + line * 2.0 + wave * 0.16
 
         // The glow, read between the middles of four cells.
         let across = clamp((x as f32 + 0.5) / CELL_SIZE as f32 - 0.5, 0.0, COLUMNS as f32 - 1.001)

@@ -48,13 +48,13 @@ gpu var ship_b = Array&lt;f32, SHIP_FIELDS&gt;()</code></pre>
   <code>frame.mouse_x</code> and <code>frame.mouse_y</code> say where the pointer is, from 0 at one edge to 1 at the
   other, and <code>frame.dt</code> says how many seconds passed since the last picture.</p>
 
-<pre><code class="language-miri">    forall _ in 0..1
-        let dx = frame.mouse_x * WIDTH as f32 - ship_a[X]
-        let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y]
-        let away = max(distance(dx, dy), 0.001)
-        let step = min(away, SHIP_SPEED * frame.dt)
-        ship_b[X] = ship_a[X] + dx / away * step
-        ship_b[Y] = ship_a[Y] + dy / away * step</code></pre>
+<pre><code class="language-miri">forall _ in 0..1
+    let dx = frame.mouse_x * WIDTH as f32 - ship_a[X]
+    let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y]
+    let away = max(distance(dx, dy), 0.001)
+    let step = min(away, SHIP_SPEED * frame.dt)
+    ship_b[X] = ship_a[X] + dx / away * step
+    ship_b[Y] = ship_a[Y] + dy / away * step</code></pre>
 
 <p>Line by line: <code>dx</code> and <code>dy</code> are how far the pointer is to the side and up or down.
   <code>away</code> is the distance in a straight line. <code>step</code> is how far the ship gets in this picture, and
@@ -70,11 +70,11 @@ gpu var ship_b = Array&lt;f32, SHIP_FIELDS&gt;()</code></pre>
   moved. Each pixel asks one question: am I close to the ship? If so, it turns yellow, and together those pixels make a
   round dot:</p>
 
-<pre><code class="language-miri">        let away = distance(x as f32 - ship_b[X], y as f32 - ship_b[Y])
-        if away &lt; SHIP_SIZE
-            red = 1.0
-            green = 0.85
-            blue = 0.35</code></pre>
+<pre><code class="language-miri">let away = distance(x as f32 - ship_b[X], y as f32 - ship_b[Y])
+if away &lt; SHIP_SIZE
+    red = 1.0
+    green = 0.85
+    blue = 0.35</code></pre>
 
 {% capture prompt %}
 Download https://miri-lang.org/docs/game/ship.mi with curl. The page https://miri-lang.org/docs/game/ship/ explains it. Build it for the browser and open it. Then make the ship feel heavier: it should speed up slowly and glide on a little when I stop the pointer. Explain to me in simple words what the ship has to remember for that.

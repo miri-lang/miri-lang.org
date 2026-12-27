@@ -38,10 +38,11 @@ gpu frame
     forall pixel in 0..PIXELS
         let x = pixel % WIDTH
         let y = pixel / WIDTH
-        let line = 0.05 if x % 60 == 0 or y % 60 == 0 else 0.0
-        var red = 0.03 + line
-        var green = 0.03 + line
-        var blue = 0.08 + line * 2.0
+        let line = 0.10 if x % 60 == 0 or y % 60 == 0 else 0.0
+        let wave = 0.5 + 0.5 * sin((x + y) as f32 * 0.008 - frame.time * 1.5)
+        var red = 0.05 + line + wave * 0.05
+        var green = 0.06 + line + wave * 0.04
+        var blue = 0.16 + line * 2.0 + wave * 0.16
 
         let away = distance(x as f32 - ship_b[X], y as f32 - ship_b[Y])
         if away < SHIP_SIZE
