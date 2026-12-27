@@ -1,4 +1,4 @@
-/* Miri syntax highlighter + small site utilities (nav, reveal, pixel icons, mobile menu) */
+/* Miri syntax highlighter + small site utilities (nav, reveal, mobile menu) */
 (function () {
   "use strict";
 
@@ -68,22 +68,6 @@
       var s = code.textContent.replace(/^\n+/, "").replace(/\s+$/, "");
       code.innerHTML = highlightMiri(s);
       code.setAttribute("data-hl", "1");
-    }
-  }
-
-  // ---------- pixel icons ----------
-  // data-px is a string of 25 chars ('1' = lit cell), row-major 5x5
-  function buildPixelIcons() {
-    var els = document.querySelectorAll(".pix[data-px]");
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      if (el.children.length) continue;
-      var bits = el.getAttribute("data-px");
-      var html = "";
-      for (var j = 0; j < 25; j++) {
-        html += bits.charAt(j) === "1" ? '<i class="on"></i>' : "<i></i>";
-      }
-      el.innerHTML = html;
     }
   }
 
@@ -227,7 +211,6 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     highlightAll();
-    buildPixelIcons();
     initNav();
     initMobileMenu();
     initReveal();

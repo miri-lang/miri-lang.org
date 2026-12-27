@@ -327,12 +327,11 @@ fn main()
   <div class="wrap">
     <div class="kicker reveal">03 / FEATURES</div>
     <h2 class="section-title reveal">What the compiler does for you</h2>
-    <p class="section-sub reveal">Each card is something the current compiler does. The
-      <a href="{{ '/faq/#what-works-today' | relative_url }}">FAQ</a> lists what it does not do yet.</p>
+    <p class="section-sub reveal">It finds bugs before your program runs, keeps memory safe, and puts the
+      GPU within reach of ordinary code.</p>
 
     <div class="features-grid">
       <div class="feature-card reveal">
-        <div class="pix blue" data-px="1101111011000001101111011"></div>
         <h3>GPU programming, built in</h3>
         <p>Usually, GPU code is a separate program: its own language, its own types, and glue code to move data back and
           forth. In Miri it is part of your program. <code>gpu</code> puts data on the GPU, <code>forall</code> runs a
@@ -340,7 +339,6 @@ fn main()
           one memory model, so the same function can work on CPU data and on GPU data.</p>
       </div>
       <div class="feature-card reveal">
-        <div class="pix" data-px="0010001110111110111000100"></div>
         <h3>Bugs found before the program runs</h3>
         <p>Miri aims to catch as many mistakes as it can at compile time, not in production. Two GPU threads writing to
           the same element, a <code>match</code> that forgets a case, a resource used after it was handed over: each
@@ -348,7 +346,6 @@ fn main()
           index out of range, stop the program with a clear error instead of corrupting data.</p>
       </div>
       <div class="feature-card reveal">
-        <div class="pix" data-px="0000100010101000100000000"></div>
         <h3>No surprise nulls, no hidden panics</h3>
         <p>Every value has a type, usually inferred, and a mismatch is a compile error. A value that may be missing says so:
           <code>int?</code> is not an <code>int</code>, and the compiler makes you handle the empty case first. The
@@ -356,14 +353,12 @@ fn main()
           the compiler warns you if you ignore it.</p>
       </div>
       <div class="feature-card reveal">
-        <div class="pix" data-px="0111001010111111101111111"></div>
         <h3>Memory safe, no garbage collector</h3>
         <p>You never free memory by hand, and there are no lifetime annotations to write. The compiler works out when
           data is no longer needed and releases it right there, with no collection pauses. Assign a list to a second
           variable and change it, and the first one stays as it was.</p>
       </div>
       <div class="feature-card reveal">
-        <div class="pix" data-px="0100000100000100010001000"></div>
         <h3>A strict reviewer for your coding agent</h3>
         <p>Agents write code fast, and the compiler checks every line of it by the same rules, every time. Each error
           comes as structured data: a stable code, the exact place and, where the compiler knows it, the fix. It
@@ -371,7 +366,6 @@ fn main()
           <a href="{{ '/docs/agents/' | relative_url }}">Miri for agents →</a></p>
       </div>
       <div class="feature-card reveal">
-        <div class="pix" data-px="0000100010101000100001000"></div>
         <h3>One native executable</h3>
         <p>Your whole program, GPU code included, compiles into a single executable. There is no interpreter and no
           virtual machine to install, and no separate GPU files to ship. The same source always builds to the same
@@ -389,7 +383,6 @@ fn main()
         <li><strong>First-class closures</strong> — capture by value; pass, store and return them.</li>
         <li><strong>Built-in testing</strong> — mark a function <code>@test</code> and run <code>miri test</code>. Each test runs in its own process, so one crash never hides the other results.</li>
         <li><strong>Batteries-included standard library</strong> — files, time, regex and JSON. Disk access is a capability you pass in.</li>
-        <li><strong>Async &amp; parallelism</strong> <span class="soon-inline">planned</span> — async/await and parallel primitives are not implemented.</li>
       </ul>
     </div>
   </div>
