@@ -1,0 +1,67 @@
+---
+layout: docs-topic
+guide: game
+guide_title: Build a Game
+topic_id: ship
+order: 2
+nav_title: A Ship to Fly
+title: A Ship to Fly — Miri Programming Language
+description: 'The ship follows the pointer, but not at once: it has a top speed.'
+og_image: /assets/og/docs.png
+permalink: /docs/game/ship/
+pager_prev:
+  title: A Picture from the GPU
+  url: /docs/game/picture/
+pager_next:
+  title: Twelve Thousand Drones
+  url: /docs/game/swarm/
+demos: true
+---
+
+<h1>A ship to fly</h1>
+<p>The ship follows the pointer, but not at once: it has a top speed. So the program has to remember where the ship was
+  in the last frame.</p>
+
+{% include game-step.html step="game-2-ship" hint="move the pointer" %}
+
+<p>What the ship remembers is a small array, with a named place for each number. There are two of them:</p>
+
+<pre><code class="language-miri">const X = 0
+const Y = 1
+const SHIP_FIELDS = 2</code></pre>
+
+<pre><code class="language-miri">gpu var ship_a = Array&lt;f32, SHIP_FIELDS&gt;()
+gpu var ship_b = Array&lt;f32, SHIP_FIELDS&gt;()</code></pre>
+
+<p>A frame reads the old state from <code>ship_a</code> and writes the new one to <code>ship_b</code>. After the frame
+  the two trade places, because their names end in <code>_a</code> and <code>_b</code>. You need the pair because a
+  thread must not read an array that another thread of the same loop is writing. Try it with one array, and the compiler
+  refuses the program and tells you why.</p>
+
+<p>Moving the ship is work for a single thread, so the loop has one turn. <code>frame</code> holds what happened since
+  the last frame: where the pointer is, from 0 to 1, and how many seconds went by.</p>
+
+<pre><code class="language-miri">    forall _ in 0..1
+        let dx = frame.mouse_x * WIDTH as f32 - ship_a[X]
+        let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y]
+        let away = max(distance(dx, dy), 0.001)
+        let step = min(away, SHIP_SPEED * frame.dt)
+        ship_b[X] = ship_a[X] + dx / away * step
+        ship_b[Y] = ship_a[Y] + dy / away * step</code></pre>
+
+<p>Multiplying the speed by <code>frame.dt</code> makes the ship equally fast on every screen, whether it shows 60 or
+  144 frames a second.</p>
+
+<p>Loops in a frame run in order. When the second one paints, the ship has already moved, so it reads
+  <code>ship_b</code>. A pixel close to the ship gets the ship's colour:</p>
+
+<pre><code class="language-miri">        let away = distance(x as f32 - ship_b[X], y as f32 - ship_b[Y])
+        if away &lt; SHIP_SIZE
+            red = 1.0
+            green = 0.85
+            blue = 0.35</code></pre>
+
+<p><code>distance</code> is an ordinary Miri function at the top of the file. The same function can run on the CPU, for
+  example in a test.</p>
+
+<!-- Step 3 -->

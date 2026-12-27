@@ -1,0 +1,217 @@
+use system.collections.array
+use system.gpu.atomic
+use system.math
+
+const WIDTH = 960
+const HEIGHT = 540
+const PIXELS = WIDTH * HEIGHT
+const CHANNELS = 4
+const PAINT = PIXELS * CHANNELS
+
+const DRONES = 12000
+const DRONE_FIELDS = 3
+const DRONE_NUMBERS = DRONES * DRONE_FIELDS
+const DOT = 9
+const DOTS = DRONES * DOT
+
+const CELL_SIZE = 10
+const COLUMNS = WIDTH / CELL_SIZE
+const ROWS = HEIGHT / CELL_SIZE
+const CELLS = COLUMNS * ROWS
+
+// What the ship remembers from frame to frame.
+const X = 0
+const Y = 1
+const CHARGE = 2
+const SPARK = 3
+const SHIP_FIELDS = 4
+
+// What a drone remembers. Its state is 0 while it flies, the seconds it still burns
+// when above, and the seconds until it is back when below.
+const STATE = 2
+
+const SHIP_SPEED = 420.0
+const SHIP_SIZE = 9.0
+const DRONE_SPEED = 62.0
+const ROOM = 7.0
+const PUSH = 14.0
+const SPARK_REACH = 55.0
+const RECHARGE_SECONDS = 2.5
+const BURN_SECONDS = 0.45
+const CATCH_CHANCE = 0.16
+const MOST_AWAY_SECONDS = 9.0
+
+gpu var ship_a = Array<f32, SHIP_FIELDS>()
+gpu var ship_b = Array<f32, SHIP_FIELDS>()
+gpu var drones_a = Array<f32, DRONE_NUMBERS>()
+gpu var drones_b = Array<f32, DRONE_NUMBERS>()
+gpu var flying = Array<Atomic<i32>, CELLS>()
+gpu var burning = Array<Atomic<i32>, CELLS>()
+gpu var crowd = Array<f32, CELLS>()
+gpu var fire = Array<f32, CELLS>()
+gpu var glow_a = Array<f32, CELLS>()
+gpu var glow_b = Array<f32, CELLS>()
+gpu var dots = Array<Atomic<i32>, PIXELS>()
+gpu var paint = Array<f32, PAINT>()
+
+// A number from 0 to 1 that looks random and is the same for the same key.
+fn chance(key int) f32
+    return hash_u32(key as u32) as f32 / 4294967295.0
+
+fn distance(dx f32, dy f32) f32
+    return sqrt(dx * dx + dy * dy)
+
+fn cell_at(x f32, y f32) int
+    let column = max(1, min(COLUMNS - 2, x as int / CELL_SIZE))
+    let row = max(1, min(ROWS - 2, y as int / CELL_SIZE))
+    return row * COLUMNS + column
+
+// Where a drone enters: somewhere on the rim of the screen.
+fn rim_x(key int) f32
+    let along = chance(key) * WIDTH as f32
+    if key % 4 == 0: return 0.0
+    if key % 4 == 1: return WIDTH as f32
+    return along
+
+fn rim_y(key int) f32
+    let along = chance(key) * HEIGHT as f32
+    if key % 4 == 2: return 0.0
+    if key % 4 == 3: return HEIGHT as f32
+    return along
+
+forall i in 0..DRONES
+    drones_a[i * DRONE_FIELDS] = rim_x(i)
+    drones_a[i * DRONE_FIELDS + Y] = rim_y(i)
+    drones_a[i * DRONE_FIELDS + STATE] = 0.0 - chance(i + DRONES) * MOST_AWAY_SECONDS
+
+forall x, y in 0..WIDTH, 0..HEIGHT
+    paint[(y * WIDTH + x) * CHANNELS + 3] = 1.0
+
+gpu frame
+    // The ship: one thread that reads the pointer and fires the spark.
+    forall _ in 0..1
+        let dx = frame.mouse_x * WIDTH as f32 - ship_a[X]
+        let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y]
+        let away = max(distance(dx, dy), 0.001)
+        let step = min(away, SHIP_SPEED * frame.dt)
+        ship_b[X] = ship_a[X] + dx / away * step
+        ship_b[Y] = ship_a[Y] + dy / away * step
+
+        let fires = frame.clicked and ship_a[CHARGE] >= 1.0
+        ship_b[SPARK] = SPARK_REACH if fires else 0.0
+        ship_b[CHARGE] = 0.0 if fires else min(1.0, ship_a[CHARGE] + frame.dt / RECHARGE_SECONDS)
+
+    // Every drone counts itself in its cell.
+    forall i in 0..DRONES
+        let state = drones_a[i * DRONE_FIELDS + STATE]
+        let cell = cell_at(drones_a[i * DRONE_FIELDS], drones_a[i * DRONE_FIELDS + Y])
+        if state == 0.0: atomic_add(flying, cell, 1 as i32)
+        if state > 0.0: atomic_add(burning, cell, 1 as i32)
+
+    // The counts of this frame, and zero for the next one.
+    forall cell in 0..CELLS
+        crowd[cell] = atomic_exchange(flying, cell, 0 as i32) as f32
+        fire[cell] = atomic_exchange(burning, cell, 0 as i32) as f32
+
+    // The swarm: one thread for each drone.
+    forall i in 0..DRONES
+        let x = drones_a[i * DRONE_FIELDS]
+        let y = drones_a[i * DRONE_FIELDS + Y]
+        let state = drones_a[i * DRONE_FIELDS + STATE]
+        let cell = cell_at(x, y)
+        let luck = i + frame.index * DRONES
+        // Fire spreads until the spark is charged again. No drone comes in before that.
+        let spreads = ship_b[CHARGE] < 1.0
+
+        let dx = ship_b[X] - x
+        let dy = ship_b[Y] - y
+        let away = max(distance(dx, dy), 0.001)
+
+        // Where it is too full, a drone drifts to the emptier side.
+        let push = PUSH if crowd[cell] > ROOM else 0.0
+        let push_x = (crowd[cell - 1] - crowd[cell + 1]) * push
+        let push_y = (crowd[cell - COLUMNS] - crowd[cell + COLUMNS]) * push
+
+        let beside = fire[cell - 1] + fire[cell + 1] + fire[cell - COLUMNS] + fire[cell + COLUMNS]
+        let catches = spreads and fire[cell] + beside > 0.0 and chance(luck) < CATCH_CHANCE
+
+        let flies = state == 0.0
+        let lights = flies and (away < ship_b[SPARK] or catches)
+        let speed = DRONE_SPEED * (0.7 + 0.6 * chance(i))
+        let vx = dx / away * speed + push_x
+        let vy = dy / away * speed + push_y
+
+        let moves = frame.dt if flies else 0.0
+        drones_b[i * DRONE_FIELDS] = clamp(x + vx * moves, 0.0, WIDTH as f32)
+        drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * moves, 0.0, HEIGHT as f32)
+        drones_b[i * DRONE_FIELDS + STATE] = state
+
+        if lights: drones_b[i * DRONE_FIELDS + STATE] = BURN_SECONDS
+        // Burnt out: away for a while, then back at the rim.
+        if state > 0.0 and state <= frame.dt
+            drones_b[i * DRONE_FIELDS] = rim_x(luck)
+            drones_b[i * DRONE_FIELDS + Y] = rim_y(luck)
+            drones_b[i * DRONE_FIELDS + STATE] = 0.0 - chance(luck + 1) * MOST_AWAY_SECONDS
+        if state > frame.dt: drones_b[i * DRONE_FIELDS + STATE] = state - frame.dt
+        if state < 0.0 and not spreads: drones_b[i * DRONE_FIELDS + STATE] = min(0.0, state + frame.dt)
+
+    // The light of the fire spreads over the cells, and fades.
+    forall cell in 0..CELLS
+        let inside = max(COLUMNS, min(CELLS - COLUMNS - 1, cell))
+        let around = glow_a[inside - 1] + glow_a[inside + 1] + glow_a[inside - COLUMNS] + glow_a[inside + COLUMNS]
+        glow_b[cell] = (glow_a[inside] + around) * 0.18 + fire[inside] * 0.05
+
+    forall pixel in 0..PIXELS
+        atomic_exchange(dots, pixel, 0 as i32)
+
+    // A drone is a dot of nine pixels, and every pixel of it a thread.
+    forall i in 0..DOTS
+        let drone = i / DOT * DRONE_FIELDS
+        let state = drones_b[drone + STATE]
+        let x = drones_b[drone] as int + i % 3 - 1
+        let y = drones_b[drone + Y] as int + i / 3 % 3 - 1
+        let inside = x >= 0 and x < WIDTH and y >= 0 and y < HEIGHT
+        let colour = 2 if state > 0.0 else 1
+        if inside and state >= 0.0: atomic_max(dots, y * WIDTH + x, colour as i32)
+
+    forall pixel in 0..PIXELS
+        let x = pixel % WIDTH
+        let y = pixel / WIDTH
+        let line = 0.05 if x % 60 == 0 or y % 60 == 0 else 0.0
+        var red = 0.03 + line
+        var green = 0.03 + line
+        var blue = 0.08 + line * 2.0
+
+        // The glow, read between the middles of four cells.
+        let across = clamp((x as f32 + 0.5) / CELL_SIZE as f32 - 0.5, 0.0, COLUMNS as f32 - 1.001)
+        let down = clamp((y as f32 + 0.5) / CELL_SIZE as f32 - 0.5, 0.0, ROWS as f32 - 1.001)
+        let corner = down as int * COLUMNS + across as int
+        let upper = mix(glow_b[corner], glow_b[corner + 1], fract(across))
+        let lower = mix(glow_b[corner + COLUMNS], glow_b[corner + COLUMNS + 1], fract(across))
+        let light = mix(upper, lower, fract(down))
+        red = red + light
+        green = green + light * 0.45
+        blue = blue + light * 0.12
+
+        let dot = atomic_add(dots, pixel, 0 as i32)
+        if dot == 1
+            red = red + 0.12
+            green = green + 0.62
+            blue = blue + 0.68
+        if dot == 2
+            red = red + 1.0
+            green = green + 0.8
+            blue = blue + 0.4
+
+        let away = distance(x as f32 - ship_b[X], y as f32 - ship_b[Y])
+        // The ring around the ship is its charge.
+        let ring = abs(away - SHIP_SIZE - 6.0 * ship_b[CHARGE]) < 1.0
+        if away < SHIP_SIZE or ring
+            red = 1.0
+            green = 0.85
+            blue = 0.35
+
+        paint[pixel * CHANNELS] = red
+        paint[pixel * CHANNELS + 1] = green
+        paint[pixel * CHANNELS + 2] = blue
+        paint[pixel * CHANNELS + 3] = 1.0

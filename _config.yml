@@ -80,6 +80,9 @@ collections:
   # tools/gen_agent_docs.py; see that script before editing the guide.
   docs_agents:
     output: true
+  # The game tutorial, split the same way from docs/game/index.html.
+  docs_game:
+    output: true
   # One page per GPU demo. The `<pre class="lang-miri">` block in each file is
   # written by tools/gen_displayed_demos.py; the rest is edited by hand.
   # block, which tools/gen_displayed_demos.py rewrites from the Miri repo's

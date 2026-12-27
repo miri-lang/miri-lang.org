@@ -1768,3 +1768,16 @@ html.no-anim *, html.no-anim *::before, html.no-anim *::after {
   .bench-provenance { grid-template-columns: 1fr; }
   .bench-provenance dd { margin-bottom: 8px; }
 }
+
+/* ---------- docs: Build a Game ---------- */
+.docs-main .game-step { margin: 26px 0 14px; }
+/* The lives are in the upper left corner of the picture. */
+.docs-main .game-step .demo-badge { left: auto; right: 12px; }
+.docs-main .game-step .demo-canvas-frame { aspect-ratio: 16 / 9; }
+.docs-main .game-step canvas { cursor: crosshair; touch-action: none; }
+.docs-main .game-source { margin: 0 0 30px; }
+.docs-main .game-source summary { cursor: pointer; color: var(--muted); font-size: 15px; }
+.docs-main .game-source summary:hover { color: var(--text); }
+.docs-main .game-source .code-window { margin-top: 14px; box-shadow: none; }
+.docs-main .game-source .code-body { max-height: 560px; overflow: auto; }
+.docs-main .game-source pre { margin: 0; border: 0; background: none; font-size: 13.5px; line-height: 1.7; }

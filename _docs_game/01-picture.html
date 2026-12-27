@@ -1,0 +1,61 @@
+---
+layout: docs-topic
+guide: game
+guide_title: Build a Game
+topic_id: picture
+order: 1
+nav_title: A Picture from the GPU
+title: A Picture from the GPU — Miri Programming Language
+description: A game shows a new picture 60 times a second.
+og_image: /assets/og/docs.png
+permalink: /docs/game/picture/
+pager_prev:
+  title: GPU Programming
+  url: /docs/gpu/
+pager_next:
+  title: A Ship to Fly
+  url: /docs/game/ship/
+demos: true
+group: Build It
+---
+
+<h1>A picture from the GPU</h1>
+<p>A game shows a new picture 60 times a second. The first program paints one: a dark floor with a faint grid.</p>
+
+{% include game-step.html step="game-1-picture" hint="a floor, painted anew in every frame" %}
+
+<p>The picture is an array that lives on the GPU. <code>gpu var</code> puts it there. Every pixel takes four numbers:
+  red, green, blue and opacity, each from 0 to 1.</p>
+
+<pre><code class="language-miri">const WIDTH = 960
+const HEIGHT = 540
+const PIXELS = WIDTH * HEIGHT
+const CHANNELS = 4
+const PAINT = PIXELS * CHANNELS
+
+gpu var paint = Array&lt;f32, PAINT&gt;()</code></pre>
+
+<p><code>forall</code> is a loop that runs all its turns at once, one GPU thread for each. At the top level it runs a
+  single time, before the first frame. This one makes the picture opaque, and its two ranges tell the browser how wide
+  and how high the picture is:</p>
+
+<pre><code class="language-miri">forall x, y in 0..WIDTH, 0..HEIGHT
+    paint[(y * WIDTH + x) * CHANNELS + 3] = 1.0</code></pre>
+
+<p>What stands inside <code>gpu frame</code> runs again for every frame. A loop in there has one range, so it counts
+  the pixels and works out <code>x</code> and <code>y</code> from the number:</p>
+
+<pre><code class="language-miri">gpu frame
+    forall pixel in 0..PIXELS
+        let x = pixel % WIDTH
+        let y = pixel / WIDTH
+        let line = 0.05 if x % 60 == 0 or y % 60 == 0 else 0.0</code></pre>
+
+<p>Save the program as <code>game.mi</code> and build it for the browser:</p>
+
+<pre><code>miri build --release --target web-gpu --out game game.mi</code></pre>
+
+<p>Then open <code>game/index.html</code>. It works straight from the disk, without a server. Build and reload after
+  each step.</p>
+
+<!-- Step 2 -->

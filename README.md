@@ -18,7 +18,7 @@ The GPU demos need a browser with WebGPU enabled. They degrade to a poster image
 
 ```text
 index.html            Homepage — hero, examples switcher, feature cards, demo previews
-docs/                 Documentation hub, the language guide, the GPU guide, the guide for coding agents
+docs/                 Documentation hub, the language guide, the GPU guide, the game tutorial, the guide for coding agents
 gpu-demos.html        The playground gallery; each demo has a page in _gpu_demos/
 benchmarks.html       /benchmarks/ — rendered from _data/bench/ (generated)
 blog/, _posts/        The blog index and its posts; Atom at /feed.xml
@@ -45,6 +45,7 @@ Some files come from the [compiler repo](https://github.com/miri-lang/miri), che
 | Demo sources: `assets/demos/*.mi` and the code blocks in `_gpu_demos/` | `tools/gen_displayed_demos.py` |
 | Compiled demos: `assets/demos/bundles/`, `assets/js/miri-gpu.js` | `tools/gen_demo_bundles.py` |
 | Compiler output in the agent guide: `_data/agent_*.json`, `_data/diagnostics_schema.json` | `tools/gen_agent_docs.py` |
+| Compiled steps of the game tutorial: `assets/demos/bundles/game-*.json`, from `_includes/examples/game-*.mi` | `tools/gen_game_tutorial.py` |
 | Guide topic pages: `_docs_*/`, split from `docs/*/index.html` | `tools/split_docs.py` |
 | Benchmark data and charts: `_data/bench/`, `assets/bench/` | `bench/export_site.py` in the compiler repo |
 | Logo and icons: `assets/img/`, `favicon.ico` | `tools/gen_brand_assets.py` |

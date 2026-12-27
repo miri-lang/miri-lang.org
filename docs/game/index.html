@@ -1,0 +1,363 @@
+---
+layout: docs
+og_image: /assets/og/docs.png
+title: "Build a Game in Miri — Miri Programming Language"
+description: "A step-by-step tutorial: build a browser arcade game in Miri where 12,000 drones chase you and one spark sets them alight. Every step runs live on the page."
+demos: true
+sidebar:
+  - id: picture
+    title: A Picture from the GPU
+    group: Build It
+  - id: ship
+    title: A Ship to Fly
+  - id: swarm
+    title: Twelve Thousand Drones
+  - id: crowd
+    title: Room for Each Other
+  - id: chain
+    title: The Spark and the Chain
+  - id: rules
+    title: Score, Lives, Another Try
+  - id: page
+    title: Put It on a Page
+    group: Show It
+  - id: whats-next
+    title: What's Next
+breadcrumb: game
+breadcrumb_title: Build a Game
+pager_prev:
+  title: GPU Programming
+  url: /docs/gpu/
+pager_next:
+  title: GPU Playground
+  url: /gpu-demos/
+---
+
+<h1>Build a Game</h1>
+<p>In this tutorial you build an arcade game that runs in the browser. Twelve thousand drones chase your ship. You
+  lead them into a crowd, press once, and the fire jumps from drone to drone. Here is what you will have at the
+  end. Press to start, then press again to throw a spark:</p>
+
+{% include game-step.html step="game-6-rules" stats=true hint="press to start, then press to throw a spark" %}
+
+<p>The whole game is one Miri file. It moves the drones, lights them, keeps the score and paints every pixel, all on
+  the GPU. There is no engine, no shader file and no JavaScript in it.</p>
+
+<p>Each step adds one idea to the program of the step before, and each page runs its own program live. The page
+  explains the lines that are new; the whole program is under the picture, ready to copy.</p>
+
+<div class="note">
+  <p><strong>Before you start.</strong> You need the <code>miri</code> command (see the
+    <a href="{{ '/docs/getting-started/installation/' | relative_url }}">install guide</a>) and a browser with
+    WebGPU. If you have never seen Miri, read
+    <a href="{{ '/docs/getting-started/variables/' | relative_url }}">variables</a> and
+    <a href="{{ '/docs/getting-started/functions/' | relative_url }}">functions</a> first. You do not need to know
+    GPU programming.</p>
+</div>
+
+<!-- Step 1 -->
+<h2 id="picture">A picture from the GPU</h2>
+<p>A game shows a new picture 60 times a second. The first program paints one: a dark floor with a faint grid.</p>
+
+{% include game-step.html step="game-1-picture" hint="a floor, painted anew in every frame" %}
+
+<p>The picture is an array that lives on the GPU. <code>gpu var</code> puts it there. Every pixel takes four numbers:
+  red, green, blue and opacity, each from 0 to 1.</p>
+
+<pre><code class="language-miri">const WIDTH = 960
+const HEIGHT = 540
+const PIXELS = WIDTH * HEIGHT
+const CHANNELS = 4
+const PAINT = PIXELS * CHANNELS
+
+gpu var paint = Array&lt;f32, PAINT&gt;()</code></pre>
+
+<p><code>forall</code> is a loop that runs all its turns at once, one GPU thread for each. At the top level it runs a
+  single time, before the first frame. This one makes the picture opaque, and its two ranges tell the browser how wide
+  and how high the picture is:</p>
+
+<pre><code class="language-miri">forall x, y in 0..WIDTH, 0..HEIGHT
+    paint[(y * WIDTH + x) * CHANNELS + 3] = 1.0</code></pre>
+
+<p>What stands inside <code>gpu frame</code> runs again for every frame. A loop in there has one range, so it counts
+  the pixels and works out <code>x</code> and <code>y</code> from the number:</p>
+
+<pre><code class="language-miri">gpu frame
+    forall pixel in 0..PIXELS
+        let x = pixel % WIDTH
+        let y = pixel / WIDTH
+        let line = 0.05 if x % 60 == 0 or y % 60 == 0 else 0.0</code></pre>
+
+<p>Save the program as <code>game.mi</code> and build it for the browser:</p>
+
+<pre><code>miri build --release --target web-gpu --out game game.mi</code></pre>
+
+<p>Then open <code>game/index.html</code>. It works straight from the disk, without a server. Build and reload after
+  each step.</p>
+
+<!-- Step 2 -->
+<h2 id="ship">A ship to fly</h2>
+<p>The ship follows the pointer, but not at once: it has a top speed. So the program has to remember where the ship was
+  in the last frame.</p>
+
+{% include game-step.html step="game-2-ship" hint="move the pointer" %}
+
+<p>What the ship remembers is a small array, with a named place for each number. There are two of them:</p>
+
+<pre><code class="language-miri">const X = 0
+const Y = 1
+const SHIP_FIELDS = 2</code></pre>
+
+<pre><code class="language-miri">gpu var ship_a = Array&lt;f32, SHIP_FIELDS&gt;()
+gpu var ship_b = Array&lt;f32, SHIP_FIELDS&gt;()</code></pre>
+
+<p>A frame reads the old state from <code>ship_a</code> and writes the new one to <code>ship_b</code>. After the frame
+  the two trade places, because their names end in <code>_a</code> and <code>_b</code>. You need the pair because a
+  thread must not read an array that another thread of the same loop is writing. Try it with one array, and the compiler
+  refuses the program and tells you why.</p>
+
+<p>Moving the ship is work for a single thread, so the loop has one turn. <code>frame</code> holds what happened since
+  the last frame: where the pointer is, from 0 to 1, and how many seconds went by.</p>
+
+<pre><code class="language-miri">    forall _ in 0..1
+        let dx = frame.mouse_x * WIDTH as f32 - ship_a[X]
+        let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y]
+        let away = max(distance(dx, dy), 0.001)
+        let step = min(away, SHIP_SPEED * frame.dt)
+        ship_b[X] = ship_a[X] + dx / away * step
+        ship_b[Y] = ship_a[Y] + dy / away * step</code></pre>
+
+<p>Multiplying the speed by <code>frame.dt</code> makes the ship equally fast on every screen, whether it shows 60 or
+  144 frames a second.</p>
+
+<p>Loops in a frame run in order. When the second one paints, the ship has already moved, so it reads
+  <code>ship_b</code>. A pixel close to the ship gets the ship's colour:</p>
+
+<pre><code class="language-miri">        let away = distance(x as f32 - ship_b[X], y as f32 - ship_b[Y])
+        if away &lt; SHIP_SIZE
+            red = 1.0
+            green = 0.85
+            blue = 0.35</code></pre>
+
+<p><code>distance</code> is an ordinary Miri function at the top of the file. The same function can run on the CPU, for
+  example in a test.</p>
+
+<!-- Step 3 -->
+<h2 id="swarm">Twelve thousand drones</h2>
+<p>Now the swarm. Every drone is a thread of its own, so twelve thousand of them take one more loop.</p>
+
+{% include game-step.html step="game-3-swarm" hint="move the pointer: they follow" %}
+
+<p>The drones are kept like the ship, in a pair of arrays, two numbers for each. Before the first frame they get a
+  place at random:</p>
+
+<pre><code class="language-miri">forall i in 0..DRONES
+    drones_a[i * DRONE_FIELDS] = chance(i) * WIDTH as f32
+    drones_a[i * DRONE_FIELDS + Y] = chance(i + DRONES) * HEIGHT as f32</code></pre>
+
+<p>A GPU thread has no random numbers to ask for. A hash does the job: it turns a number into another one that looks
+  random, and always into the same one.</p>
+
+<pre><code class="language-miri">fn chance(key int) f32
+    return hash_u32(key as u32) as f32 / 4294967295.0</code></pre>
+
+<p>Each drone flies towards the ship. A little chance in its speed keeps them from moving as one block:</p>
+
+<pre><code class="language-miri">        let speed = DRONE_SPEED * (0.7 + 0.6 * chance(i))
+        let vx = dx / away * speed
+        let vy = dy / away * speed</code></pre>
+
+<h3 id="swarm-draw">Draw them</h3>
+<p>A pixel cannot look at twelve thousand drones to find out whether one is on it. It goes the other way round: each
+  drone marks the pixels it covers. Several drones may mark the same pixel at the same moment, so the marks are
+  <a href="{{ '/docs/gpu/atomics/' | relative_url }}">atomic</a>: the GPU makes those writes take turns.</p>
+
+<pre><code class="language-miri">gpu var dots = Array&lt;Atomic&lt;i32&gt;, PIXELS&gt;()</code></pre>
+
+<p>A drone is a dot of three by three pixels. This loop gives every one of the nine its own thread:</p>
+
+<pre><code class="language-miri">    forall i in 0..DOTS
+        let drone = i / DOT * DRONE_FIELDS
+        let x = drones_b[drone] as int + i % 3 - 1
+        let y = drones_b[drone + Y] as int + i / 3 % 3 - 1
+        let inside = x &gt;= 0 and x &lt; WIDTH and y &gt;= 0 and y &lt; HEIGHT
+        if inside: atomic_max(dots, y * WIDTH + x, 1 as i32)</code></pre>
+
+<p>The loop before it wipes the marks of the last frame. The loop after it paints, and a marked pixel turns blue.
+  Adding zero is how a thread reads an atomic number:</p>
+
+<pre><code class="language-miri">        if atomic_add(dots, pixel, 0 as i32) == 1
+            red = red + 0.12
+            green = green + 0.62
+            blue = blue + 0.68</code></pre>
+
+<p>Hold the ship still for a moment. All the drones end up in one point, and that is the next thing to solve.</p>
+
+<!-- Step 4 -->
+<h2 id="crowd">Room for each other</h2>
+<p>Drones should keep apart and form a crowd. But a drone that looks at every other one makes 144 million pairs in each
+  frame. Instead, the drones count how full each part of the floor is.</p>
+
+{% include game-step.html step="game-4-crowd" hint="hold still, and let them gather" %}
+
+<p>The floor is divided into cells of ten by ten pixels. A function finds the cell for a place. It leaves out the
+  outermost cells, so that every cell it returns has neighbours on all sides:</p>
+
+<pre><code class="language-miri">fn cell_at(x f32, y f32) int
+    let column = max(1, min(COLUMNS - 2, x as int / CELL_SIZE))
+    let row = max(1, min(ROWS - 2, y as int / CELL_SIZE))
+    return row * COLUMNS + column</code></pre>
+
+<p>Every drone adds one to its cell. A second loop copies the counts to a plain array, and sets them back to zero for
+  the next frame. <code>atomic_exchange</code> does both: it writes the new number and returns the old one.</p>
+
+<pre><code class="language-miri">    forall i in 0..DRONES
+        let cell = cell_at(drones_a[i * DRONE_FIELDS], drones_a[i * DRONE_FIELDS + Y])
+        atomic_add(flying, cell, 1 as i32)</code></pre>
+
+<pre><code class="language-miri">    forall cell in 0..CELLS
+        crowd[cell] = atomic_exchange(flying, cell, 0 as i32) as f32</code></pre>
+
+<p>Now a drone needs five numbers to know what to do: its own cell and the four beside it. If its cell is too full, it
+  drifts to the side with fewer drones.</p>
+
+<pre><code class="language-miri">        let push = PUSH if crowd[cell] &gt; ROOM else 0.0
+        let push_x = (crowd[cell - 1] - crowd[cell + 1]) * push
+        let push_y = (crowd[cell - COLUMNS] - crowd[cell + COLUMNS]) * push</code></pre>
+
+<p>Change <code>ROOM</code> and <code>PUSH</code> and build again. These two numbers decide whether the swarm feels
+  like sand, like water or like a cloud of flies.</p>
+
+<!-- Step 5 -->
+<h2 id="chain">The spark and the chain</h2>
+<p>This step makes it a game. A press throws a spark, and the drones near the ship catch fire. A burning drone lights
+  the ones beside it.</p>
+
+{% include game-step.html step="game-5-chain" hint="gather them, then press" %}
+
+<p>A drone now has a third number, its state. One number is enough for all three states:</p>
+
+<pre><code class="language-miri">// What a drone remembers. Its state is 0 while it flies, the seconds it still burns
+// when above, and the seconds until it is back when below.
+const STATE = 2</code></pre>
+
+<p>The ship gets two more: how far its spark is charged, and how far the spark reaches in this frame. The reach is zero
+  in every frame but the one with the press.</p>
+
+<pre><code class="language-miri">        let fires = frame.clicked and ship_a[CHARGE] &gt;= 1.0
+        ship_b[SPARK] = SPARK_REACH if fires else 0.0
+        ship_b[CHARGE] = 0.0 if fires else min(1.0, ship_a[CHARGE] + frame.dt / RECHARGE_SECONDS)</code></pre>
+
+<p>How does fire find the next drone? The cells from the last step already know. Burning drones are counted in a second
+  array, and a flying one looks for fire in its own cell and in the four beside it:</p>
+
+<pre><code class="language-miri">        let beside = fire[cell - 1] + fire[cell + 1] + fire[cell - COLUMNS] + fire[cell + COLUMNS]
+        let catches = spreads and fire[cell] + beside &gt; 0.0 and chance(luck) &lt; CATCH_CHANCE</code></pre>
+
+<p>It does not always catch fire. In each frame it does so with a chance of 16 percent, and that gives the fire its
+  ragged edge. The key of that chance changes with <code>frame.index</code>, or a lucky drone would be lucky for
+  ever.</p>
+
+<p>A chain must also come to an end. The rule is short: fire spreads until the spark is charged again, and no new drone
+  comes in before that.</p>
+
+<pre><code class="language-miri">        let spreads = ship_b[CHARGE] &lt; 1.0</code></pre>
+
+<p>Look at what follows from it. Fire crosses a dense crowd quickly and dies in a thin one. So the best move is to wait,
+  let them come close, and lead them together. Nobody wrote that rule. It comes from the others, and it is why the game
+  is fun.</p>
+
+<h3 id="chain-glow">Let it glow</h3>
+<p>Fire lights the floor around it. A grid of light, one number for each cell, takes some from its neighbours in every
+  frame and loses a little:</p>
+
+<pre><code class="language-miri">        let around = glow_a[inside - 1] + glow_a[inside + 1] + glow_a[inside - COLUMNS] + glow_a[inside + COLUMNS]
+        glow_b[cell] = (glow_a[inside] + around) * 0.18 + fire[inside] * 0.05</code></pre>
+
+<p>Five times 0.18 is 0.9, so a tenth of the light is gone after each frame. The painting loop mixes the four nearest
+  cells for each pixel, and the squares of the grid disappear.</p>
+
+<!-- Step 6 -->
+<h2 id="rules">Score, lives, another try</h2>
+<p>What is missing is something to win and something to lose.</p>
+
+{% include game-step.html step="game-6-rules" stats=true hint="press to start, then press to throw a spark" %}
+
+<p>The score is the number of drones you lit. Twelve thousand threads know a small part of it, and one thread needs the
+  sum. They report through two atomic numbers:</p>
+
+<pre><code class="language-miri">        if flies and away &lt; SHIP_SIZE: atomic_add(reports, HITS, 1 as i32)</code></pre>
+
+<p>In the next frame the thread of the ship takes the reports and leaves zeros behind:</p>
+
+<pre><code class="language-miri">        let lit = atomic_exchange(reports, LIT, 0 as i32) as f32
+        let hits = atomic_exchange(reports, HITS, 0 as i32)</code></pre>
+
+<p>The rules are plain Miri, and they all stand in that one thread. A hit costs a life. After it the ship is safe for
+  two seconds, or one touch of the swarm would cost all three. Without lives the round is over, and the next press begins
+  another one.</p>
+
+<pre><code class="language-miri">        let hurt = hits &gt; 0 and ship_a[SAFE] &lt;= 0.0 and not over
+        let lives = ship_a[LIVES] - (1.0 if hurt else 0.0)
+        ship_b[LIVES] = FULL_LIVES as f32 if begins else lives
+        ship_b[SAFE] = SAFE_SECONDS as f32 if hurt or begins else max(0.0, ship_a[SAFE] - frame.dt)
+        ship_b[SCORE] = 0.0 if begins else ship_a[SCORE] + (0.0 if over else lit)</code></pre>
+
+<p>A new array on the GPU holds zeros, so the ship starts with no lives. The game therefore opens on its “press to start”
+  screen, and no line of code had to say so.</p>
+
+<!-- Page -->
+<h2 id="page">Put it on a page</h2>
+<p>The build gives you a page for trying things out. For your own page you need two files of it: <code>game.json</code>,
+  the compiled program, and <code>miri-gpu.js</code>, which runs it.</p>
+
+<p>The page can also show numbers from the game. The last program copies its score and lives to a small array:</p>
+
+<pre><code class="language-miri">    forall _ in 0..1
+        board[0] = ship_b[SCORE]
+        board[1] = ship_b[LIVES]</code></pre>
+
+<p>Name that array when you start the game, and your function gets its numbers several times a second. Save this as
+  <code>play.html</code> beside the two files:</p>
+
+{% capture page_src %}{% include examples/game-page.html %}{% endcapture %}
+<pre><code class="language-html">{{ page_src | strip | escape }}</code></pre>
+
+<p>A page that loads files needs a server. Any will do:</p>
+
+<pre><code>cd game
+python3 -m http.server</code></pre>
+
+<p>Open <code>http://localhost:8000/play.html</code> and play. To publish the game, copy the three files to any host for
+  static sites. Nothing runs on the server: every player brings their own GPU.</p>
+
+<!-- What's next -->
+<h2 id="whats-next">What's next</h2>
+<p>You have a game of about 260 lines. Some changes to try, from small to large:</p>
+
+<ul>
+  <li>Make the swarm faster as the score grows.</li>
+  <li>Give the drones kinds: one in fifty is quick, one in five hundred takes three sparks.</li>
+  <li>Reward the long chain: let the hundredth drone of a chain count more than the first.</li>
+  <li>Put walls on the floor: cells that no drone may enter, and that push away the ones beside them.</li>
+</ul>
+
+<h3 id="afkade">See it grown up</h3>
+<p><a href="https://afkade.me">Afkade</a> is an arcade game built on exactly these ideas: the pairs of arrays, the grid,
+  the chain, the board. It has up to 100,000 drones, waves, upgrades, three maps, boss fights and music, and all of its
+  rules and pictures are computed by Miri on your GPU. Its
+  <a href="https://github.com/miri-lang/afkade" target="_blank" rel="noopener">source code</a> is open. These are good
+  places to start reading:</p>
+
+<ul>
+  <li><a href="https://github.com/miri-lang/afkade/blob/main/src/afkade.mi" target="_blank" rel="noopener"><code>afkade.mi</code></a>
+    lists the loops of a frame at the top, and you will recognise most of them.</li>
+  <li><a href="https://github.com/miri-lang/afkade/blob/main/src/tuning.mi" target="_blank" rel="noopener"><code>tuning.mi</code></a>
+    holds every number that decides how the game feels, away from the code.</li>
+  <li><a href="https://github.com/miri-lang/afkade/blob/main/src/swarm_test.mi" target="_blank" rel="noopener"><code>swarm_test.mi</code></a>
+    tests the functions of the swarm on the CPU. Functions that kernels call are ordinary functions, so
+    <a href="{{ '/docs/getting-started/test-runner/' | relative_url }}"><code>miri test</code></a> can check them.</li>
+</ul>
+
+<p>To learn more about what the GPU does in each loop, continue with
+  <a href="{{ '/docs/gpu/' | relative_url }}">GPU Programming</a>.</p>

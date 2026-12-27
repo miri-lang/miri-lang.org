@@ -1,0 +1,414 @@
+{
+  "name": "game-1-picture",
+  "canvas": {
+    "width": 960,
+    "height": 540
+  },
+  "buffers": [
+    {
+      "name": "paint",
+      "elemType": "f32",
+      "length": 2073600,
+      "initialData": null
+    }
+  ],
+  "seed": [
+    {
+      "entryPoint": "miri_gpu_forall_0",
+      "wgsl": "@group(0) @binding(0) var<storage, read_write> _buf1: array<f32>;\n\n@compute @workgroup_size(16, 16, 1)\nfn miri_gpu_forall_0(@builtin(global_invocation_id) _global_id: vec3<u32>, @builtin(local_invocation_id) _local_id: vec3<u32>, @builtin(workgroup_id) _workgroup_id: vec3<u32>, @builtin(num_workgroups) _num_workgroups: vec3<u32>) {\n    var _2: u32 = 0u;\n    var _3: u32 = 0u;\n    var _4: u32 = 0u;\n    var _5: u32 = 0u;\n    var _6: i32 = 0;\n    var _7: i32 = 0;\n    var _8: i32 = 0;\n    var _9: i32 = 0;\n    var _10: u32 = 0u;\n    var _11: u32 = 0u;\n    var _12: u32 = 0u;\n    var _13: u32 = 0u;\n    var _14: i32 = 0;\n    var _15: i32 = 0;\n    var _16: i32 = 0;\n    var _17: i32 = 0;\n    var _18: bool = false;\n    var _19: bool = false;\n    var _20: bool = false;\n    var _21: i32 = 0;\n    var _22: i32 = 0;\n    var _23: i32 = 0;\n    var _24: i32 = 0;\n    _2 = _local_id.x;\n    _3 = _workgroup_id.x;\n    _4 = 16u;\n    _5 = (_3 * _4);\n    _6 = i32(_2);\n    _7 = i32(_5);\n    _8 = (_6 + _7);\n    _9 = (_8 + 0);\n    _10 = _local_id.y;\n    _11 = _workgroup_id.y;\n    _12 = 16u;\n    _13 = (_11 * _12);\n    _14 = i32(_10);\n    _15 = i32(_13);\n    _16 = (_14 + _15);\n    _17 = (_16 + 0);\n    _18 = (_9 < 960);\n    _19 = (_17 < 540);\n    _20 = (_18 & _19);\n    if (bool(_20)) {\n        _21 = _checked_mul__i32(_17, 960);\n        _22 = _checked_add__i32(_21, _9);\n        _23 = _checked_mul__i32(_22, 4);\n        _24 = _checked_add__i32(_23, 3);\n        _buf1[_checked_index__i32(i32(_24), 2073600u)] = 1.0;\n    }\n}\n\n@group(1) @binding(0) var<storage, read_write> miri_fault: atomic<u32>;\n\nfn _checked_add__i32(a: i32, b: i32) -> i32 {\n    let r = a + b;\n    if (((a ^ r) & (b ^ r)) < 0) {\n        atomicOr(&miri_fault, 1u);\n    }\n    return r;\n}\n\nfn _checked_index__i32(i: i32, len: u32) -> i32 {\n    let inside = u32(i) < len;\n    if (!inside) {\n        atomicOr(&miri_fault, 8u);\n    }\n    return select(0, i, inside);\n}\n\nfn _checked_mul__i32(a: i32, b: i32) -> i32 {\n    let r = a * b;\n    if ((a == -2147483648 && b == -1) || (b == -2147483648 && a == -1) || (b != 0 && r / b != a)) {\n        atomicOr(&miri_fault, 1u);\n    }\n    return r;\n}\n\n",
+      "workgroups": [
+        60,
+        34,
+        1
+      ],
+      "bindings": [
+        {
+          "name": "paint",
+          "access": "read_write",
+          "writes": true
+        }
+      ],
+      "sourceMap": [
+        {
+          "wgsl": 28,
+          "miri": 11
+        },
+        {
+          "wgsl": 29,
+          "miri": 11
+        },
+        {
+          "wgsl": 30,
+          "miri": 11
+        },
+        {
+          "wgsl": 31,
+          "miri": 11
+        },
+        {
+          "wgsl": 32,
+          "miri": 11
+        },
+        {
+          "wgsl": 33,
+          "miri": 11
+        },
+        {
+          "wgsl": 34,
+          "miri": 11
+        },
+        {
+          "wgsl": 35,
+          "miri": 11
+        },
+        {
+          "wgsl": 36,
+          "miri": 11
+        },
+        {
+          "wgsl": 37,
+          "miri": 11
+        },
+        {
+          "wgsl": 38,
+          "miri": 11
+        },
+        {
+          "wgsl": 39,
+          "miri": 11
+        },
+        {
+          "wgsl": 40,
+          "miri": 11
+        },
+        {
+          "wgsl": 41,
+          "miri": 11
+        },
+        {
+          "wgsl": 42,
+          "miri": 11
+        },
+        {
+          "wgsl": 43,
+          "miri": 11
+        },
+        {
+          "wgsl": 44,
+          "miri": 11
+        },
+        {
+          "wgsl": 45,
+          "miri": 11
+        },
+        {
+          "wgsl": 46,
+          "miri": 11
+        },
+        {
+          "wgsl": 47,
+          "miri": 11
+        },
+        {
+          "wgsl": 48,
+          "miri": 12
+        },
+        {
+          "wgsl": 49,
+          "miri": 12
+        },
+        {
+          "wgsl": 50,
+          "miri": 12
+        },
+        {
+          "wgsl": 51,
+          "miri": 12
+        },
+        {
+          "wgsl": 52,
+          "miri": 12
+        },
+        {
+          "wgsl": 53,
+          "miri": 11
+        },
+        {
+          "wgsl": 54,
+          "miri": 11
+        }
+      ]
+    }
+  ],
+  "framePasses": [
+    {
+      "entryPoint": "miri_gpu_for_1_0",
+      "wgsl": "@group(0) @binding(0) var<storage, read_write> _buf1: array<f32>;\n\n@compute @workgroup_size(256, 1, 1)\nfn miri_gpu_for_1_0(@builtin(global_invocation_id) _global_id: vec3<u32>, @builtin(local_invocation_id) _local_id: vec3<u32>, @builtin(workgroup_id) _workgroup_id: vec3<u32>, @builtin(num_workgroups) _num_workgroups: vec3<u32>) {\n    var _2: u32 = 0u;\n    var _3: u32 = 0u;\n    var _4: u32 = 0u;\n    var _5: u32 = 0u;\n    var _6: i32 = 0;\n    var _7: i32 = 0;\n    var _8: i32 = 0;\n    var _9: i32 = 0;\n    var _10: bool = false;\n    var _11: i32 = 0;\n    var _12: i32 = 0;\n    var _13: f32 = 0.0;\n    var _14: bool = false;\n    var _15: i32 = 0;\n    var _16: bool = false;\n    var _17: i32 = 0;\n    var _18: bool = false;\n    var _19: f32 = 0.0;\n    var _20: f32 = 0.0;\n    var _21: f32 = 0.0;\n    var _22: f32 = 0.0;\n    var _23: i32 = 0;\n    var _24: i32 = 0;\n    var _25: i32 = 0;\n    var _26: i32 = 0;\n    var _27: i32 = 0;\n    var _28: i32 = 0;\n    var _29: i32 = 0;\n    _2 = _local_id.x;\n    _3 = _workgroup_id.x;\n    _4 = 256u;\n    _5 = (_3 * _4);\n    _6 = i32(_2);\n    _7 = i32(_5);\n    _8 = (_6 + _7);\n    _9 = (_8 + 0);\n    _10 = (_9 < 518400);\n    if (bool(_10)) {\n        _11 = (_9 % 960);\n        _12 = (_9 / 960);\n        _15 = (_11 % 60);\n        _16 = (_15 == 0);\n        _14 = _16;\n        if (!bool(_14)) {\n            _17 = (_12 % 60);\n            _18 = (_17 == 0);\n            _14 = _18;\n        } else {\n            _14 = true;\n        }\n        if (bool(_14)) {\n            _13 = 0.05;\n        } else {\n            _13 = 0.0;\n        }\n        _19 = (0.03 + _13);\n        _20 = (0.03 + _13);\n        _22 = (_13 * 2.0);\n        _21 = (0.08 + _22);\n        _23 = _checked_mul__i32(_9, 4);\n        _buf1[_checked_index__i32(i32(_23), 2073600u)] = _19;\n        _24 = _checked_mul__i32(_9, 4);\n        _25 = _checked_add__i32(_24, 1);\n        _buf1[_checked_index__i32(i32(_25), 2073600u)] = _20;\n        _26 = _checked_mul__i32(_9, 4);\n        _27 = _checked_add__i32(_26, 2);\n        _buf1[_checked_index__i32(i32(_27), 2073600u)] = _21;\n        _28 = _checked_mul__i32(_9, 4);\n        _29 = _checked_add__i32(_28, 3);\n        _buf1[_checked_index__i32(i32(_29), 2073600u)] = 1.0;\n    }\n}\n\n@group(1) @binding(0) var<storage, read_write> miri_fault: atomic<u32>;\n\nfn _checked_add__i32(a: i32, b: i32) -> i32 {\n    let r = a + b;\n    if (((a ^ r) & (b ^ r)) < 0) {\n        atomicOr(&miri_fault, 1u);\n    }\n    return r;\n}\n\nfn _checked_index__i32(i: i32, len: u32) -> i32 {\n    let inside = u32(i) < len;\n    if (!inside) {\n        atomicOr(&miri_fault, 8u);\n    }\n    return select(0, i, inside);\n}\n\nfn _checked_mul__i32(a: i32, b: i32) -> i32 {\n    let r = a * b;\n    if ((a == -2147483648 && b == -1) || (b == -2147483648 && a == -1) || (b != 0 && r / b != a)) {\n        atomicOr(&miri_fault, 1u);\n    }\n    return r;\n}\n\n",
+      "workgroups": [
+        2025,
+        1,
+        1
+      ],
+      "bindings": [
+        {
+          "name": "paint",
+          "access": "read_write",
+          "writes": true
+        }
+      ],
+      "write": "paint",
+      "inputs": [
+        {
+          "name": "time",
+          "ty": "f32",
+          "offset": 0
+        },
+        {
+          "name": "dt",
+          "ty": "f32",
+          "offset": 4
+        },
+        {
+          "name": "index",
+          "ty": "i32",
+          "offset": 8
+        },
+        {
+          "name": "mouse_x",
+          "ty": "f32",
+          "offset": 12
+        },
+        {
+          "name": "mouse_y",
+          "ty": "f32",
+          "offset": 16
+        },
+        {
+          "name": "mouse_down",
+          "ty": "u32",
+          "offset": 20
+        },
+        {
+          "name": "drag_dx",
+          "ty": "f32",
+          "offset": 24
+        },
+        {
+          "name": "drag_dy",
+          "ty": "f32",
+          "offset": 28
+        },
+        {
+          "name": "wheel",
+          "ty": "f32",
+          "offset": 32
+        },
+        {
+          "name": "clicked",
+          "ty": "u32",
+          "offset": 36
+        },
+        {
+          "name": "double_clicked",
+          "ty": "u32",
+          "offset": 40
+        },
+        {
+          "name": "move_x",
+          "ty": "f32",
+          "offset": 44
+        },
+        {
+          "name": "move_y",
+          "ty": "f32",
+          "offset": 48
+        },
+        {
+          "name": "hovering",
+          "ty": "u32",
+          "offset": 52
+        }
+      ],
+      "sourceMap": [
+        {
+          "wgsl": 33,
+          "miri": 14
+        },
+        {
+          "wgsl": 34,
+          "miri": 14
+        },
+        {
+          "wgsl": 35,
+          "miri": 14
+        },
+        {
+          "wgsl": 36,
+          "miri": 14
+        },
+        {
+          "wgsl": 37,
+          "miri": 14
+        },
+        {
+          "wgsl": 38,
+          "miri": 14
+        },
+        {
+          "wgsl": 39,
+          "miri": 14
+        },
+        {
+          "wgsl": 40,
+          "miri": 14
+        },
+        {
+          "wgsl": 41,
+          "miri": 14
+        },
+        {
+          "wgsl": 42,
+          "miri": 14
+        },
+        {
+          "wgsl": 43,
+          "miri": 16
+        },
+        {
+          "wgsl": 44,
+          "miri": 17
+        },
+        {
+          "wgsl": 45,
+          "miri": 18
+        },
+        {
+          "wgsl": 46,
+          "miri": 18
+        },
+        {
+          "wgsl": 47,
+          "miri": 18
+        },
+        {
+          "wgsl": 48,
+          "miri": 18
+        },
+        {
+          "wgsl": 49,
+          "miri": 18
+        },
+        {
+          "wgsl": 50,
+          "miri": 18
+        },
+        {
+          "wgsl": 51,
+          "miri": 18
+        },
+        {
+          "wgsl": 52,
+          "miri": 18
+        },
+        {
+          "wgsl": 53,
+          "miri": 18
+        },
+        {
+          "wgsl": 54,
+          "miri": 18
+        },
+        {
+          "wgsl": 55,
+          "miri": 18
+        },
+        {
+          "wgsl": 56,
+          "miri": 18
+        },
+        {
+          "wgsl": 57,
+          "miri": 18
+        },
+        {
+          "wgsl": 58,
+          "miri": 18
+        },
+        {
+          "wgsl": 59,
+          "miri": 18
+        },
+        {
+          "wgsl": 60,
+          "miri": 19
+        },
+        {
+          "wgsl": 61,
+          "miri": 20
+        },
+        {
+          "wgsl": 62,
+          "miri": 21
+        },
+        {
+          "wgsl": 63,
+          "miri": 21
+        },
+        {
+          "wgsl": 64,
+          "miri": 23
+        },
+        {
+          "wgsl": 65,
+          "miri": 23
+        },
+        {
+          "wgsl": 66,
+          "miri": 24
+        },
+        {
+          "wgsl": 67,
+          "miri": 24
+        },
+        {
+          "wgsl": 68,
+          "miri": 24
+        },
+        {
+          "wgsl": 69,
+          "miri": 25
+        },
+        {
+          "wgsl": 70,
+          "miri": 25
+        },
+        {
+          "wgsl": 71,
+          "miri": 25
+        },
+        {
+          "wgsl": 72,
+          "miri": 26
+        },
+        {
+          "wgsl": 73,
+          "miri": 26
+        },
+        {
+          "wgsl": 74,
+          "miri": 26
+        },
+        {
+          "wgsl": 75,
+          "miri": 14
+        },
+        {
+          "wgsl": 76,
+          "miri": 14
+        }
+      ]
+    }
+  ],
+  "paint": "paint",
+  "paintMode": "rgba"
+}

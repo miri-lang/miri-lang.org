@@ -1,0 +1,40 @@
+{%- comment -%}
+  One step of the game tutorial: the program running live, and its whole source.
+
+  Params:
+    include.step — the program, _includes/examples/<step>.mi, compiled to
+                   assets/demos/bundles/<step>.json by tools/gen_game_tutorial.py
+    include.hint — what the reader can do with it
+    include.stats — true for the program that reports a score
+{%- endcomment -%}
+{%- capture example -%}examples/{{ include.step }}.mi{%- endcapture -%}
+{%- capture source -%}{% include {{ example }} %}{%- endcapture -%}
+<div class="pg-stage game-step" data-demo="{{ include.step }}">
+  <div class="demo-canvas-frame">
+    <span class="demo-badge">LIVE · GPU</span>
+    <div class="demo-fallback">This program needs WebGPU</div>
+  </div>
+  <div class="pg-controls">
+    <span class="hint">{{ include.hint }}</span>
+    {%- if include.stats %}
+    <span class="nn-stats">lit <b>0</b> · lives <b>0</b></span>
+    {%- endif %}
+    <span class="pg-fps">fps <b>…</b></span>
+  </div>
+</div>
+<details class="game-source">
+  <summary>The whole program, {{ source | strip | newline_to_br | split: '<br />' | size }} lines</summary>
+  <div class="code-window">
+    <div class="code-titlebar">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">{{ include.step }}.mi</span>
+      <button class="code-copy" type="button" data-copy>copy program</button>
+      <span class="code-tag">MIRI → WEBGPU</span>
+    </div>
+    <div class="code-body">
+<pre class="lang-miri">
+{{ source | strip | escape }}
+</pre>
+    </div>
+  </div>
+</details>

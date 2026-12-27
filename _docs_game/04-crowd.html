@@ -1,0 +1,55 @@
+---
+layout: docs-topic
+guide: game
+guide_title: Build a Game
+topic_id: crowd
+order: 4
+nav_title: Room for Each Other
+title: Room for Each Other — Miri Programming Language
+description: Drones should keep apart and form a crowd.
+og_image: /assets/og/docs.png
+permalink: /docs/game/crowd/
+pager_prev:
+  title: Twelve Thousand Drones
+  url: /docs/game/swarm/
+pager_next:
+  title: The Spark and the Chain
+  url: /docs/game/chain/
+demos: true
+---
+
+<h1>Room for each other</h1>
+<p>Drones should keep apart and form a crowd. But a drone that looks at every other one makes 144 million pairs in each
+  frame. Instead, the drones count how full each part of the floor is.</p>
+
+{% include game-step.html step="game-4-crowd" hint="hold still, and let them gather" %}
+
+<p>The floor is divided into cells of ten by ten pixels. A function finds the cell for a place. It leaves out the
+  outermost cells, so that every cell it returns has neighbours on all sides:</p>
+
+<pre><code class="language-miri">fn cell_at(x f32, y f32) int
+    let column = max(1, min(COLUMNS - 2, x as int / CELL_SIZE))
+    let row = max(1, min(ROWS - 2, y as int / CELL_SIZE))
+    return row * COLUMNS + column</code></pre>
+
+<p>Every drone adds one to its cell. A second loop copies the counts to a plain array, and sets them back to zero for
+  the next frame. <code>atomic_exchange</code> does both: it writes the new number and returns the old one.</p>
+
+<pre><code class="language-miri">    forall i in 0..DRONES
+        let cell = cell_at(drones_a[i * DRONE_FIELDS], drones_a[i * DRONE_FIELDS + Y])
+        atomic_add(flying, cell, 1 as i32)</code></pre>
+
+<pre><code class="language-miri">    forall cell in 0..CELLS
+        crowd[cell] = atomic_exchange(flying, cell, 0 as i32) as f32</code></pre>
+
+<p>Now a drone needs five numbers to know what to do: its own cell and the four beside it. If its cell is too full, it
+  drifts to the side with fewer drones.</p>
+
+<pre><code class="language-miri">        let push = PUSH if crowd[cell] &gt; ROOM else 0.0
+        let push_x = (crowd[cell - 1] - crowd[cell + 1]) * push
+        let push_y = (crowd[cell - COLUMNS] - crowd[cell + COLUMNS]) * push</code></pre>
+
+<p>Change <code>ROOM</code> and <code>PUSH</code> and build again. These two numbers decide whether the swarm feels
+  like sand, like water or like a cloud of flies.</p>
+
+<!-- Step 5 -->

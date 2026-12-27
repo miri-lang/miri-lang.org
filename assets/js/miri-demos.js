@@ -30,6 +30,12 @@ const POSTER_ALT = {
     neural: "A small neural network training live on the GPU, painted as a decision field by a Miri program.",
     blackhole: "Gravitationally lensed black hole with accretion disk, rendered on the GPU by a Miri program.",
     wormhole: "A traversable Morris–Thorne wormhole rendered on the GPU by a Miri program.",
+    "game-1-picture": "A dark floor with a faint grid.",
+    "game-2-ship": "The ship, a yellow dot, on the dark floor.",
+    "game-3-swarm": "Twelve thousand blue drones closing in on the ship.",
+    "game-4-crowd": "The drones as a round crowd that keeps its distances.",
+    "game-5-chain": "Fire jumping through the swarm from drone to drone.",
+    "game-6-rules": "The finished game: a chain of fire in the swarm, and the lives left in the corner.",
 };
 
 // How many demos keep their device buffers while the reader scrolls. Scrolling
@@ -106,6 +112,10 @@ const READOUTS = {
             loss.toFixed(3),
             `${Math.round(accuracy * 100)}%`,
         ],
+    },
+    "game-6-rules": {
+        buffer: "board",
+        format: ([lit, lives]) => [String(lit), String(lives)],
     },
 };
 
