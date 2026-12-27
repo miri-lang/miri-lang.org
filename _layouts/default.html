@@ -70,7 +70,11 @@
     Google before any consent exists, and /datenschutz/ states that this site
     makes no third-party requests.
   {%- endcomment -%}
-  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  {%- comment -%}
+    Styles and scripts get a new address with each build. Browsers keep them for hours,
+    and a new page with an old stylesheet falls apart.
+  {%- endcomment -%}
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 
   {%- comment -%}
     schema.org entity graph — see _includes/schema.html. Emitted on every page so
@@ -91,25 +95,25 @@
 
   {% include footer.html %}
 
-  <script src="{{ '/assets/js/site.js' | relative_url }}"></script>
+  <script src="{{ '/assets/js/site.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 
   {%- comment -%}
     WebGL2 helpers, now used only by the hero shader; the demos are compiled
     Miri bundles and run through miri-gpu.js.
   {%- endcomment -%}
   {% if page.hero %}
-  <script src="{{ '/assets/js/gl-utils.js' | relative_url }}"></script>
-  <script src="{{ '/assets/js/hero-shader.js' | relative_url }}"></script>
+  <script src="{{ '/assets/js/gl-utils.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+  <script src="{{ '/assets/js/hero-shader.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   {% endif %}
   {%- comment -%}
     Every demo on the site — the playground's full-size stages and the homepage's
     preview cards — is a compiled Miri bundle driven by this one module.
   {%- endcomment -%}
   {% if page.playground or page.demos %}
-  <script type="module" src="{{ '/assets/js/miri-demos.js' | relative_url }}"></script>
+  <script type="module" src="{{ '/assets/js/miri-demos.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   {% endif %}
   {% if page.examples %}
-  <script src="{{ '/assets/js/examples-switcher.js' | relative_url }}"></script>
+  <script src="{{ '/assets/js/examples-switcher.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   {% endif %}
 </body>
 
