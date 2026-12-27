@@ -1,0 +1,94 @@
+---
+layout: docs-topic
+guide: game
+guide_title: Build a Game
+topic_id: swarm
+order: 4
+nav_title: Twelve Thousand Drones
+title: Twelve Thousand Drones — Miri Programming Language
+description: Here comes the swarm. All drones fly towards the ship.
+og_image: /assets/og/docs.png
+permalink: /docs/game/swarm/
+pager_prev:
+  title: A Ship to Fly
+  url: /docs/game/ship/
+pager_next:
+  title: Room for Each Other
+  url: /docs/game/crowd/
+demos: true
+---
+
+<h1>Twelve thousand drones</h1>
+<p>Here comes the swarm. All drones fly towards the ship:</p>
+
+{% include game-step.html step="game-3-swarm" hint="move the pointer: they follow" %}
+
+<p>Twelve thousand sounds like a lot, but not to a GPU. Each drone gets its own thread, just as each pixel did. The code
+  describes what <em>one</em> drone does, and <code>forall</code> does it for all of them.</p>
+
+<h3 id="swarm-start">Where they start</h3>
+<p>Each drone has two numbers, like the ship, and they too exist twice. Before the first picture each drone gets a place
+  somewhere on the floor:</p>
+
+<pre><code class="language-miri">forall i in 0..DRONES
+    drones_a[i * DRONE_FIELDS] = chance(i) * WIDTH as f32
+    drones_a[i * DRONE_FIELDS + Y] = chance(i + DRONES) * HEIGHT as f32</code></pre>
+
+<p>The places should look random, but a GPU has no dice. <code>chance</code> helps out. You give it a number, it stirs
+  that number thoroughly, and out comes another one between 0 and 1. The same number always gives the same result, but
+  the next one gives something completely different:</p>
+
+<pre><code class="language-miri">fn chance(key int) f32
+    return hash_u32(key as u32) as f32 / 4294967295.0</code></pre>
+
+<p>This is a function: a piece of work with a name. <code>key int</code> is what goes in, and <code>f32</code> is what
+  comes out. <code>hash_u32</code> does the stirring and returns a whole number, and the long number is the largest one it
+  can return. Dividing by it gives something between 0 and 1.</p>
+
+<h3 id="swarm-fly">How they fly</h3>
+<p>A drone moves like the ship did, only that its goal is the ship and not the pointer. Each one is a bit slower or
+  faster than the others. Without that they would move like one solid block:</p>
+
+<pre><code class="language-miri">        let speed = DRONE_SPEED * (0.7 + 0.6 * chance(i))
+        let vx = dx / away * speed
+        let vy = dy / away * speed
+        drones_b[i * DRONE_FIELDS] = clamp(x + vx * frame.dt, 0.0, WIDTH as f32)
+        drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, 0.0, HEIGHT as f32)</code></pre>
+
+<p>The new place is the old one plus a small step. <code>clamp</code> keeps it between two numbers, so that no drone
+  leaves the floor.</p>
+
+<h3 id="swarm-draw">How they are drawn</h3>
+<p>For the ship, every pixel asked whether the ship was near. Asking that about twelve thousand drones would take far too
+  long. So we turn it around: each drone puts a mark on the pixels it covers, and each pixel only looks for a mark.</p>
+
+<p>Many drones may want to mark the same pixel at the same moment. To keep that in order, the marks are
+  <em>atomic</em>. It means that threads take turns at such a number, and none of them gets in the way of another:</p>
+
+<pre><code class="language-miri">gpu var dots = Array&lt;Atomic&lt;i32&gt;, PIXELS&gt;()</code></pre>
+
+<p>A drone is a little square of three by three pixels. That is nine marks, and each one gets its own thread:</p>
+
+<pre><code class="language-miri">    forall i in 0..DOTS
+        let drone = i / DOT * DRONE_FIELDS
+        let x = drones_b[drone] as int + i % 3 - 1
+        let y = drones_b[drone + Y] as int + i / 3 % 3 - 1
+        let inside = x &gt;= 0 and x &lt; WIDTH and y &gt;= 0 and y &lt; HEIGHT
+        if inside: atomic_max(dots, y * WIDTH + x, 1 as i32)</code></pre>
+
+<p>Then the pixels get their turn, and a pixel with a mark turns blue. Atomic numbers have their own commands, and
+  adding zero is the way to just read one:</p>
+
+<pre><code class="language-miri">        if atomic_add(dots, pixel, 0 as i32) == 1
+            red = red + 0.12
+            green = green + 0.62
+            blue = blue + 0.68</code></pre>
+
+<p>Now hold the ship still for a moment. All the drones pile up on one point. That is the next thing to solve.</p>
+
+{% capture prompt %}
+Download https://miri-lang.org/docs/game/swarm.mi with curl. The page https://miri-lang.org/docs/game/swarm/ explains it. Build it for the browser and open it. Then make one drone in fifty a scout: twice as fast, and drawn in another colour. Explain to me in simple words how a drone knows that it is a scout.
+{% endcapture %}
+{% include agent-prompt.html title="Try it with your agent" prompt=prompt %}
+
+<!-- Step 4 -->

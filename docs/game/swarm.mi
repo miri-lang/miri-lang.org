@@ -1,0 +1,5 @@
+---
+layout: null
+permalink: /docs/game/swarm.mi
+---
+{% include examples/game-3-swarm.mi %}

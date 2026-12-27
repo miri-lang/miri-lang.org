@@ -1,0 +1,14 @@
+{%- comment -%}
+  A prompt the reader copies and gives to a coding agent.
+
+  Params:
+    include.title  — what the prompt is for
+    include.prompt — its text
+{%- endcomment -%}
+<div class="code-window for-agent">
+  <div class="code-titlebar">
+    <span class="code-filename">{{ include.title }}</span>
+    <button class="code-copy" type="button" data-copy>copy prompt</button>
+  </div>
+<pre class="prompt-text">{{ include.prompt | strip | escape }}</pre>
+</div>

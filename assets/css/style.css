@@ -1781,3 +1781,17 @@ html.no-anim *, html.no-anim *::before, html.no-anim *::after {
 .docs-main .game-source .code-window { margin-top: 14px; box-shadow: none; }
 .docs-main .game-source .code-body { max-height: 560px; overflow: auto; }
 .docs-main .game-source pre { margin: 0; border: 0; background: none; font-size: 13.5px; line-height: 1.7; }
+
+/* A prompt to copy for a coding agent. */
+.docs-main .for-agent { margin: 22px 0 28px; box-shadow: none; border-color: rgba(255, 216, 61, 0.35); }
+.docs-main .for-agent pre {
+  margin: 0;
+  padding: 16px 18px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
