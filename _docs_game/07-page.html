@@ -3,10 +3,10 @@ layout: docs-topic
 guide: game
 guide_title: Build a Game
 topic_id: page
-order: 8
+order: 7
 nav_title: Put It on a Page
 title: Put It on a Page — Miri Programming Language
-description: The game runs on your computer. This page shows how to put it on a website of your own, so that others can play it, with the score above the picture.
+description: The game runs on your computer. This page shows how to put it on a website of your own, so that others can play it.
 og_image: /assets/og/docs.png
 permalink: /docs/game/page/
 pager_prev:
@@ -20,8 +20,8 @@ group: Show It
 ---
 
 <h1>Put it on a page</h1>
-<p>The game runs on your computer. This page shows how to put it on a website of your own, so that others can play it,
-  with the score above the picture.</p>
+<p>The game runs on your computer. This page shows how to put it on a website of your own, so that others can play it. The score stands above the picture: how many drones you
+  have lit.</p>
 
 <h3 id="page-build">Build the game</h3>
 <p>You need the <code>miri</code> command. The
@@ -43,12 +43,16 @@ miri build --release --target web-gpu --out game game.mi</code></pre>
   </tbody>
 </table>
 
-<p>Your website needs the first two. Instead of <code>index.html</code> you write a page of your own.</p>
+<p>Your website needs the first two. Instead of <code>index.html</code> you write a page of your own. You can ignore the
+  other files in the folder.</p>
 
 <h3 id="page-score">Telling the page the score</h3>
 <p>The score is in the memory of the GPU, where a web page cannot see it. So the game copies what the page may know to a
-  small array, like a scoreboard. The finished game already does this, in a loop of its own right after the
-  one for the ship:</p>
+  small array, like a scoreboard. The finished game already does this. It creates the array at the top:</p>
+
+<pre><code class="language-miri">gpu var board = Array&lt;f32, 2&gt;()</code></pre>
+
+<p>And it fills it in a loop of its own, right after the one for the ship:</p>
 
 <pre><code class="language-miri">forall _ in 0..1
     board[0] = ship_b[SCORE]
@@ -63,8 +67,8 @@ miri build --release --target web-gpu --out game game.mi</code></pre>
 <pre><code class="language-html">{{ page_src | strip | escape }}</code></pre>
 
 <h3 id="page-server">Try it out</h3>
-<p>A double click is not enough for this page. It loads the two other files, and browsers allow that only when the page
-  comes from a web server. Miri has no web server of its own yet, so borrow one from another tool. Any will do. If you
+<p>A double click does not work for <code>play.html</code>. It loads the two other files, and browsers allow that only when
+  the page comes from a web server. Miri has no web server of its own yet, so borrow one from another tool. Any will do. If you
   have <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a>, type this:</p>
 
 <pre><code>npx http-server game -p 8000 -c-1</code></pre>
@@ -74,17 +78,13 @@ miri build --release --target web-gpu --out game game.mi</code></pre>
 
 <pre><code>python3 -m http.server 8000 --directory game</code></pre>
 
-<p>Then open <code>http://localhost:8000/play.html</code> in your browser and play. <code>Ctrl+C</code> in the terminal
-  stops the server. When you change <code>game.mi</code>, build again and reload the page. Your
+<p>Then open <code>http://localhost:8000/play.html</code> in your browser and play. If the command says that the
+  address is already in use, take another number than 8000 in both places. <code>Ctrl+C</code> in the terminal stops the
+  server. When you change <code>game.mi</code>, build again and reload the page. Your
   <code>play.html</code> stays where it is.</p>
 
 <h3 id="page-publish">Publish it</h3>
 <p>Copy <code>play.html</code>, <code>game.json</code> and <code>miri-gpu.js</code> to any service that hosts simple websites. You do not need a powerful server, because the game
   runs on the graphics chip of each player.</p>
-
-{% capture prompt %}
-Put my game game.mi on a web page. Follow https://miri-lang.org/docs/game/page/ for the page itself. Show the score and remember my best score in the browser. Make it look good on a phone as well as on a big screen, and show a friendly message in browsers without WebGPU. Test it with a local web server. Then explain how I can publish it for free, and ask me before you publish anything.
-{% endcapture %}
-{% include agent-prompt.html title="Let your agent make the page" prompt=prompt %}
 
 <!-- What's next -->

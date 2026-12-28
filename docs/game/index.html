@@ -5,9 +5,6 @@ title: "Build a Game in Miri — Miri Programming Language"
 description: "Build a browser arcade game in Miri: 12,000 drones chase you and one spark sets them alight. For beginners, by hand or with a coding agent. Every step runs live on the page."
 demos: true
 sidebar:
-  - id: with-an-agent
-    title: Build It with an Agent
-    group: Start Here
   - id: picture
     title: A Picture from the GPU
     group: How It Works
@@ -32,78 +29,46 @@ pager_prev:
   title: GPU Programming
   url: /docs/gpu/
 pager_next:
-  title: Build It with an Agent
-  url: /docs/game/with-an-agent/
+  title: A Picture from the GPU
+  url: /docs/game/picture/
 ---
 
 <h1>Build a Game</h1>
-<p>This is the game you will build. Twelve thousand drones chase your ship. Lead them into a crowd, press once, and
-  fire jumps from drone to drone. Press to start, then press again to throw a spark:</p>
+<p><a href="https://lumbolt.com">Lumbolt</a> is an arcade game that plays in your browser. Up to 100,000 drones hunt
+  you, and a single spark can light a whole crowd of them. It is written in Miri, a programming language that
+  puts the graphics chip of your computer to work. <a href="https://lumbolt.com">Play it</a>, it is free:</p>
+
+<a class="game-lumbolt" href="https://lumbolt.com" aria-label="Play Lumbolt">
+  <img src="{{ '/assets/img/lumbolt/undercity.webp' | relative_url }}" width="1600" height="900"
+    alt="Long branches of lightning cross a canal between dark houses, and green drones fly in from all sides">
+</a>
+
+<p>In this tutorial you build a small game around the same idea. Twelve thousand drones chase your ship. Lead them into
+  a crowd, press once, and fire jumps from drone to drone. This is the finished game, running live. Press to start, then
+  press again to throw a spark:</p>
 
 {% include game-step.html step="game-6-rules" stats=true hint="press to start, then press to throw a spark" %}
 
-<h3>Don't feel like reading? Give this to your coding agent</h3>
-<p>A coding agent is a program that writes code for you, such as Claude Code, Codex or Cursor. The text below tells it
-  what to do. You get the game running on your computer first, and then you change it by saying what you want.</p>
-
-{% capture prompt %}{% include examples/game-prompt.txt %}{% endcapture %}
-{% include agent-prompt.html title="The whole game" prompt=prompt %}
-
-<h3>Or see how it works</h3>
+<h3 id="by-hand">Build it yourself</h3>
 <p>The tutorial builds the game in six small steps. Each page starts with a picture that is running live, explains one
-  idea in plain words, and then shows the lines of code that do it. At the end of each page is a prompt for trying
-  things out with your agent.</p>
+  idea in plain words, and then shows the lines of code that do it. The whole program is always under the picture, ready to
+  copy. After that you put the game on a web page of your
+  own. <a href="{{ '/docs/game/picture/' | relative_url }}">Start with the first step</a>.</p>
 
 <p>It helps if you have written a little code before, in any language. You need no experience with Miri, with games
   or with graphics.</p>
 
-<!-- With an agent -->
-<h2 id="with-an-agent">Build it with an agent</h2>
-<p>You do not have to write the code yourself. A coding agent can do that, and you decide what the game should be. This
-  page gets you started. It is also worth reading if you want to understand the code, because the prompts in the other
-  steps continue from here.</p>
-
-<h3 id="agent-start">1. Start with a game that works</h3>
-<p>Open your agent in an empty folder and paste this:</p>
+<h3 id="with-an-agent">Or let your coding agent build it</h3>
+<p>A coding agent is a program that writes code for you, such as Claude Code, Codex or Cursor. Open yours in an empty
+  folder and give it this text. It follows the tutorial and builds the whole game with you:</p>
 
 {% capture prompt %}{% include examples/game-prompt.txt %}{% endcapture %}
 {% include agent-prompt.html title="The whole game" prompt=prompt %}
 
-<p>If Miri is not on your computer yet, the agent builds it first, and that takes a few minutes. It may ask you whether
-  it can install Rust and a C compiler. Both are free and common tools for programmers, and Miri is built with them. At the
-  end you have a
-  file named <code>game.mi</code>, which is the whole game, and a page in your browser to play it on. Open it in
-  Chrome or Edge: Safari does not run every program that Miri builds yet.</p>
-
-<h3 id="agent-skills">2. Why the prompt mentions skills</h3>
-<p>Miri is a young language, so your agent has hardly seen any of it. Left alone, it guesses, and it guesses wrong.
-  <code>miri skill install</code> solves this: it puts short guides for agents into your project, written for exactly
-  the version of Miri you have. The compiler helps too. Its error messages tell the agent what is wrong and often how
-  to fix it. <a href="{{ '/docs/agents/' | relative_url }}">Miri for Agents</a> explains how the two work together.</p>
-
-<h3 id="agent-change">3. Change one thing at a time</h3>
-<p>Say what the player should notice, not which code to write. Ask for one change, play it, then ask for the next. Here,
-  to “light” a drone means to set it on fire:</p>
-
-{% capture prompt %}
-Make the swarm a little faster every time I light 2,000 drones, so that a long round gets harder. Keep the start as easy as it is now. Build it, and tell me which numbers I can turn if it gets too hard.
-{% endcapture %}
-{% include agent-prompt.html title="A good request" prompt=prompt %}
-
-<p>Asking for the numbers is worth keeping in your own prompts. Whether a game is fun depends on a few numbers, such as the
-  speed of the swarm or the reach of the spark. They stand at the top of <code>game.mi</code>, and you can change them
-  yourself.</p>
-
-<h3 id="agent-stuck">4. When something goes wrong</h3>
-<p>Your agent cannot feel how the game plays, so describe what you see:</p>
-
-{% capture prompt %}
-The game builds, but this is wrong: [what I see]. I expected: [what should happen]. Read the "gpu frame" part of game.mi from top to bottom, tell me in simple words what happens in each step, and find the step where this goes wrong. Then fix only that.
-{% endcapture %}
-{% include agent-prompt.html title="When it looks wrong" prompt=prompt %}
-
-<p>That's all you need to make the game your own. The next pages explain how it works, so that you know what to ask
-  for.</p>
+<p>If Miri is not on your computer yet, the agent builds it first, and that takes a few minutes. After that, tell the
+  agent what the player should notice, not which code to write: “a long round should get harder”. The pages of the
+  tutorial help you to understand what it did. <a href="{{ '/docs/agents/' | relative_url }}">Miri for Agents</a> has more
+  about working this way.</p>
 
 <!-- Step 1 -->
 <h2 id="picture">A picture from the GPU</h2>
@@ -147,13 +112,19 @@ The game builds, but this is wrong: [what I see]. I expected: [what should happe
   (0 is see-through). The numbers of all pixels stand in one long row, line after line of the picture, like the words on a
   page. The last line of this code creates the row, and <code>gpu var</code> puts it into the memory of the GPU:</p>
 
-<pre><code class="language-miri">const WIDTH = 960
+<pre><code class="language-miri">use system.collections.array
+use system.math
+
+const WIDTH = 960
 const HEIGHT = 540
 const PIXELS = WIDTH * HEIGHT
 const CHANNELS = 4
 const PAINT = PIXELS * CHANNELS
 
 gpu var paint = Array&lt;f32, PAINT&gt;()</code></pre>
+
+<p>The two lines with <code>use</code> come first in the file. They fetch what the program needs from Miri's library:
+  arrays, and functions such as <code>sin</code>.</p>
 
 <h3 id="picture-forall">Give every pixel a worker</h3>
 <p><code>forall</code> hands out the work. It says: for every number in this range, one worker, and all of them at the
@@ -189,7 +160,7 @@ paint[pixel * CHANNELS + 2] = blue
 paint[pixel * CHANNELS + 3] = 1.0</code></pre>
 
 <p>There is one more loop, above <code>gpu frame</code>. It runs only once, at the start. Its real use is the first line:
-  from the two ranges Miri learns how wide and how high the picture is.</p>
+  from the two ranges Miri learns how wide and how high the picture is. Without it you get a square.</p>
 
 <pre><code class="language-miri">forall x, y in 0..WIDTH, 0..HEIGHT
     paint[(y * WIDTH + x) * CHANNELS + 3] = 1.0</code></pre>
@@ -202,19 +173,15 @@ paint[pixel * CHANNELS + 3] = 1.0</code></pre>
 <pre><code>miri build --release --target web-gpu --out game game.mi</code></pre>
 
 <p><code>--target web-gpu</code> means: for the browser. <code>--release</code> makes it fast, and <code>--out game</code>
-  names the folder for the result. Open the file <code>index.html</code> in that folder with a double click. This
-  page has the whole game packed inside, so it needs nothing else. After every change, build again and reload it. The programs of
-  the next steps are built with the same command.</p>
-
-{% capture prompt %}
-Download https://miri-lang.org/docs/game/picture.mi with curl. The page https://miri-lang.org/docs/game/picture/ explains it. Build it for the browser and open it. Then change the floor so that it looks like a night sky with a few hundred stars, and explain to me in simple words what you changed.
-{% endcapture %}
-{% include agent-prompt.html title="Try it with your agent" prompt=prompt %}
+  names the folder for the result. Open the file <code>index.html</code> in that folder with a double click. It holds the whole game and needs no other file. It needs a browser with WebGPU: a current Chrome or
+  Edge, or Safari 26. Under the picture you
+  read “drag to pan · scroll to zoom”. Every program shows this line, but this one does neither. After every change, build again and reload the page. The programs of the next steps are
+  built with the same command.</p>
 
 <!-- Step 2 -->
 <h2 id="ship">A ship to fly</h2>
-<p>Now there is something to steer. The ship follows your pointer, but it has a top speed, so a quick hand leaves it
-  behind:</p>
+<p>Now there is something to steer. The ship follows your pointer. It has a top speed, so when you move
+  fast, it needs a moment to catch up:</p>
 
 {% include game-step.html step="game-2-ship" hint="move the pointer" %}
 
@@ -234,27 +201,40 @@ gpu var ship_b = Array&lt;f32, SHIP_FIELDS&gt;()</code></pre>
 <p>Why twice? Imagine a group of people who all read from one sheet of paper and write on it at the same time. Nobody
   knows which numbers are old and which are new. With two sheets it is simple: everybody reads the old one and writes on
   the new one. Here <code>ship_a</code> is the old sheet and <code>ship_b</code> the new one. After each picture the two trade
-  places. Miri does that by itself when two names end in <code>_a</code> and <code>_b</code>. And if you ever read and
-  write the same sheet by mistake, it refuses to build the program and tells you where.</p>
+  places. Miri does that by itself when two names end in <code>_a</code> and <code>_b</code>. And if one
+  thread reads a number while another may be writing it, Miri refuses to build the program and tells you where.</p>
+
+<p>The ship starts in the middle. This loop is above <code>gpu frame</code>, so it runs once, before the first picture.
+  There is only one ship, so one thread is enough. The <code>_</code> means that the loop has no use for its number:</p>
+
+<pre><code class="language-miri">forall _ in 0..1
+    ship_a[X] = WIDTH as f32 / 2.0
+    ship_a[Y] = HEIGHT as f32 / 2.0</code></pre>
 
 <h3 id="ship-move">Move it</h3>
-<p>There is only one ship, so one thread is enough. (The <code>_</code> means: this loop has no use for its number.) <code>frame</code> knows what is going on right now:
+<p>In every picture one thread moves the ship. <code>frame</code> knows what is going on right now:
   <code>frame.mouse_x</code> and <code>frame.mouse_y</code> say where the pointer is, from 0 at one edge to 1 at the
   other, and <code>frame.dt</code> says how many seconds passed since the last picture.</p>
 
 <pre><code class="language-miri">forall _ in 0..1
-    let dx = frame.mouse_x * WIDTH as f32 - ship_a[X]
-    let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y]
+    // Until the pointer moves for the first time, both of its numbers are 0.
+    let steered = frame.mouse_x + frame.mouse_y &gt; 0.0
+    let dx = frame.mouse_x * WIDTH as f32 - ship_a[X] if steered else 0.0
+    let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y] if steered else 0.0
     let away = max(distance(dx, dy), 0.001)
     let step = min(away, SHIP_SPEED * frame.dt)
     ship_b[X] = ship_a[X] + dx / away * step
     ship_b[Y] = ship_a[Y] + dy / away * step</code></pre>
 
-<p>Line by line: <code>dx</code> and <code>dy</code> are how far the pointer is to the side and up or down.
+<p>Line by line: <code>steered</code> is true once you have moved the pointer, and until then the ship waits where it is.
+  <code>dx</code> and <code>dy</code> are how far the pointer is to the side and up or down.
   <code>away</code> is the distance in a straight line. <code>step</code> is how far the ship gets in this picture, and
   never further than the pointer. The last two lines go that far in the right direction: when the
   pointer is mostly to the right, most of the step goes to the right. The tiny 0.001 is there because nothing can be divided
-  by zero. <code>distance</code> is a small function at the top of the file.</p>
+  by zero. <code>distance</code> is a small function at the top of the file, with a rule you may know from school:</p>
+
+<pre><code class="language-miri">fn distance(dx f32, dy f32) f32
+    return sqrt(dx * dx + dy * dy)</code></pre>
 
 <p>Speed times <code>frame.dt</code> is a rule in every game. Some screens show 60 pictures a second and some 144. With
   this rule the ship is equally fast on all of them.</p>
@@ -270,10 +250,13 @@ if away &lt; SHIP_SIZE
     green = 0.85
     blue = 0.35</code></pre>
 
-{% capture prompt %}
-Download https://miri-lang.org/docs/game/ship.mi with curl. The page https://miri-lang.org/docs/game/ship/ explains it. Build it for the browser and open it. Then make the ship feel heavier: it should speed up slowly and glide on a little when I stop the pointer. Explain to me in simple words what the ship has to remember for that.
-{% endcapture %}
-{% include agent-prompt.html title="Try it with your agent" prompt=prompt %}
+<p>This stands in the loop for the pixels, after the three colours are worked out and before they are written into
+  <code>paint</code>. The colours can now change on the way, so <code>let red</code> becomes <code>var red</code>, and the
+  same goes for green and blue.</p>
+
+<h3 id="ship-type">If you type it yourself</h3>
+<p>These lines at the top are new too: <code>const SHIP_SPEED = 420.0</code>, in pixels a second, and
+  <code>const SHIP_SIZE = 9.0</code>, in pixels.</p>
 
 <!-- Step 3 -->
 <h2 id="swarm">Twelve thousand drones</h2>
@@ -300,11 +283,21 @@ Download https://miri-lang.org/docs/game/ship.mi with curl. The page https://mir
     return hash_u32(key as u32) as f32 / 4294967295.0</code></pre>
 
 <p>This is a function: a piece of work with a name. <code>key int</code> is what goes in, and <code>f32</code> is what
-  comes out. <code>hash_u32</code> does the stirring and returns a whole number, and the long number is the largest one it
-  can return. Dividing by it gives something between 0 and 1.</p>
+  comes out. <code>hash_u32</code> does the stirring and returns a whole number, and 4294967295 is the largest one it can return. Dividing by it gives something between 0 and 1. <code>hash_u32</code> is a part of
+  Miri, so you do not have to write it.</p>
 
 <h3 id="swarm-fly">How they fly</h3>
-<p>A drone moves like the ship did, only that its goal is the ship and not the pointer. If that were all, the twelve
+<p>A drone moves like the ship did, but it flies to the ship and not to the pointer. So it first works out how far away the
+  ship is:</p>
+
+<pre><code class="language-miri">forall i in 0..DRONES
+    let x = drones_a[i * DRONE_FIELDS]
+    let y = drones_a[i * DRONE_FIELDS + Y]
+    let dx = ship_b[X] - x
+    let dy = ship_b[Y] - y
+    let away = max(distance(dx, dy), 0.001)</code></pre>
+
+<p>If that were all, the twelve
   thousand would soon fly in one straight line, like beads on a string. A swarm looks alive because no two of its
   members do the same. So each drone has its own speed, and on its way it also flies small circles, each in its own
   time:</p>
@@ -314,8 +307,8 @@ Download https://miri-lang.org/docs/game/ship.mi with curl. The page https://mir
 let turn = frame.time * (1.0 + 2.0 * chance(i + 7)) + chance(i + 13) * 6.28
 let vx = dx / away * speed + cos(turn) * WEAVE
 let vy = dy / away * speed + sin(turn) * WEAVE
-drones_b[i * DRONE_FIELDS] = clamp(x + vx * frame.dt, 0.0, WIDTH as f32)
-drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, 0.0, HEIGHT as f32)</code></pre>
+drones_b[i * DRONE_FIELDS] = clamp(x + vx * frame.dt, -MARGIN, WIDTH as f32 + MARGIN)
+drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, -MARGIN, HEIGHT as f32 + MARGIN)</code></pre>
 
 <p><code>vx</code> and <code>vy</code> are the speed to the side and the speed up or down. The first part of each leads to
   the ship. The second part is the circle: <code>turn</code> says where on its circle the drone is, and
@@ -323,22 +316,38 @@ drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, 0.0, HEIGHT as f32)</c
   circling is.</p>
 
 <p>The new place is the old one plus a small step. <code>clamp</code> keeps it between two numbers, so that no drone
-  leaves the floor.</p>
+  gets lost. <code>MARGIN</code> lets them fly 20 pixels past the edge of the picture, where you cannot see them.</p>
 
 <h3 id="swarm-again">More and more of them</h3>
-<p>A drone that gets to the ship starts again at the edge, which the code calls the <em>rim</em>. A drone may also get
+<p>A drone that gets to the ship starts again just outside the picture. The code calls that place the <em>rim</em>. A drone may also get
   tired of following you, on average after six seconds. So the stream never ends, and there are always new ones coming
   from all sides:</p>
 
-<pre><code class="language-miri">let luck = i + frame.index * DRONES
+<pre><code class="language-miri">let luck = i + frame.index % LUCKY_FRAMES * DRONES
 let tired = chance(luck) &lt; frame.dt / FLIGHT_SECONDS
 if away &lt; ARRIVED or tired
     drones_b[i * DRONE_FIELDS] = rim_x(luck + 1)
     drones_b[i * DRONE_FIELDS + Y] = rim_y(luck + 1)</code></pre>
 
 <p><code>frame.index</code> counts the pictures, so <code>luck</code> is a different number for each drone and in each
-  picture. It is what we give to <code>chance</code>, like throwing the dice again. <code>rim_x</code> and
-  <code>rim_y</code> are two small functions that pick a place on the rim.</p>
+  picture. It is what we give to <code>chance</code>, like throwing the dice again. It must not grow forever, because
+  a whole number on the GPU cannot be larger than about two billion, and Miri stops a program that goes past it. That is why the count
+  starts again after 100,000 pictures, which is <code>LUCKY_FRAMES</code>.</p>
+
+<p><code>rim_x</code> and <code>rim_y</code> pick a place on the rim. What is left over when the key is divided by 4 decides which of the four
+  sides it is:</p>
+
+<pre><code class="language-miri">fn rim_x(key int) f32
+    let along = chance(key) * WIDTH as f32
+    if key % 4 == 0: return -MARGIN
+    if key % 4 == 1: return WIDTH as f32 + MARGIN
+    return along
+
+fn rim_y(key int) f32
+    let along = chance(key) * HEIGHT as f32
+    if key % 4 == 2: return -MARGIN
+    if key % 4 == 3: return HEIGHT as f32 + MARGIN
+    return along</code></pre>
 
 <h3 id="swarm-draw">How they are drawn</h3>
 <p>For the ship, every pixel asked whether the ship was near. Asking that about twelve thousand drones would take far too
@@ -349,6 +358,11 @@ if away &lt; ARRIVED or tired
 
 <pre><code class="language-miri">gpu var dots = Array&lt;Atomic&lt;i32&gt;, PIXELS&gt;()</code></pre>
 
+<p>In every picture, the marks of the last one are wiped away first:</p>
+
+<pre><code class="language-miri">forall pixel in 0..PIXELS
+    atomic_exchange(dots, pixel, 0 as i32)</code></pre>
+
 <p>A drone is a little square of three by three pixels. That is nine marks, and each one gets its own thread:</p>
 
 <pre><code class="language-miri">forall i in 0..DOTS
@@ -358,19 +372,33 @@ if away &lt; ARRIVED or tired
     let inside = x &gt;= 0 and x &lt; WIDTH and y &gt;= 0 and y &lt; HEIGHT
     if inside: atomic_max(dots, y * WIDTH + x, 1 as i32)</code></pre>
 
-<p>Then the pixels get their turn, and a pixel with a mark turns blue. Atomic numbers have their own commands, and
-  adding zero is the way to just read one:</p>
+<p>Then the pixels get their turn, and a pixel with a mark turns blue. This comes before the lines for the ship, so that the
+  ship is on top. Atomic numbers have their own commands. To read one, you add zero to it:</p>
 
 <pre><code class="language-miri">if atomic_add(dots, pixel, 0 as i32) == 1
     red = red + 0.12
     green = green + 0.62
     blue = blue + 0.68</code></pre>
 
+<h3 id="swarm-type">If you type it yourself</h3>
+<p>Atomic numbers need one more line beside the other two at the very top, <code>use system.gpu.atomic</code>. These are the new names and numbers:</p>
 
-{% capture prompt %}
-Download https://miri-lang.org/docs/game/swarm.mi with curl. The page https://miri-lang.org/docs/game/swarm/ explains it. Build it for the browser and open it. Then make one drone in fifty a scout: twice as fast, and drawn in another colour. Explain to me in simple words how a drone knows that it is a scout.
-{% endcapture %}
-{% include agent-prompt.html title="Try it with your agent" prompt=prompt %}
+<pre><code class="language-miri">const DRONES = 12000
+const DRONE_FIELDS = 2
+const DRONE_NUMBERS = DRONES * DRONE_FIELDS
+const DOT = 9
+const DOTS = DRONES * DOT</code></pre>
+
+<pre><code class="language-miri">const MARGIN = 20.0
+// After so many frames the lucky numbers start again. Without that they would grow too large.
+const LUCKY_FRAMES = 100000
+const DRONE_SPEED = 62.0
+const WEAVE = 75.0
+const ARRIVED = 30.0
+const FLIGHT_SECONDS = 6.0</code></pre>
+
+<pre><code class="language-miri">gpu var drones_a = Array&lt;f32, DRONE_NUMBERS&gt;()
+gpu var drones_b = Array&lt;f32, DRONE_NUMBERS&gt;()</code></pre>
 
 <!-- Step 4 -->
 <h2 id="crowd">Room for each other</h2>
@@ -408,28 +436,61 @@ Download https://miri-lang.org/docs/game/swarm.mi with curl. The page https://mi
 <pre><code class="language-miri">forall cell in 0..CELLS
     crowd[cell] = atomic_exchange(flying, cell, 0 as i32) as f32</code></pre>
 
+<p>Both loops come before the one for the drones.</p>
+
 <h3 id="crowd-push">Making room</h3>
-<p>If there are too many drones in its cell, a drone compares left with right and above with below. It drifts towards the
-  side with fewer:</p>
+<p>Now the drones get their turn. If there are too many in its <code>cell</code>, a drone compares left with right and above
+  with below. It drifts towards the side with fewer:</p>
 
 <pre><code class="language-miri">let push = PUSH if crowd[cell] &gt; ROOM else 0.0
 let push_x = (crowd[cell - 1] - crowd[cell + 1]) * push
 let push_y = (crowd[cell - COLUMNS] - crowd[cell + COLUMNS]) * push</code></pre>
 
-<p>This push is added to <code>vx</code> and <code>vy</code>. <code>ROOM</code> is how many drones fit into a
-  cell before it gets uncomfortable: a larger number makes a denser crowd. <code>PUSH</code> is how hard they push: a larger
-  number makes them jump apart. Try other values. These two numbers decide whether the swarm behaves like sand, like water or like a cloud
-  of flies.</p>
+<p>This push is added to the speed:</p>
 
-{% capture prompt %}
-Download https://miri-lang.org/docs/game/crowd.mi with curl. The page https://miri-lang.org/docs/game/crowd/ explains it. Build it for the browser in three versions with different values of ROOM and PUSH: one that feels like sand, one like water, one like a cloud of flies. Open all three, and let me say which one I like best.
-{% endcapture %}
-{% include agent-prompt.html title="Try it with your agent" prompt=prompt %}
+<pre><code class="language-miri">let vx = dx / away * speed + cos(turn) * WEAVE + push_x
+let vy = dy / away * speed + sin(turn) * WEAVE + push_y</code></pre>
+
+<p>One thing is still missing: which cell a drone looks at. If it always were its own, all drones of a cell would get the same push and move as one block, and you would see the squares of the floor in the crowd. So each drone looks a little to the side, in every
+  picture another way. These lines come before the push:</p>
+
+<pre><code class="language-miri">let luck = i + frame.index % LUCKY_FRAMES * DRONES
+// A drone looks up a cell a little beside itself, each time another way.
+let aside = (chance(luck + 1) - 0.5) * CELL_SIZE as f32
+let below = (chance(luck + 2) - 0.5) * CELL_SIZE as f32
+let cell = cell_at(x + aside, y + below)</code></pre>
+
+<p><code>luck</code> throws the dice, as in the last step. Now a drone close to the border of two cells sometimes uses the one and sometimes the other, and the squares are gone.</p>
+
+<p><code>ROOM</code> is how many drones fit into a
+  cell before it gets uncomfortable: a larger number makes a denser crowd. <code>PUSH</code> is how hard they push: a larger
+  number makes them jump apart. Try other values. These two numbers decide how the swarm feels.</p>
+
+<h3 id="crowd-type">If you type it yourself</h3>
+<p>In this step the drones stay. So delete the lines that send them back to the rim, from <code>let tired</code> to the end of
+  that loop. <code>rim_x</code>, <code>rim_y</code>, <code>MARGIN</code>, <code>ARRIVED</code> and
+  <code>FLIGHT_SECONDS</code> can go too, and the drones stop at the edge of the picture:</p>
+
+<pre><code class="language-miri">drones_b[i * DRONE_FIELDS] = clamp(x + vx * frame.dt, 0.0, WIDTH as f32)
+drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, 0.0, HEIGHT as f32)</code></pre>
+
+<p>The rim comes back in the next step. The new names and numbers are:</p>
+
+<pre><code class="language-miri">const CELL_SIZE = 10
+const COLUMNS = WIDTH / CELL_SIZE
+const ROWS = HEIGHT / CELL_SIZE
+const CELLS = COLUMNS * ROWS</code></pre>
+
+<pre><code class="language-miri">const ROOM = 7.0
+const PUSH = 8.0</code></pre>
+
+<pre><code class="language-miri">gpu var flying = Array&lt;Atomic&lt;i32&gt;, CELLS&gt;()
+gpu var crowd = Array&lt;f32, CELLS&gt;()</code></pre>
 
 <!-- Step 5 -->
 <h2 id="chain">The spark and the chain</h2>
-<p>Until now it was something to look at. Now it becomes a game. Press, and the ship throws a spark. The drones close to
-  you catch fire, and a burning drone sets fire to the ones beside it:</p>
+<p>Until now it was something to look at. Now it becomes a game. When the ring around the ship is full, press, and the ship throws a
+  spark. The drones close to you catch fire, and a burning drone sets fire to the ones beside it:</p>
 
 {% include game-step.html step="game-5-chain" hint="gather them, then press" %}
 
@@ -441,12 +502,13 @@ Download https://miri-lang.org/docs/game/crowd.mi with curl. The page https://mi
 // when above, and the seconds until it is back when below.
 const STATE = 2</code></pre>
 
-<p>So 0 means “flies”, 0.3 means “burns for another 0.3 seconds”, and −4 means “comes back in 4 seconds”.</p>
+<p>So 0 means “flies”, 0.3 means “burns for another 0.3 seconds”, and −4 means “comes back in 4 seconds”. A drone now has
+  three numbers, so <code>DRONE_FIELDS</code> becomes 3.</p>
 
 <h3 id="chain-spark">Throwing the spark</h3>
 <p>The ship gets two more numbers as well. <code>CHARGE</code> says how full its battery is, from 0 to 1. You see it as the
   ring around the ship. <code>SPARK</code> says how far the spark reaches. It is zero all the time, except in the one
-  picture in which you press with a full battery. <code>frame.clicked</code> is true in exactly that picture:</p>
+  picture in which you press with a full battery. <code>frame.clicked</code> is true in exactly that picture. With these two, <code>SHIP_FIELDS</code> becomes 4:</p>
 
 <pre><code class="language-miri">let fires = frame.clicked and ship_a[CHARGE] &gt;= 1.0
 ship_b[SPARK] = SPARK_REACH if fires else 0.0
@@ -470,7 +532,7 @@ let catches = spreads and fire[cell] + beside &gt; 0.0 and chance(luck) &lt; CAT
 
 <h3 id="chain-fun">Why this is fun</h3>
 <p>Fire runs quickly through a dense crowd and dies where the drones are far apart. So a careful player waits, lets them
-  come close, leads them together, and presses at the last moment. That is dangerous, and it is worth it. No line of
+  come close, leads them together, and presses at the last moment. Waiting is dangerous, but it pays off. No line of
   code says so. It follows from the small rules, and finding such rules is what making a game is about.</p>
 
 <h3 id="chain-glow">The glow</h3>
@@ -481,14 +543,29 @@ let catches = spreads and fire[cell] + beside &gt; 0.0 and chance(luck) &lt; CAT
 glow_b[cell] = (glow_a[inside] + around) * 0.18 + fire[inside] * 0.05</code></pre>
 
 <p>(<code>inside</code> is the same tile as <code>cell</code>, only that at the edge it is the nearest tile that has all four
-  neighbours.) A tile and its neighbours make five, and five times 0.18 is 0.9. So a tenth of the light fades with each picture.
-  When the pixels are painted, each one mixes the light of the four closest tiles, and you see a soft glow and no
-  squares.</p>
+  neighbours. <code>cell_at</code> takes care of that.) A tile and its neighbours make five, and five times 0.18 is 0.9. So a tenth of the light fades with each picture.
+  When the pixels are painted, each one mixes the light of the four closest tiles into one number, <code>light</code>, so you see a soft glow and no
+  squares. The more light there is, the closer the colour of the floor gets to orange:</p>
 
-{% capture prompt %}
-Download https://miri-lang.org/docs/game/chain.mi with curl. The page https://miri-lang.org/docs/game/chain/ explains it. Build it for the browser and open it. Then let the fire push the drones that are not burning away from it, as if they were afraid of it. Tell me whether that makes a long chain easier or harder, and which number decides how afraid they are.
-{% endcapture %}
-{% include agent-prompt.html title="Try it with your agent" prompt=prompt %}
+<pre><code class="language-miri">red = mix(red, 1.0, light)
+green = mix(green, 0.42, light)
+blue = mix(blue, 0.08, light)</code></pre>
+
+<p><code>mix(a, b, part)</code> goes from <code>a</code> to <code>b</code>: it is <code>a</code> when <code>part</code> is 0,
+  <code>b</code> when it is 1, and something in between otherwise.</p>
+
+<h3 id="chain-type">If you type it yourself</h3>
+<p>This is the largest step, and most of the loop for the drones changes. It is easier to copy the whole program from
+  below the picture and to read it from top to bottom. Look for these places, which this page does not show:</p>
+
+<ul>
+  <li>The numbers at the top, such as <code>SPARK_REACH</code> and <code>BURN_SECONDS</code>. Change them, and the game feels different.</li>
+  <li>The new arrays: <code>burning</code> and <code>fire</code> count like <code>flying</code> and <code>crowd</code>, and <code>glow_a</code> and <code>glow_b</code> are a pair for the light.</li>
+  <li>Only a drone that flies moves on: <code>moves</code> is zero for all others.</li>
+  <li>A drone that has burnt out gets a new place on the rim, and a time below zero until it comes back.</li>
+  <li>The marks of the drones have two colours now, 1 for flying and 2 for burning.</li>
+  <li>The ring around the ship is drawn like the ship, only that a pixel asks whether it is at the right distance.</li>
+</ul>
 
 <!-- Step 6 -->
 <h2 id="rules">Score, lives, another try</h2>
@@ -513,7 +590,7 @@ if flies and away &lt; SHIP_SIZE: atomic_add(reports, HITS, 1 as i32)</code></pr
 let hits = atomic_exchange(reports, HITS, 0 as i32)</code></pre>
 
 <h3 id="rules-rules">The rules</h3>
-<p>All the rules stand together in that one thread. The round is over when there are no lives left, and a press then begins
+<p>All the rules are in that one thread. The round is over when there are no lives left, and a press then begins
   a new one:</p>
 
 <pre><code class="language-miri">let over = ship_a[LIVES] &lt;= 0.0
@@ -535,18 +612,31 @@ ship_b[SCORE] = 0.0 if begins else ship_a[SCORE] + (0.0 if over else lit)</code>
   <li>The score grows with every drone you light, and starts at zero in a new round.</li>
 </ul>
 
-<p>One nice thing comes for free. When the game opens, all its memory is filled with zeros. So the ship has no lives, the
+<p>The start needs no rule of its own. When the game opens, every number that the program does not set is zero. So the ship has no lives, the
   round counts as over, and the game waits for your press.</p>
 
-{% capture prompt %}
-Work on game.mi, the finished game from https://miri-lang.org/docs/game/. Reward long chains: the first drones of a chain count one point each, and the longer the chain gets, the more each further drone counts. Show me on the screen how long the chain is, with a bar and without text. Build it, let me play, and ask me whether the reward feels right.
-{% endcapture %}
-{% include agent-prompt.html title="Try it with your agent" prompt=prompt %}
+<p>For these rules the ship remembers three more numbers, <code>LIVES</code>, <code>SAFE</code> and <code>SCORE</code>, so <code>SHIP_FIELDS</code> becomes 7. Copy the whole program from below the picture, as in the last step.</p>
+
+<h3 id="rules-show">What the player sees</h3>
+<p>The pixels show the rules. The dots in the top left corner are the lives that are left, and while nothing can hurt the ship, it
+  blinks. When the round is over, the picture gets darker and a triangle glows in the middle, like the sign for “play”:</p>
+
+<pre><code class="language-miri">if over
+    let from_tip = (WIDTH / 2 + 30 - x) as f32
+    let sign = from_tip &lt; 54.0 and abs((y - HEIGHT / 2) as f32) &lt; from_tip * 0.6
+    let shine = 0.7 + 0.3 * sin(frame.time * 5.0)
+    red = shine if sign else red * 0.5
+    green = shine * 0.85 if sign else green * 0.5
+    blue = shine * 0.35 if sign else blue * 0.5</code></pre>
+
+<p>The triangle points to the right. <code>from_tip</code> is how far a pixel is to the left of its tip. The
+  further left, the taller the triangle. A game should always show what it is waiting for. Without the sign, the end of a
+  round looks as if the game had stopped.</p>
 
 <!-- Page -->
 <h2 id="page">Put it on a page</h2>
-<p>The game runs on your computer. This page shows how to put it on a website of your own, so that others can play it,
-  with the score above the picture.</p>
+<p>The game runs on your computer. This page shows how to put it on a website of your own, so that others can play it. The score stands above the picture: how many drones you
+  have lit.</p>
 
 <h3 id="page-build">Build the game</h3>
 <p>You need the <code>miri</code> command. The
@@ -568,12 +658,16 @@ miri build --release --target web-gpu --out game game.mi</code></pre>
   </tbody>
 </table>
 
-<p>Your website needs the first two. Instead of <code>index.html</code> you write a page of your own.</p>
+<p>Your website needs the first two. Instead of <code>index.html</code> you write a page of your own. You can ignore the
+  other files in the folder.</p>
 
 <h3 id="page-score">Telling the page the score</h3>
 <p>The score is in the memory of the GPU, where a web page cannot see it. So the game copies what the page may know to a
-  small array, like a scoreboard. The finished game already does this, in a loop of its own right after the
-  one for the ship:</p>
+  small array, like a scoreboard. The finished game already does this. It creates the array at the top:</p>
+
+<pre><code class="language-miri">gpu var board = Array&lt;f32, 2&gt;()</code></pre>
+
+<p>And it fills it in a loop of its own, right after the one for the ship:</p>
 
 <pre><code class="language-miri">forall _ in 0..1
     board[0] = ship_b[SCORE]
@@ -588,8 +682,8 @@ miri build --release --target web-gpu --out game game.mi</code></pre>
 <pre><code class="language-html">{{ page_src | strip | escape }}</code></pre>
 
 <h3 id="page-server">Try it out</h3>
-<p>A double click is not enough for this page. It loads the two other files, and browsers allow that only when the page
-  comes from a web server. Miri has no web server of its own yet, so borrow one from another tool. Any will do. If you
+<p>A double click does not work for <code>play.html</code>. It loads the two other files, and browsers allow that only when
+  the page comes from a web server. Miri has no web server of its own yet, so borrow one from another tool. Any will do. If you
   have <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a>, type this:</p>
 
 <pre><code>npx http-server game -p 8000 -c-1</code></pre>
@@ -599,34 +693,30 @@ miri build --release --target web-gpu --out game game.mi</code></pre>
 
 <pre><code>python3 -m http.server 8000 --directory game</code></pre>
 
-<p>Then open <code>http://localhost:8000/play.html</code> in your browser and play. <code>Ctrl+C</code> in the terminal
-  stops the server. When you change <code>game.mi</code>, build again and reload the page. Your
+<p>Then open <code>http://localhost:8000/play.html</code> in your browser and play. If the command says that the
+  address is already in use, take another number than 8000 in both places. <code>Ctrl+C</code> in the terminal stops the
+  server. When you change <code>game.mi</code>, build again and reload the page. Your
   <code>play.html</code> stays where it is.</p>
 
 <h3 id="page-publish">Publish it</h3>
 <p>Copy <code>play.html</code>, <code>game.json</code> and <code>miri-gpu.js</code> to any service that hosts simple websites. You do not need a powerful server, because the game
   runs on the graphics chip of each player.</p>
 
-{% capture prompt %}
-Put my game game.mi on a web page. Follow https://miri-lang.org/docs/game/page/ for the page itself. Show the score and remember my best score in the browser. Make it look good on a phone as well as on a big screen, and show a friendly message in browsers without WebGPU. Test it with a local web server. Then explain how I can publish it for free, and ask me before you publish anything.
-{% endcapture %}
-{% include agent-prompt.html title="Let your agent make the page" prompt=prompt %}
-
 <!-- What's next -->
 <h2 id="whats-next">What's next</h2>
-<p>You now have a complete game in about 260 lines. It is yours, so change it. Here are some ideas, from small to large,
-  and each one works as a prompt:</p>
+<p>You now have a complete game in about 280 lines. It is yours, so change it. Here are some ideas, from small to large:</p>
 
 <ul>
-  <li>“Every time I light 2,000 drones, make the swarm a little faster.”</li>
-  <li>“Add a big drone that needs three sparks, and that sets off a huge chain when it burns.”</li>
-  <li>“Put walls on the floor that neither I nor the drones can cross.”</li>
-  <li>“After each minute, stop the game and let me choose one of three upgrades.”</li>
+  <li>Every time you light 2,000 drones, the swarm gets a little faster. Every drone can read the score in
+    <code>ship_b[SCORE]</code>.</li>
+  <li>A big drone needs three sparks, and sets off a huge chain when it burns.</li>
+  <li>There are walls on the floor that neither you nor the drones can cross.</li>
+  <li>After each minute, the game stops and you choose one of three upgrades.</li>
 </ul>
 
 <h3 id="lumbolt">See what it can grow into</h3>
-<p><a href="https://lumbolt.com">Lumbolt</a> is an arcade game made in the same way, with up to 100,000 drones. It has waves,
-  upgrades, three maps, a giant at the end and music. Play it first. Its
+<p><a href="https://lumbolt.com">Lumbolt</a>, the big game from the first page, is made in the same way as your small one. It has
+  waves, upgrades, three maps, a giant at the end and music. Its
   <a href="https://github.com/miri-lang/lumbolt" target="_blank" rel="noopener">source code</a> is open, and you will
   recognise the pairs of arrays, the tiles, the chain and the scoreboard. If you want to look inside:</p>
 
@@ -639,11 +729,6 @@ Put my game game.mi on a web page. Follow https://miri-lang.org/docs/game/page/ 
     is what the coding agents that work on Lumbolt read first. A file like this helps your own project too, once it
     grows.</li>
 </ul>
-
-{% capture prompt %}
-Clone https://github.com/miri-lang/lumbolt and read AGENTS.md and the comment at the top of src/lumbolt.mi. Then explain to me in simple words how Lumbolt draws up to 100,000 drones, and which two of its ideas would improve my own game the most. Do not change anything yet.
-{% endcapture %}
-{% include agent-prompt.html title="Learn from Lumbolt" prompt=prompt %}
 
 <h3 id="learn-more">Learn more Miri</h3>
 <p>The <a href="{{ '/docs/getting-started/' | relative_url }}">language guide</a> shows everything else Miri can do, on

@@ -11,7 +11,7 @@ layout: null
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   {% for page in site.html_pages %}
-  {% unless page.url contains '404' %}
+  {% unless page.moved or page.url contains '404' %}
   {%- include gates.html -%}
   {%- assign gate_closed = false -%}
   {%- if page.gate == 'blog' and blog_ready == false -%}{%- assign gate_closed = true -%}{%- endif -%}

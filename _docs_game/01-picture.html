@@ -3,15 +3,15 @@ layout: docs-topic
 guide: game
 guide_title: Build a Game
 topic_id: picture
-order: 2
+order: 1
 nav_title: A Picture from the GPU
 title: A Picture from the GPU — Miri Programming Language
 description: A game is a film that is made while you watch it.
 og_image: /assets/og/docs.png
 permalink: /docs/game/picture/
 pager_prev:
-  title: Build It with an Agent
-  url: /docs/game/with-an-agent/
+  title: GPU Programming
+  url: /docs/gpu/
 pager_next:
   title: A Ship to Fly
   url: /docs/game/ship/
@@ -60,13 +60,19 @@ group: How It Works
   (0 is see-through). The numbers of all pixels stand in one long row, line after line of the picture, like the words on a
   page. The last line of this code creates the row, and <code>gpu var</code> puts it into the memory of the GPU:</p>
 
-<pre><code class="language-miri">const WIDTH = 960
+<pre><code class="language-miri">use system.collections.array
+use system.math
+
+const WIDTH = 960
 const HEIGHT = 540
 const PIXELS = WIDTH * HEIGHT
 const CHANNELS = 4
 const PAINT = PIXELS * CHANNELS
 
 gpu var paint = Array&lt;f32, PAINT&gt;()</code></pre>
+
+<p>The two lines with <code>use</code> come first in the file. They fetch what the program needs from Miri's library:
+  arrays, and functions such as <code>sin</code>.</p>
 
 <h3 id="picture-forall">Give every pixel a worker</h3>
 <p><code>forall</code> hands out the work. It says: for every number in this range, one worker, and all of them at the
@@ -102,7 +108,7 @@ paint[pixel * CHANNELS + 2] = blue
 paint[pixel * CHANNELS + 3] = 1.0</code></pre>
 
 <p>There is one more loop, above <code>gpu frame</code>. It runs only once, at the start. Its real use is the first line:
-  from the two ranges Miri learns how wide and how high the picture is.</p>
+  from the two ranges Miri learns how wide and how high the picture is. Without it you get a square.</p>
 
 <pre><code class="language-miri">forall x, y in 0..WIDTH, 0..HEIGHT
     paint[(y * WIDTH + x) * CHANNELS + 3] = 1.0</code></pre>
@@ -115,13 +121,9 @@ paint[pixel * CHANNELS + 3] = 1.0</code></pre>
 <pre><code>miri build --release --target web-gpu --out game game.mi</code></pre>
 
 <p><code>--target web-gpu</code> means: for the browser. <code>--release</code> makes it fast, and <code>--out game</code>
-  names the folder for the result. Open the file <code>index.html</code> in that folder with a double click. This
-  page has the whole game packed inside, so it needs nothing else. After every change, build again and reload it. The programs of
-  the next steps are built with the same command.</p>
-
-{% capture prompt %}
-Download https://miri-lang.org/docs/game/picture.mi with curl. The page https://miri-lang.org/docs/game/picture/ explains it. Build it for the browser and open it. Then change the floor so that it looks like a night sky with a few hundred stars, and explain to me in simple words what you changed.
-{% endcapture %}
-{% include agent-prompt.html title="Try it with your agent" prompt=prompt %}
+  names the folder for the result. Open the file <code>index.html</code> in that folder with a double click. It holds the whole game and needs no other file. It needs a browser with WebGPU: a current Chrome or
+  Edge, or Safari 26. Under the picture you
+  read “drag to pan · scroll to zoom”. Every program shows this line, but this one does neither. After every change, build again and reload the page. The programs of the next steps are
+  built with the same command.</p>
 
 <!-- Step 2 -->

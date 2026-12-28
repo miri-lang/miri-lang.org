@@ -3,10 +3,10 @@ layout: docs-topic
 guide: game
 guide_title: Build a Game
 topic_id: whats-next
-order: 9
+order: 8
 nav_title: What's Next
 title: 'What''s Next: Build a Game — Miri Programming Language'
-description: You now have a complete game in about 260 lines.
+description: You now have a complete game in about 280 lines.
 og_image: /assets/og/docs.png
 permalink: /docs/game/whats-next/
 pager_prev:
@@ -19,19 +19,19 @@ demos: true
 ---
 
 <h1>What's next</h1>
-<p>You now have a complete game in about 260 lines. It is yours, so change it. Here are some ideas, from small to large,
-  and each one works as a prompt:</p>
+<p>You now have a complete game in about 280 lines. It is yours, so change it. Here are some ideas, from small to large:</p>
 
 <ul>
-  <li>“Every time I light 2,000 drones, make the swarm a little faster.”</li>
-  <li>“Add a big drone that needs three sparks, and that sets off a huge chain when it burns.”</li>
-  <li>“Put walls on the floor that neither I nor the drones can cross.”</li>
-  <li>“After each minute, stop the game and let me choose one of three upgrades.”</li>
+  <li>Every time you light 2,000 drones, the swarm gets a little faster. Every drone can read the score in
+    <code>ship_b[SCORE]</code>.</li>
+  <li>A big drone needs three sparks, and sets off a huge chain when it burns.</li>
+  <li>There are walls on the floor that neither you nor the drones can cross.</li>
+  <li>After each minute, the game stops and you choose one of three upgrades.</li>
 </ul>
 
 <h3 id="lumbolt">See what it can grow into</h3>
-<p><a href="https://lumbolt.com">Lumbolt</a> is an arcade game made in the same way, with up to 100,000 drones. It has waves,
-  upgrades, three maps, a giant at the end and music. Play it first. Its
+<p><a href="https://lumbolt.com">Lumbolt</a>, the big game from the first page, is made in the same way as your small one. It has
+  waves, upgrades, three maps, a giant at the end and music. Its
   <a href="https://github.com/miri-lang/lumbolt" target="_blank" rel="noopener">source code</a> is open, and you will
   recognise the pairs of arrays, the tiles, the chain and the scoreboard. If you want to look inside:</p>
 
@@ -44,11 +44,6 @@ demos: true
     is what the coding agents that work on Lumbolt read first. A file like this helps your own project too, once it
     grows.</li>
 </ul>
-
-{% capture prompt %}
-Clone https://github.com/miri-lang/lumbolt and read AGENTS.md and the comment at the top of src/lumbolt.mi. Then explain to me in simple words how Lumbolt draws up to 100,000 drones, and which two of its ideas would improve my own game the most. Do not change anything yet.
-{% endcapture %}
-{% include agent-prompt.html title="Learn from Lumbolt" prompt=prompt %}
 
 <h3 id="learn-more">Learn more Miri</h3>
 <p>The <a href="{{ '/docs/getting-started/' | relative_url }}">language guide</a> shows everything else Miri can do, on

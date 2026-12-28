@@ -3,10 +3,10 @@ layout: docs-topic
 guide: game
 guide_title: Build a Game
 topic_id: ship
-order: 3
+order: 2
 nav_title: A Ship to Fly
 title: A Ship to Fly — Miri Programming Language
-description: Now there is something to steer. The ship follows your pointer, but it has a top speed, so a quick hand leaves it behind.
+description: Now there is something to steer. The ship follows your pointer.
 og_image: /assets/og/docs.png
 permalink: /docs/game/ship/
 pager_prev:
@@ -19,8 +19,8 @@ demos: true
 ---
 
 <h1>A ship to fly</h1>
-<p>Now there is something to steer. The ship follows your pointer, but it has a top speed, so a quick hand leaves it
-  behind:</p>
+<p>Now there is something to steer. The ship follows your pointer. It has a top speed, so when you move
+  fast, it needs a moment to catch up:</p>
 
 {% include game-step.html step="game-2-ship" hint="move the pointer" %}
 
@@ -40,27 +40,40 @@ gpu var ship_b = Array&lt;f32, SHIP_FIELDS&gt;()</code></pre>
 <p>Why twice? Imagine a group of people who all read from one sheet of paper and write on it at the same time. Nobody
   knows which numbers are old and which are new. With two sheets it is simple: everybody reads the old one and writes on
   the new one. Here <code>ship_a</code> is the old sheet and <code>ship_b</code> the new one. After each picture the two trade
-  places. Miri does that by itself when two names end in <code>_a</code> and <code>_b</code>. And if you ever read and
-  write the same sheet by mistake, it refuses to build the program and tells you where.</p>
+  places. Miri does that by itself when two names end in <code>_a</code> and <code>_b</code>. And if one
+  thread reads a number while another may be writing it, Miri refuses to build the program and tells you where.</p>
+
+<p>The ship starts in the middle. This loop is above <code>gpu frame</code>, so it runs once, before the first picture.
+  There is only one ship, so one thread is enough. The <code>_</code> means that the loop has no use for its number:</p>
+
+<pre><code class="language-miri">forall _ in 0..1
+    ship_a[X] = WIDTH as f32 / 2.0
+    ship_a[Y] = HEIGHT as f32 / 2.0</code></pre>
 
 <h3 id="ship-move">Move it</h3>
-<p>There is only one ship, so one thread is enough. (The <code>_</code> means: this loop has no use for its number.) <code>frame</code> knows what is going on right now:
+<p>In every picture one thread moves the ship. <code>frame</code> knows what is going on right now:
   <code>frame.mouse_x</code> and <code>frame.mouse_y</code> say where the pointer is, from 0 at one edge to 1 at the
   other, and <code>frame.dt</code> says how many seconds passed since the last picture.</p>
 
 <pre><code class="language-miri">forall _ in 0..1
-    let dx = frame.mouse_x * WIDTH as f32 - ship_a[X]
-    let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y]
+    // Until the pointer moves for the first time, both of its numbers are 0.
+    let steered = frame.mouse_x + frame.mouse_y &gt; 0.0
+    let dx = frame.mouse_x * WIDTH as f32 - ship_a[X] if steered else 0.0
+    let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y] if steered else 0.0
     let away = max(distance(dx, dy), 0.001)
     let step = min(away, SHIP_SPEED * frame.dt)
     ship_b[X] = ship_a[X] + dx / away * step
     ship_b[Y] = ship_a[Y] + dy / away * step</code></pre>
 
-<p>Line by line: <code>dx</code> and <code>dy</code> are how far the pointer is to the side and up or down.
+<p>Line by line: <code>steered</code> is true once you have moved the pointer, and until then the ship waits where it is.
+  <code>dx</code> and <code>dy</code> are how far the pointer is to the side and up or down.
   <code>away</code> is the distance in a straight line. <code>step</code> is how far the ship gets in this picture, and
   never further than the pointer. The last two lines go that far in the right direction: when the
   pointer is mostly to the right, most of the step goes to the right. The tiny 0.001 is there because nothing can be divided
-  by zero. <code>distance</code> is a small function at the top of the file.</p>
+  by zero. <code>distance</code> is a small function at the top of the file, with a rule you may know from school:</p>
+
+<pre><code class="language-miri">fn distance(dx f32, dy f32) f32
+    return sqrt(dx * dx + dy * dy)</code></pre>
 
 <p>Speed times <code>frame.dt</code> is a rule in every game. Some screens show 60 pictures a second and some 144. With
   this rule the ship is equally fast on all of them.</p>
@@ -76,9 +89,12 @@ if away &lt; SHIP_SIZE
     green = 0.85
     blue = 0.35</code></pre>
 
-{% capture prompt %}
-Download https://miri-lang.org/docs/game/ship.mi with curl. The page https://miri-lang.org/docs/game/ship/ explains it. Build it for the browser and open it. Then make the ship feel heavier: it should speed up slowly and glide on a little when I stop the pointer. Explain to me in simple words what the ship has to remember for that.
-{% endcapture %}
-{% include agent-prompt.html title="Try it with your agent" prompt=prompt %}
+<p>This stands in the loop for the pixels, after the three colours are worked out and before they are written into
+  <code>paint</code>. The colours can now change on the way, so <code>let red</code> becomes <code>var red</code>, and the
+  same goes for green and blue.</p>
+
+<h3 id="ship-type">If you type it yourself</h3>
+<p>These lines at the top are new too: <code>const SHIP_SPEED = 420.0</code>, in pixels a second, and
+  <code>const SHIP_SIZE = 9.0</code>, in pixels.</p>
 
 <!-- Step 3 -->

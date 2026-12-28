@@ -21,6 +21,9 @@ const SHIP_FIELDS = 2
 
 const SHIP_SPEED = 420.0
 const SHIP_SIZE = 9.0
+const MARGIN = 20.0
+// After so many frames the lucky numbers start again. Without that they would grow too large.
+const LUCKY_FRAMES = 100000
 const DRONE_SPEED = 62.0
 const WEAVE = 75.0
 const ARRIVED = 30.0
@@ -40,22 +43,26 @@ fn chance(key int) f32
 fn distance(dx f32, dy f32) f32
     return sqrt(dx * dx + dy * dy)
 
-// Where a drone enters: somewhere on the rim of the screen.
+// Where a drone enters: somewhere on the rim, just outside the picture.
 fn rim_x(key int) f32
     let along = chance(key) * WIDTH as f32
-    if key % 4 == 0: return 0.0
-    if key % 4 == 1: return WIDTH as f32
+    if key % 4 == 0: return -MARGIN
+    if key % 4 == 1: return WIDTH as f32 + MARGIN
     return along
 
 fn rim_y(key int) f32
     let along = chance(key) * HEIGHT as f32
-    if key % 4 == 2: return 0.0
-    if key % 4 == 3: return HEIGHT as f32
+    if key % 4 == 2: return -MARGIN
+    if key % 4 == 3: return HEIGHT as f32 + MARGIN
     return along
 
 forall i in 0..DRONES
     drones_a[i * DRONE_FIELDS] = chance(i) * WIDTH as f32
     drones_a[i * DRONE_FIELDS + Y] = chance(i + DRONES) * HEIGHT as f32
+
+forall _ in 0..1
+    ship_a[X] = WIDTH as f32 / 2.0
+    ship_a[Y] = HEIGHT as f32 / 2.0
 
 forall x, y in 0..WIDTH, 0..HEIGHT
     paint[(y * WIDTH + x) * CHANNELS + 3] = 1.0
@@ -63,8 +70,10 @@ forall x, y in 0..WIDTH, 0..HEIGHT
 gpu frame
     // The ship: one thread that reads the pointer.
     forall _ in 0..1
-        let dx = frame.mouse_x * WIDTH as f32 - ship_a[X]
-        let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y]
+        // Until the pointer moves for the first time, both of its numbers are 0.
+        let steered = frame.mouse_x + frame.mouse_y > 0.0
+        let dx = frame.mouse_x * WIDTH as f32 - ship_a[X] if steered else 0.0
+        let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y] if steered else 0.0
         let away = max(distance(dx, dy), 0.001)
         let step = min(away, SHIP_SPEED * frame.dt)
         ship_b[X] = ship_a[X] + dx / away * step
@@ -83,11 +92,11 @@ gpu frame
         let turn = frame.time * (1.0 + 2.0 * chance(i + 7)) + chance(i + 13) * 6.28
         let vx = dx / away * speed + cos(turn) * WEAVE
         let vy = dy / away * speed + sin(turn) * WEAVE
-        drones_b[i * DRONE_FIELDS] = clamp(x + vx * frame.dt, 0.0, WIDTH as f32)
-        drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, 0.0, HEIGHT as f32)
+        drones_b[i * DRONE_FIELDS] = clamp(x + vx * frame.dt, -MARGIN, WIDTH as f32 + MARGIN)
+        drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, -MARGIN, HEIGHT as f32 + MARGIN)
 
         // At the ship, or tired of following it: start again at the rim.
-        let luck = i + frame.index * DRONES
+        let luck = i + frame.index % LUCKY_FRAMES * DRONES
         let tired = chance(luck) < frame.dt / FLIGHT_SECONDS
         if away < ARRIVED or tired
             drones_b[i * DRONE_FIELDS] = rim_x(luck + 1)

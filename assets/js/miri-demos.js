@@ -256,6 +256,21 @@ function createDemo(stage, mount) {
     return demo;
 }
 
+// The browser can take the GPU device away: after a driver reset, or when the
+// computer wakes up. Every demo then stands still, and the runtime does not tell
+// the page, so the page watches each device that it hands out.
+function onDeviceLost(restart) {
+    const request = GPUAdapter.prototype.requestDevice;
+    GPUAdapter.prototype.requestDevice = async function (...args) {
+        const device = await request.apply(this, args);
+        device.lost.then(({ reason }) => {
+            // The runtime forgets the lost device first, then the demos ask for a new one.
+            if (reason !== "destroyed") setTimeout(restart, 500);
+        });
+        return device;
+    };
+}
+
 async function main() {
     // The playground's full-size stages and the homepage's preview cards. Both
     // run the same compiled bundles; a preview differs only in that it does not
@@ -281,6 +296,12 @@ async function main() {
     }
 
     const demos = stages.map((stage) => createDemo(stage, mount));
+    onDeviceLost(() => {
+        for (const demo of demos) {
+            demo.release();
+            demo.sync();
+        }
+    });
     const byStage = new Map(stages.map((stage, i) => [stage, demos[i]]));
 
     const MARGIN = 120;
