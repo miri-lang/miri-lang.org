@@ -3,7 +3,7 @@ layout: docs-topic
 guide: game
 guide_title: Build a Game
 topic_id: crowd
-order: 5
+order: 4
 nav_title: Room for Each Other
 title: Room for Each Other — Miri Programming Language
 description: In the last step, the drones came and went.
@@ -53,22 +53,55 @@ demos: true
 <pre><code class="language-miri">forall cell in 0..CELLS
     crowd[cell] = atomic_exchange(flying, cell, 0 as i32) as f32</code></pre>
 
+<p>Both loops come before the one for the drones.</p>
+
 <h3 id="crowd-push">Making room</h3>
-<p>If there are too many drones in its cell, a drone compares left with right and above with below. It drifts towards the
-  side with fewer:</p>
+<p>Now the drones get their turn. If there are too many in its <code>cell</code>, a drone compares left with right and above
+  with below. It drifts towards the side with fewer:</p>
 
 <pre><code class="language-miri">let push = PUSH if crowd[cell] &gt; ROOM else 0.0
 let push_x = (crowd[cell - 1] - crowd[cell + 1]) * push
 let push_y = (crowd[cell - COLUMNS] - crowd[cell + COLUMNS]) * push</code></pre>
 
-<p>This push is added to <code>vx</code> and <code>vy</code>. <code>ROOM</code> is how many drones fit into a
-  cell before it gets uncomfortable: a larger number makes a denser crowd. <code>PUSH</code> is how hard they push: a larger
-  number makes them jump apart. Try other values. These two numbers decide whether the swarm behaves like sand, like water or like a cloud
-  of flies.</p>
+<p>This push is added to the speed:</p>
 
-{% capture prompt %}
-Download https://miri-lang.org/docs/game/crowd.mi with curl. The page https://miri-lang.org/docs/game/crowd/ explains it. Build it for the browser in three versions with different values of ROOM and PUSH: one that feels like sand, one like water, one like a cloud of flies. Open all three, and let me say which one I like best.
-{% endcapture %}
-{% include agent-prompt.html title="Try it with your agent" prompt=prompt %}
+<pre><code class="language-miri">let vx = dx / away * speed + cos(turn) * WEAVE + push_x
+let vy = dy / away * speed + sin(turn) * WEAVE + push_y</code></pre>
+
+<p>One thing is still missing: which cell a drone looks at. If it always were its own, all drones of a cell would get the same push and move as one block, and you would see the squares of the floor in the crowd. So each drone looks a little to the side, in every
+  picture another way. These lines come before the push:</p>
+
+<pre><code class="language-miri">let luck = i + frame.index % LUCKY_FRAMES * DRONES
+// A drone looks up a cell a little beside itself, each time another way.
+let aside = (chance(luck + 1) - 0.5) * CELL_SIZE as f32
+let below = (chance(luck + 2) - 0.5) * CELL_SIZE as f32
+let cell = cell_at(x + aside, y + below)</code></pre>
+
+<p><code>luck</code> throws the dice, as in the last step. Now a drone close to the border of two cells sometimes uses the one and sometimes the other, and the squares are gone.</p>
+
+<p><code>ROOM</code> is how many drones fit into a
+  cell before it gets uncomfortable: a larger number makes a denser crowd. <code>PUSH</code> is how hard they push: a larger
+  number makes them jump apart. Try other values. These two numbers decide how the swarm feels.</p>
+
+<h3 id="crowd-type">If you type it yourself</h3>
+<p>In this step the drones stay. So delete the lines that send them back to the rim, from <code>let tired</code> to the end of
+  that loop. <code>rim_x</code>, <code>rim_y</code>, <code>MARGIN</code>, <code>ARRIVED</code> and
+  <code>FLIGHT_SECONDS</code> can go too, and the drones stop at the edge of the picture:</p>
+
+<pre><code class="language-miri">drones_b[i * DRONE_FIELDS] = clamp(x + vx * frame.dt, 0.0, WIDTH as f32)
+drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, 0.0, HEIGHT as f32)</code></pre>
+
+<p>The rim comes back in the next step. The new names and numbers are:</p>
+
+<pre><code class="language-miri">const CELL_SIZE = 10
+const COLUMNS = WIDTH / CELL_SIZE
+const ROWS = HEIGHT / CELL_SIZE
+const CELLS = COLUMNS * ROWS</code></pre>
+
+<pre><code class="language-miri">const ROOM = 7.0
+const PUSH = 8.0</code></pre>
+
+<pre><code class="language-miri">gpu var flying = Array&lt;Atomic&lt;i32&gt;, CELLS&gt;()
+gpu var crowd = Array&lt;f32, CELLS&gt;()</code></pre>
 
 <!-- Step 5 -->

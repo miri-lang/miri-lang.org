@@ -40,10 +40,13 @@ const REPORTS = 2
 
 const SHIP_SPEED = 420.0
 const SHIP_SIZE = 9.0
+const MARGIN = 20.0
+// After so many frames the lucky numbers start again. Without that they would grow too large.
+const LUCKY_FRAMES = 100000
 const DRONE_SPEED = 62.0
 const WEAVE = 75.0
 const ROOM = 7.0
-const PUSH = 14.0
+const PUSH = 8.0
 const SPARK_REACH = 55.0
 const RECHARGE_SECONDS = 2.5
 const BURN_SECONDS = 0.45
@@ -79,23 +82,27 @@ fn cell_at(x f32, y f32) int
     let row = max(1, min(ROWS - 2, y as int / CELL_SIZE))
     return row * COLUMNS + column
 
-// Where a drone enters: somewhere on the rim of the screen.
+// Where a drone enters: somewhere on the rim, just outside the picture.
 fn rim_x(key int) f32
     let along = chance(key) * WIDTH as f32
-    if key % 4 == 0: return 0.0
-    if key % 4 == 1: return WIDTH as f32
+    if key % 4 == 0: return -MARGIN
+    if key % 4 == 1: return WIDTH as f32 + MARGIN
     return along
 
 fn rim_y(key int) f32
     let along = chance(key) * HEIGHT as f32
-    if key % 4 == 2: return 0.0
-    if key % 4 == 3: return HEIGHT as f32
+    if key % 4 == 2: return -MARGIN
+    if key % 4 == 3: return HEIGHT as f32 + MARGIN
     return along
 
 forall i in 0..DRONES
     drones_a[i * DRONE_FIELDS] = rim_x(i)
     drones_a[i * DRONE_FIELDS + Y] = rim_y(i)
     drones_a[i * DRONE_FIELDS + STATE] = 0.0 - chance(i + DRONES) * MOST_AWAY_SECONDS
+
+forall _ in 0..1
+    ship_a[X] = WIDTH as f32 / 2.0
+    ship_a[Y] = HEIGHT as f32 / 2.0
 
 forall x, y in 0..WIDTH, 0..HEIGHT
     paint[(y * WIDTH + x) * CHANNELS + 3] = 1.0
@@ -108,8 +115,10 @@ gpu frame
         let over = ship_a[LIVES] <= 0.0
         let begins = over and frame.clicked
 
-        let dx = frame.mouse_x * WIDTH as f32 - ship_a[X]
-        let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y]
+        // Until the pointer moves for the first time, both of its numbers are 0.
+        let steered = frame.mouse_x + frame.mouse_y > 0.0
+        let dx = frame.mouse_x * WIDTH as f32 - ship_a[X] if steered else 0.0
+        let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y] if steered else 0.0
         let away = max(distance(dx, dy), 0.001)
         let step = min(away, SHIP_SPEED * frame.dt)
         ship_b[X] = ship_a[X] + dx / away * step
@@ -147,8 +156,11 @@ gpu frame
         let x = drones_a[i * DRONE_FIELDS]
         let y = drones_a[i * DRONE_FIELDS + Y]
         let state = drones_a[i * DRONE_FIELDS + STATE]
-        let cell = cell_at(x, y)
-        let luck = i + frame.index * DRONES
+        let luck = i + frame.index % LUCKY_FRAMES * DRONES
+        // A drone looks up a cell a little beside itself, each time another way.
+        let aside = (chance(luck + 1) - 0.5) * CELL_SIZE as f32
+        let below = (chance(luck + 2) - 0.5) * CELL_SIZE as f32
+        let cell = cell_at(x + aside, y + below)
         // Fire spreads until the spark is charged again. No drone comes in before that.
         let spreads = ship_b[CHARGE] < 1.0
 
@@ -173,8 +185,8 @@ gpu frame
         let vy = dy / away * speed + sin(turn) * WEAVE + push_y
 
         let moves = frame.dt if flies else 0.0
-        drones_b[i * DRONE_FIELDS] = clamp(x + vx * moves, 0.0, WIDTH as f32)
-        drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * moves, 0.0, HEIGHT as f32)
+        drones_b[i * DRONE_FIELDS] = clamp(x + vx * moves, -MARGIN, WIDTH as f32 + MARGIN)
+        drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * moves, -MARGIN, HEIGHT as f32 + MARGIN)
         drones_b[i * DRONE_FIELDS + STATE] = state
 
         if lights
@@ -191,7 +203,7 @@ gpu frame
 
     // The light of the fire spreads over the cells, and fades.
     forall cell in 0..CELLS
-        let inside = max(COLUMNS, min(CELLS - COLUMNS - 1, cell))
+        let inside = cell_at((cell % COLUMNS * CELL_SIZE) as f32, (cell / COLUMNS * CELL_SIZE) as f32)
         let around = glow_a[inside - 1] + glow_a[inside + 1] + glow_a[inside - COLUMNS] + glow_a[inside + COLUMNS]
         glow_b[cell] = (glow_a[inside] + around) * 0.18 + fire[inside] * 0.05
 
@@ -223,10 +235,10 @@ gpu frame
         let corner = down as int * COLUMNS + across as int
         let upper = mix(glow_b[corner], glow_b[corner + 1], fract(across))
         let lower = mix(glow_b[corner + COLUMNS], glow_b[corner + COLUMNS + 1], fract(across))
-        let light = mix(upper, lower, fract(down))
-        red = red + light
-        green = green + light * 0.45
-        blue = blue + light * 0.12
+        let light = min(0.8, mix(upper, lower, fract(down)))
+        red = mix(red, 1.0, light)
+        green = mix(green, 0.42, light)
+        blue = mix(blue, 0.08, light)
 
         let dot = atomic_add(dots, pixel, 0 as i32)
         if dot == 1
@@ -234,9 +246,9 @@ gpu frame
             green = green + 0.62
             blue = blue + 0.68
         if dot == 2
-            red = red + 1.0
-            green = green + 0.8
-            blue = blue + 0.4
+            red = 1.0
+            green = 0.85
+            blue = 0.45
 
         let away = distance(x as f32 - ship_b[X], y as f32 - ship_b[Y])
         let blinks = ship_b[SAFE] > 0.0 and fract(frame.time * 6.0) < 0.5
@@ -249,10 +261,14 @@ gpu frame
             red = 1.0
             green = 0.85
             blue = 0.35
+        // Nobody plays: a darker picture, and a glowing triangle that asks for a press.
         if over
-            red = red * 0.4 + 0.1
-            green = green * 0.4
-            blue = blue * 0.4
+            let from_tip = (WIDTH / 2 + 30 - x) as f32
+            let sign = from_tip < 54.0 and abs((y - HEIGHT / 2) as f32) < from_tip * 0.6
+            let shine = 0.7 + 0.3 * sin(frame.time * 5.0)
+            red = shine if sign else red * 0.5
+            green = shine * 0.85 if sign else green * 0.5
+            blue = shine * 0.35 if sign else blue * 0.5
 
         paint[pixel * CHANNELS] = red
         paint[pixel * CHANNELS + 1] = green

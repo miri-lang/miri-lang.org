@@ -3,7 +3,7 @@ layout: docs-topic
 guide: game
 guide_title: Build a Game
 topic_id: chain
-order: 6
+order: 5
 nav_title: The Spark and the Chain
 title: The Spark and the Chain — Miri Programming Language
 description: Until now it was something to look at. Now it becomes a game.
@@ -19,8 +19,8 @@ demos: true
 ---
 
 <h1>The spark and the chain</h1>
-<p>Until now it was something to look at. Now it becomes a game. Press, and the ship throws a spark. The drones close to
-  you catch fire, and a burning drone sets fire to the ones beside it:</p>
+<p>Until now it was something to look at. Now it becomes a game. When the ring around the ship is full, press, and the ship throws a
+  spark. The drones close to you catch fire, and a burning drone sets fire to the ones beside it:</p>
 
 {% include game-step.html step="game-5-chain" hint="gather them, then press" %}
 
@@ -32,12 +32,13 @@ demos: true
 // when above, and the seconds until it is back when below.
 const STATE = 2</code></pre>
 
-<p>So 0 means “flies”, 0.3 means “burns for another 0.3 seconds”, and −4 means “comes back in 4 seconds”.</p>
+<p>So 0 means “flies”, 0.3 means “burns for another 0.3 seconds”, and −4 means “comes back in 4 seconds”. A drone now has
+  three numbers, so <code>DRONE_FIELDS</code> becomes 3.</p>
 
 <h3 id="chain-spark">Throwing the spark</h3>
 <p>The ship gets two more numbers as well. <code>CHARGE</code> says how full its battery is, from 0 to 1. You see it as the
   ring around the ship. <code>SPARK</code> says how far the spark reaches. It is zero all the time, except in the one
-  picture in which you press with a full battery. <code>frame.clicked</code> is true in exactly that picture:</p>
+  picture in which you press with a full battery. <code>frame.clicked</code> is true in exactly that picture. With these two, <code>SHIP_FIELDS</code> becomes 4:</p>
 
 <pre><code class="language-miri">let fires = frame.clicked and ship_a[CHARGE] &gt;= 1.0
 ship_b[SPARK] = SPARK_REACH if fires else 0.0
@@ -61,7 +62,7 @@ let catches = spreads and fire[cell] + beside &gt; 0.0 and chance(luck) &lt; CAT
 
 <h3 id="chain-fun">Why this is fun</h3>
 <p>Fire runs quickly through a dense crowd and dies where the drones are far apart. So a careful player waits, lets them
-  come close, leads them together, and presses at the last moment. That is dangerous, and it is worth it. No line of
+  come close, leads them together, and presses at the last moment. Waiting is dangerous, but it pays off. No line of
   code says so. It follows from the small rules, and finding such rules is what making a game is about.</p>
 
 <h3 id="chain-glow">The glow</h3>
@@ -72,13 +73,28 @@ let catches = spreads and fire[cell] + beside &gt; 0.0 and chance(luck) &lt; CAT
 glow_b[cell] = (glow_a[inside] + around) * 0.18 + fire[inside] * 0.05</code></pre>
 
 <p>(<code>inside</code> is the same tile as <code>cell</code>, only that at the edge it is the nearest tile that has all four
-  neighbours.) A tile and its neighbours make five, and five times 0.18 is 0.9. So a tenth of the light fades with each picture.
-  When the pixels are painted, each one mixes the light of the four closest tiles, and you see a soft glow and no
-  squares.</p>
+  neighbours. <code>cell_at</code> takes care of that.) A tile and its neighbours make five, and five times 0.18 is 0.9. So a tenth of the light fades with each picture.
+  When the pixels are painted, each one mixes the light of the four closest tiles into one number, <code>light</code>, so you see a soft glow and no
+  squares. The more light there is, the closer the colour of the floor gets to orange:</p>
 
-{% capture prompt %}
-Download https://miri-lang.org/docs/game/chain.mi with curl. The page https://miri-lang.org/docs/game/chain/ explains it. Build it for the browser and open it. Then let the fire push the drones that are not burning away from it, as if they were afraid of it. Tell me whether that makes a long chain easier or harder, and which number decides how afraid they are.
-{% endcapture %}
-{% include agent-prompt.html title="Try it with your agent" prompt=prompt %}
+<pre><code class="language-miri">red = mix(red, 1.0, light)
+green = mix(green, 0.42, light)
+blue = mix(blue, 0.08, light)</code></pre>
+
+<p><code>mix(a, b, part)</code> goes from <code>a</code> to <code>b</code>: it is <code>a</code> when <code>part</code> is 0,
+  <code>b</code> when it is 1, and something in between otherwise.</p>
+
+<h3 id="chain-type">If you type it yourself</h3>
+<p>This is the largest step, and most of the loop for the drones changes. It is easier to copy the whole program from
+  below the picture and to read it from top to bottom. Look for these places, which this page does not show:</p>
+
+<ul>
+  <li>The numbers at the top, such as <code>SPARK_REACH</code> and <code>BURN_SECONDS</code>. Change them, and the game feels different.</li>
+  <li>The new arrays: <code>burning</code> and <code>fire</code> count like <code>flying</code> and <code>crowd</code>, and <code>glow_a</code> and <code>glow_b</code> are a pair for the light.</li>
+  <li>Only a drone that flies moves on: <code>moves</code> is zero for all others.</li>
+  <li>A drone that has burnt out gets a new place on the rim, and a time below zero until it comes back.</li>
+  <li>The marks of the drones have two colours now, 1 for flying and 2 for burning.</li>
+  <li>The ring around the ship is drawn like the ship, only that a pixel asks whether it is at the right distance.</li>
+</ul>
 
 <!-- Step 6 -->

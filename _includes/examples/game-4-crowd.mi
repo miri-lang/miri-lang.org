@@ -26,10 +26,12 @@ const SHIP_FIELDS = 2
 
 const SHIP_SPEED = 420.0
 const SHIP_SIZE = 9.0
+// After so many frames the lucky numbers start again. Without that they would grow too large.
+const LUCKY_FRAMES = 100000
 const DRONE_SPEED = 62.0
 const WEAVE = 75.0
 const ROOM = 7.0
-const PUSH = 14.0
+const PUSH = 8.0
 
 gpu var ship_a = Array<f32, SHIP_FIELDS>()
 gpu var ship_b = Array<f32, SHIP_FIELDS>()
@@ -56,14 +58,20 @@ forall i in 0..DRONES
     drones_a[i * DRONE_FIELDS] = chance(i) * WIDTH as f32
     drones_a[i * DRONE_FIELDS + Y] = chance(i + DRONES) * HEIGHT as f32
 
+forall _ in 0..1
+    ship_a[X] = WIDTH as f32 / 2.0
+    ship_a[Y] = HEIGHT as f32 / 2.0
+
 forall x, y in 0..WIDTH, 0..HEIGHT
     paint[(y * WIDTH + x) * CHANNELS + 3] = 1.0
 
 gpu frame
     // The ship: one thread that reads the pointer.
     forall _ in 0..1
-        let dx = frame.mouse_x * WIDTH as f32 - ship_a[X]
-        let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y]
+        // Until the pointer moves for the first time, both of its numbers are 0.
+        let steered = frame.mouse_x + frame.mouse_y > 0.0
+        let dx = frame.mouse_x * WIDTH as f32 - ship_a[X] if steered else 0.0
+        let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y] if steered else 0.0
         let away = max(distance(dx, dy), 0.001)
         let step = min(away, SHIP_SPEED * frame.dt)
         ship_b[X] = ship_a[X] + dx / away * step
@@ -82,7 +90,11 @@ gpu frame
     forall i in 0..DRONES
         let x = drones_a[i * DRONE_FIELDS]
         let y = drones_a[i * DRONE_FIELDS + Y]
-        let cell = cell_at(x, y)
+        let luck = i + frame.index % LUCKY_FRAMES * DRONES
+        // A drone looks up a cell a little beside itself, each time another way.
+        let aside = (chance(luck + 1) - 0.5) * CELL_SIZE as f32
+        let below = (chance(luck + 2) - 0.5) * CELL_SIZE as f32
+        let cell = cell_at(x + aside, y + below)
         let dx = ship_b[X] - x
         let dy = ship_b[Y] - y
         let away = max(distance(dx, dy), 0.001)
