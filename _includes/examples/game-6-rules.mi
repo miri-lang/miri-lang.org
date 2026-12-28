@@ -54,6 +54,8 @@ const CATCH_CHANCE = 0.16
 const MOST_AWAY_SECONDS = 9.0
 const SAFE_SECONDS = 2.0
 const FULL_LIVES = 3.0
+// So many drones on the ship at once cost a life. Fewer do no harm.
+const CAUGHT = 12
 
 gpu var ship_a = Array<f32, SHIP_FIELDS>()
 gpu var ship_b = Array<f32, SHIP_FIELDS>()
@@ -113,7 +115,7 @@ gpu frame
         let lit = atomic_exchange(reports, LIT, 0 as i32) as f32
         let hits = atomic_exchange(reports, HITS, 0 as i32)
         let over = ship_a[LIVES] <= 0.0
-        let begins = over and frame.clicked
+        let begins = over and ship_a[SAFE] <= 0.0 and frame.clicked
 
         // Until the pointer moves for the first time, both of its numbers are 0.
         let steered = frame.mouse_x + frame.mouse_y > 0.0
@@ -124,11 +126,11 @@ gpu frame
         ship_b[X] = ship_a[X] + dx / away * step
         ship_b[Y] = ship_a[Y] + dy / away * step
 
-        let fires = frame.clicked and not over and ship_a[CHARGE] >= 1.0
+        let fires = frame.clicked and (begins or not over) and ship_a[CHARGE] >= 1.0
         ship_b[SPARK] = SPARK_REACH if fires else 0.0
         ship_b[CHARGE] = 0.0 if fires else min(1.0, ship_a[CHARGE] + frame.dt / RECHARGE_SECONDS)
 
-        let hurt = hits > 0 and ship_a[SAFE] <= 0.0 and not over
+        let hurt = hits >= CAUGHT as i32 and ship_a[SAFE] <= 0.0 and not over
         let lives = ship_a[LIVES] - (1.0 if hurt else 0.0)
         ship_b[LIVES] = FULL_LIVES as f32 if begins else lives
         ship_b[SAFE] = SAFE_SECONDS as f32 if hurt or begins else max(0.0, ship_a[SAFE] - frame.dt)
@@ -225,9 +227,9 @@ gpu frame
         let y = pixel / WIDTH
         let line = 0.10 if x % 60 == 0 or y % 60 == 0 else 0.0
         let wave = 0.5 + 0.5 * sin((x + y) as f32 * 0.008 - frame.time * 1.5)
-        var red = 0.05 + line + wave * 0.05
-        var green = 0.06 + line + wave * 0.04
-        var blue = 0.16 + line * 2.0 + wave * 0.16
+        var red = 0.05 + line
+        var green = 0.06 + line
+        var blue = 0.16 + line * 2.0 + wave * 0.24
 
         // The glow, read between the middles of four cells.
         let across = clamp((x as f32 + 0.5) / CELL_SIZE as f32 - 0.5, 0.0, COLUMNS as f32 - 1.001)
@@ -261,14 +263,25 @@ gpu frame
             red = 1.0
             green = 0.85
             blue = 0.35
-        // Nobody plays: a darker picture, and a glowing triangle that asks for a press.
+        // A hit: the picture turns red, and a ring runs out from the ship.
+        let hit = ship_b[SAFE] / SAFE_SECONDS if ship_b[LIVES] < FULL_LIVES else 0.0
+        let shock = hit > 0.0 and abs(away - (1.0 - hit) * 400.0) < 3.0
+        red = 1.0 if shock else mix(red, 0.9, hit * 0.4)
+        green = 0.3 if shock else green * (1.0 - hit * 0.4)
+        blue = 0.2 if shock else blue * (1.0 - hit * 0.4)
+        // The round is lost: the picture gets darker.
         if over
+            red = red * (0.5 + hit * 0.5)
+            green = green * (0.5 + hit * 0.5)
+            blue = blue * (0.5 + hit * 0.5)
+        // Nobody plays: a glowing triangle asks for a press.
+        if over and hit == 0.0
             let from_tip = (WIDTH / 2 + 30 - x) as f32
             let sign = from_tip < 54.0 and abs((y - HEIGHT / 2) as f32) < from_tip * 0.6
             let shine = 0.7 + 0.3 * sin(frame.time * 5.0)
-            red = shine if sign else red * 0.5
-            green = shine * 0.85 if sign else green * 0.5
-            blue = shine * 0.35 if sign else blue * 0.5
+            red = shine if sign else red
+            green = shine * 0.85 if sign else green
+            blue = shine * 0.35 if sign else blue
 
         paint[pixel * CHANNELS] = red
         paint[pixel * CHANNELS + 1] = green

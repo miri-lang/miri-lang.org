@@ -21,7 +21,7 @@ group: How It Works
 
 <h1>A picture from the GPU</h1>
 <p>A game is a film that is made while you watch it. 60 times a second or more it paints a new picture,
-  called a <em>frame</em>. The first program paints the floor of the game, still empty, with light that moves across it:</p>
+  called a <em>frame</em>. The first program paints the floor of the game, still empty, with wide bands of blue light that drift across it:</p>
 
 {% include game-step.html step="game-1-picture" hint="every picture is painted anew, so the light can move" %}
 
@@ -93,12 +93,12 @@ gpu var paint = Array&lt;f32, PAINT&gt;()</code></pre>
 
 <pre><code class="language-miri">let wave = 0.5 + 0.5 * sin((x + y) as f32 * 0.008 - frame.time * 1.5)</code></pre>
 
-<p>The result is 0 where it is dark and 1 where it is bright. The colour is a dark blue, lighter on a line and lighter
-  in the wave:</p>
+<p>The result is 0 where it is dark and 1 where it is bright. The colour is a dark blue, lighter on a line. The wave
+  makes it a stronger blue:</p>
 
-<pre><code class="language-miri">let red = 0.05 + line + wave * 0.05
-let green = 0.06 + line + wave * 0.04
-let blue = 0.16 + line * 2.0 + wave * 0.16</code></pre>
+<pre><code class="language-miri">let red = 0.05 + line
+let green = 0.06 + line
+let blue = 0.16 + line * 2.0 + wave * 0.24</code></pre>
 
 <p>Then the thread writes its four numbers into the row:</p>
 
