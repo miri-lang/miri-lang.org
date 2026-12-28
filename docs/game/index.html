@@ -624,26 +624,26 @@ Put my game game.mi on a web page. Follow https://miri-lang.org/docs/game/page/ 
   <li>“After each minute, stop the game and let me choose one of three upgrades.”</li>
 </ul>
 
-<h3 id="afkade">See what it can grow into</h3>
-<p><a href="https://afkade.me">Afkade</a> is an arcade game made in the same way, with up to 100,000 drones. It has waves,
+<h3 id="lumbolt">See what it can grow into</h3>
+<p><a href="https://lumbolt.com">Lumbolt</a> is an arcade game made in the same way, with up to 100,000 drones. It has waves,
   upgrades, three maps, a giant at the end and music. Play it first. Its
-  <a href="https://github.com/miri-lang/afkade" target="_blank" rel="noopener">source code</a> is open, and you will
+  <a href="https://github.com/miri-lang/lumbolt" target="_blank" rel="noopener">source code</a> is open, and you will
   recognise the pairs of arrays, the tiles, the chain and the scoreboard. If you want to look inside:</p>
 
 <ul>
-  <li><a href="https://github.com/miri-lang/afkade/blob/main/src/afkade.mi" target="_blank" rel="noopener"><code>afkade.mi</code></a>
+  <li><a href="https://github.com/miri-lang/lumbolt/blob/main/src/lumbolt.mi" target="_blank" rel="noopener"><code>lumbolt.mi</code></a>
     is the game itself. A list at its top says what happens in each picture.</li>
-  <li><a href="https://github.com/miri-lang/afkade/blob/main/src/tuning.mi" target="_blank" rel="noopener"><code>tuning.mi</code></a>
+  <li><a href="https://github.com/miri-lang/lumbolt/blob/main/src/tuning.mi" target="_blank" rel="noopener"><code>tuning.mi</code></a>
     holds the numbers that decide how the game feels.</li>
-  <li><a href="https://github.com/miri-lang/afkade/blob/main/AGENTS.md" target="_blank" rel="noopener"><code>AGENTS.md</code></a>
-    is what the coding agents that work on Afkade read first. A file like this helps your own project too, once it
+  <li><a href="https://github.com/miri-lang/lumbolt/blob/main/AGENTS.md" target="_blank" rel="noopener"><code>AGENTS.md</code></a>
+    is what the coding agents that work on Lumbolt read first. A file like this helps your own project too, once it
     grows.</li>
 </ul>
 
 {% capture prompt %}
-Clone https://github.com/miri-lang/afkade and read AGENTS.md and the comment at the top of src/afkade.mi. Then explain to me in simple words how Afkade draws up to 100,000 drones, and which two of its ideas would improve my own game the most. Do not change anything yet.
+Clone https://github.com/miri-lang/lumbolt and read AGENTS.md and the comment at the top of src/lumbolt.mi. Then explain to me in simple words how Lumbolt draws up to 100,000 drones, and which two of its ideas would improve my own game the most. Do not change anything yet.
 {% endcapture %}
-{% include agent-prompt.html title="Learn from Afkade" prompt=prompt %}
+{% include agent-prompt.html title="Learn from Lumbolt" prompt=prompt %}
 
 <h3 id="learn-more">Learn more Miri</h3>
 <p>The <a href="{{ '/docs/getting-started/' | relative_url }}">language guide</a> shows everything else Miri can do, on

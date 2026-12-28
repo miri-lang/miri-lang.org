@@ -761,17 +761,17 @@ html.no-anim *, html.no-anim *::before, html.no-anim *::after {
   .ex-split .code-output { border-top: 1px dashed var(--line); border-left: 0; padding: 14px 24px 16px; }
 }
 
-/* Afkade, the game made in Miri: one large picture with two small ones beside it.
+/* Lumbolt, the game made in Miri: one large picture with two small ones beside it.
    All are 16:9. The columns are sized so that the two small ones and the gap between
    them are exactly as high as the large one. */
-.afkade-shots {
+.lumbolt-shots {
   --gap: 16px;
   display: grid;
   grid-template-columns: calc((100% - var(--gap)) * 2 / 3 + var(--gap) * 16 / 27) 1fr;
   gap: var(--gap);
   margin-top: 44px;
 }
-.afkade-shots img {
+.lumbolt-shots img {
   display: block;
   width: 100%;
   height: 100%;
@@ -781,33 +781,33 @@ html.no-anim *, html.no-anim *::before, html.no-anim *::after {
   border-radius: var(--radius);
   transition: border-color 0.2s;
 }
-.afkade-shots img:first-child { grid-row: span 2; }
-.afkade-shots:hover img, .afkade-shots:focus-visible img { border-color: rgba(255, 216, 61, 0.45); }
-.afkade-core {
+.lumbolt-shots img:first-child { grid-row: span 2; }
+.lumbolt-shots:hover img, .lumbolt-shots:focus-visible img { border-color: rgba(255, 216, 61, 0.45); }
+.lumbolt-core {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 270px;
   gap: 36px;
   align-items: center;
   margin-top: 36px;
 }
-.afkade-core .code-window { box-shadow: none; }
-.afkade-core .code-body pre { margin: 0; font-size: 13px; }
-.afkade-text { display: flex; flex-direction: column; gap: 12px; }
-.afkade-text h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
-.afkade-text p { margin-bottom: 8px; color: var(--muted); font-size: 15.5px; line-height: 1.65; }
-.afkade-text .btn { justify-content: center; text-align: center; }
-.afkade-source { color: var(--blue-bright); font-size: 14.5px; text-align: center; }
-.afkade-source:hover { text-decoration: underline; }
+.lumbolt-core .code-window { box-shadow: none; }
+.lumbolt-core .code-body pre { margin: 0; font-size: 13px; }
+.lumbolt-text { display: flex; flex-direction: column; gap: 12px; }
+.lumbolt-text h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.lumbolt-text p { margin-bottom: 8px; color: var(--muted); font-size: 15.5px; line-height: 1.65; }
+.lumbolt-text .btn { justify-content: center; text-align: center; }
+.lumbolt-source { color: var(--blue-bright); font-size: 14.5px; text-align: center; }
+.lumbolt-source:hover { text-decoration: underline; }
 @media (max-width: 1190px) {
-  .afkade-core .code-body pre { font-size: 12px; }
+  .lumbolt-core .code-body pre { font-size: 12px; }
 }
 @media (max-width: 980px) {
-  .afkade-core { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .afkade-text { max-width: 480px; }
+  .lumbolt-core { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .lumbolt-text { max-width: 480px; }
 }
 @media (max-width: 600px) {
-  .afkade-shots { --gap: 10px; grid-template-columns: 1fr 1fr; }
-  .afkade-shots img:first-child { grid-row: auto; grid-column: span 2; }
+  .lumbolt-shots { --gap: 10px; grid-template-columns: 1fr 1fr; }
+  .lumbolt-shots img:first-child { grid-row: auto; grid-column: span 2; }
 }
 
 /* features */
