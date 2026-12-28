@@ -98,7 +98,8 @@ function showFallback(frame, slug) {
         // it, so the panel carries one message instead of two.
         box.textContent = "";
         const poster = new Image();
-        poster.src = new URL(`${compiledName(slug)}.jpg`, POSTERS).href;
+        // This module's own ?v= goes on too, or a browser keeps a replaced picture for hours.
+        poster.src = new URL(`${compiledName(slug)}.jpg`, POSTERS).href + new URL(import.meta.url).search;
         poster.alt = POSTER_ALT[slug] || "";
         // A demo with no still frame yet must not leave a broken-image icon
         // sitting over the notice.
@@ -114,7 +115,8 @@ function showFallback(frame, slug) {
 
 // Demos that publish numbers beside their picture: which device buffer carries
 // them, and how each value is worded. The compiled program owns the values —
-// the page only formats what it reads back.
+// the page only formats what it reads back. A `hint` gets the values and the ones
+// before them, and gives a new line for the control strip, or null to leave it.
 const READOUTS = {
     neural: {
         buffer: "stats",
@@ -127,6 +129,10 @@ const READOUTS = {
     "game-6-rules": {
         buffer: "board",
         format: ([lit, lives]) => [String(lit), String(lives)],
+        hint: ([, lives], before) => {
+            if (lives > 0) return "keep away from them, and press to throw a spark";
+            return before && before[1] > 0 ? "the swarm got you: press to play again" : null;
+        },
     },
 };
 
@@ -137,9 +143,14 @@ function makeStatsReadout(stage) {
     if (!spec) return null;
     const slots = [...stage.querySelectorAll(".nn-stats b")];
     if (slots.length === 0) return null;
+    const hint = stage.querySelector(".hint");
+    let before = null;
     return {
         buffer: spec.buffer,
         onStats(values) {
+            const line = spec.hint && spec.hint(values, before);
+            if (line && hint.textContent !== line) hint.textContent = line;
+            before = [...values];
             const text = spec.format(values);
             for (let i = 0; i < slots.length && i < text.length; i++) {
                 slots[i].textContent = text[i];
