@@ -96,6 +96,7 @@ pager_next:
     <tr><td><code>let x = 5</code></td><td>A name for a value that was just worked out. It does not change afterwards.</td></tr>
     <tr><td><code>var x = 5</code></td><td>The same, but it may change afterwards.</td></tr>
     <tr><td><code>Array&lt;f32, 10&gt;</code></td><td>A row of ten numbers. <code>f32</code> means numbers with a decimal point. <code>i32</code> and <code>int</code> mean whole numbers.</td></tr>
+    <tr><td><code>Vec2(3.0, 4.0)</code></td><td>Two numbers that belong together, such as a place in the picture. <code>Vec3</code> holds three, such as a colour. Both are called <em>vectors</em>.</td></tr>
     <tr><td><code>a if test else b</code></td><td>Takes <code>a</code> when the test is true, and <code>b</code> when it is not.</td></tr>
     <tr><td><code>min(a, b)</code></td><td>The smaller of the two. <code>max</code> takes the larger one.</td></tr>
     <tr><td><code>sin(x)</code></td><td>Swings softly between −1 and 1 while <code>x</code> grows. Good for waves. <code>cos</code> is the same swing, a quarter ahead.</td></tr>
@@ -113,6 +114,7 @@ pager_next:
   page. The last line of this code creates the row, and <code>gpu var</code> puts it into the memory of the GPU:</p>
 
 <pre><code class="language-miri">use system.collections.array
+use system.gpu.vector
 use system.math
 
 const WIDTH = 960
@@ -123,8 +125,8 @@ const PAINT = PIXELS * CHANNELS
 
 gpu var paint = Array&lt;f32, PAINT&gt;()</code></pre>
 
-<p>The two lines with <code>use</code> come first in the file. They fetch what the program needs from Miri's library:
-  arrays, and functions such as <code>sin</code>.</p>
+<p>The three lines with <code>use</code> come first in the file. They fetch what the program needs from Miri's library:
+  arrays, vectors, and functions such as <code>sin</code>.</p>
 
 <h3 id="picture-forall">Give every pixel a worker</h3>
 <p><code>forall</code> hands out the work. It says: for every number in this range, one worker, and all of them at the
@@ -145,18 +147,18 @@ gpu var paint = Array&lt;f32, PAINT&gt;()</code></pre>
 
 <pre><code class="language-miri">let wave = 0.5 + 0.5 * sin((x + y) as f32 * 0.008 - frame.time * 1.5)</code></pre>
 
-<p>The result is 0 where it is dark and 1 where it is bright. The colour is a dark blue, lighter on a line. The wave
+<p>The result is 0 where it is dark and 1 where it is bright. Now the pixel can get its colour. A colour is three numbers,
+  for red, green and blue, and a <code>Vec3</code> keeps them together. It is a dark blue, lighter on a line, and the wave
   makes it a stronger blue:</p>
 
-<pre><code class="language-miri">let red = 0.05 + line
-let green = 0.06 + line
-let blue = 0.16 + line * 2.0 + wave * 0.24</code></pre>
+<pre><code class="language-miri">let colour = Vec3(0.05 + line, 0.06 + line, 0.16 + line * 2.0 + wave * 0.24)</code></pre>
 
-<p>Then the thread writes its four numbers into the row:</p>
+<p>Then the thread writes its four numbers into the row. The three numbers of a <code>Vec3</code> are always called
+  <code>x</code>, <code>y</code> and <code>z</code>, whatever they stand for. Here they are red, green and blue:</p>
 
-<pre><code class="language-miri">paint[pixel * CHANNELS] = red
-paint[pixel * CHANNELS + 1] = green
-paint[pixel * CHANNELS + 2] = blue
+<pre><code class="language-miri">paint[pixel * CHANNELS] = colour.x
+paint[pixel * CHANNELS + 1] = colour.y
+paint[pixel * CHANNELS + 2] = colour.z
 paint[pixel * CHANNELS + 3] = 1.0</code></pre>
 
 <p>There is one more loop, above <code>gpu frame</code>. It runs only once, at the start. Its real use is the first line:
@@ -173,10 +175,9 @@ paint[pixel * CHANNELS + 3] = 1.0</code></pre>
 <pre><code>miri build --release --target web-gpu --out game game.mi</code></pre>
 
 <p><code>--target web-gpu</code> means: for the browser. <code>--release</code> makes it fast, and <code>--out game</code>
-  names the folder for the result. Open the file <code>index.html</code> in that folder with a double click. It holds the whole game and needs no other file. It needs a browser with WebGPU: a current Chrome or
-  Edge, or Safari 26. Under the picture you
-  read “drag to pan · scroll to zoom”. Every program shows this line, but this one does neither. After every change, build again and reload the page. The programs of the next steps are
-  built with the same command.</p>
+  names the folder for the result. Open the file <code>index.html</code> in that folder with a double click. It holds the
+  whole game and needs no other file. It needs a browser with WebGPU: a current Chrome or Edge, or Safari 26. After every
+  change, build again and reload the page. The programs of the next steps are built with the same command.</p>
 
 <!-- Step 2 -->
 <h2 id="ship">A ship to fly</h2>
@@ -186,17 +187,23 @@ paint[pixel * CHANNELS + 3] = 1.0</code></pre>
 {% include game-step.html step="game-2-ship" hint="move the pointer" %}
 
 <h3 id="ship-memory">The game needs a memory</h3>
-<p>To move the ship a little further in each picture, the program has to know where it was in the last one. So it keeps
-  two numbers: how far the ship is from the left edge, and how far from the top. Names make them easy to find:</p>
+<p>To move the ship a little further in each picture, the program has to know where it was in the last one. So the ship
+  has to remember its place. In Miri you write down what a thing remembers as a type of your own:</p>
 
-<pre><code class="language-miri">const X = 0
-const Y = 1
-const SHIP_FIELDS = 2</code></pre>
+<pre><code class="language-miri">struct Ship
+    place Vec2&lt;f32&gt;</code></pre>
 
-<p>These numbers exist twice:</p>
+<p><code>struct</code> says that a new type begins, and each line under it is a <em>field</em>: a name, and what is kept
+  there. The field <code>place</code> is a <code>Vec2</code>, so it holds two numbers: how far the ship is from the left
+  edge, and how far from the top. Later the ship has to remember more, and then it gets more fields.</p>
 
-<pre><code class="language-miri">gpu var ship_a = Array&lt;f32, SHIP_FIELDS&gt;()
-gpu var ship_b = Array&lt;f32, SHIP_FIELDS&gt;()</code></pre>
+<p>The ship exists twice:</p>
+
+<pre><code class="language-miri">gpu var ship_a = Array&lt;Ship, 1&gt;()
+gpu var ship_b = Array&lt;Ship, 1&gt;()</code></pre>
+
+<p>Each of these is a row with a single ship in it. Counting starts at 0, so that ship is <code>ship_a[0]</code>, and its place is
+  <code>ship_a[0].place</code>.</p>
 
 <p>Why twice? Imagine a group of people who all read from one sheet of paper and write on it at the same time. Nobody
   knows which numbers are old and which are new. With two sheets it is simple: everybody reads the old one and writes on
@@ -208,8 +215,10 @@ gpu var ship_b = Array&lt;f32, SHIP_FIELDS&gt;()</code></pre>
   There is only one ship, so one thread is enough. The <code>_</code> means that the loop has no use for its number:</p>
 
 <pre><code class="language-miri">forall _ in 0..1
-    ship_a[X] = WIDTH as f32 / 2.0
-    ship_a[Y] = HEIGHT as f32 / 2.0</code></pre>
+    ship_a[0].place = Vec2(WIDTH as f32, HEIGHT as f32) / 2.0</code></pre>
+
+<p>You calculate with a vector as if it were one number. Dividing it by 2 halves both the width and the height, and that
+  is the middle.</p>
 
 <h3 id="ship-move">Move it</h3>
 <p>In every picture one thread moves the ship. <code>frame</code> knows what is going on right now:
@@ -217,42 +226,48 @@ gpu var ship_b = Array&lt;f32, SHIP_FIELDS&gt;()</code></pre>
   other, and <code>frame.dt</code> says how many seconds passed since the last picture.</p>
 
 <pre><code class="language-miri">forall _ in 0..1
+    var ship = ship_a[0]
+
     // Until the pointer moves for the first time, both of its numbers are 0.
-    let steered = frame.mouse_x + frame.mouse_y &gt; 0.0
-    let dx = frame.mouse_x * WIDTH as f32 - ship_a[X] if steered else 0.0
-    let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y] if steered else 0.0
-    let away = max(distance(dx, dy), 0.001)
-    let step = min(away, SHIP_SPEED * frame.dt)
-    ship_b[X] = ship_a[X] + dx / away * step
-    ship_b[Y] = ship_a[Y] + dy / away * step</code></pre>
+    if frame.mouse_x + frame.mouse_y &gt; 0.0
+        let pointer = Vec2(frame.mouse_x * WIDTH as f32, frame.mouse_y * HEIGHT as f32)
+        let way = pointer - ship.place
+        let away = max(length(way), 0.001)
+        ship.place += way / away * min(away, SHIP_SPEED * frame.dt)
 
-<p>Line by line: <code>steered</code> is true once you have moved the pointer, and until then the ship waits where it is.
-  <code>dx</code> and <code>dy</code> are how far the pointer is to the side and up or down.
-  <code>away</code> is the distance in a straight line. <code>step</code> is how far the ship gets in this picture, and
-  never further than the pointer. The last two lines go that far in the right direction: when the
-  pointer is mostly to the right, most of the step goes to the right. The tiny 0.001 is there because nothing can be divided
-  by zero. <code>distance</code> is a small function at the top of the file, with a rule you may know from school:</p>
+    ship_b[0] = ship</code></pre>
 
-<pre><code class="language-miri">fn distance(dx f32, dy f32) f32
-    return sqrt(dx * dx + dy * dy)</code></pre>
+<p>The first line takes a copy of the ship from the old sheet, and the last line writes it on the new one. In between, the
+  copy may change. Line by line:</p>
+
+<ul>
+  <li>Until you have moved the pointer, the <code>if</code> skips everything under it, and the ship waits where it is.</li>
+  <li><code>pointer</code> is the place of the pointer, in pixels.</li>
+  <li><code>way</code> is the way from the ship to the pointer: how far to the side, and how far up or down.</li>
+  <li><code>away</code> is how long that way is in a straight line. <code>length</code> works it out. The tiny 0.001 is there
+    because nothing can be divided by zero.</li>
+  <li><code>way / away</code> points in the same direction, but is exactly one pixel long. The last part says how many of
+    these pixels the ship flies in this picture, and that is never further than the pointer. <code>+=</code> adds the
+    result to the place.</li>
+</ul>
 
 <p>Speed times <code>frame.dt</code> is a rule in every game. Some screens show 60 pictures a second and some 144. With
   this rule the ship is equally fast on all of them.</p>
 
 <h3 id="ship-draw">Draw it</h3>
 <p>The loops under <code>gpu frame</code> run one after the other. When the pixels get their turn, the ship has already
-  moved. Each pixel asks one question: am I close to the ship? If so, it turns yellow, and together those pixels make a
-  round dot:</p>
+  moved. A pixel needs to know two things, its own place and the ship:</p>
 
-<pre><code class="language-miri">let away = distance(x as f32 - ship_b[X], y as f32 - ship_b[Y])
-if away &lt; SHIP_SIZE
-    red = 1.0
-    green = 0.85
-    blue = 0.35</code></pre>
+<pre><code class="language-miri">let place = Vec2(x as f32, y as f32)
+let ship = ship_b[0]</code></pre>
 
-<p>This stands in the loop for the pixels, after the three colours are worked out and before they are written into
-  <code>paint</code>. The colours can now change on the way, so <code>let red</code> becomes <code>var red</code>, and the
-  same goes for green and blue.</p>
+<p>Then it asks one question: am I close to the ship? If so, it turns yellow, and together those pixels make a round dot:</p>
+
+<pre><code class="language-miri">let away = length(place - ship.place)
+if away &lt; SHIP_SIZE: colour = Vec3(1.0, 0.85, 0.35)</code></pre>
+
+<p>These two lines come after the colour is worked out and before it is written into <code>paint</code>. The colour can now
+  change on the way, so <code>let colour</code> becomes <code>var colour</code>.</p>
 
 <h3 id="ship-type">If you type it yourself</h3>
 <p>These lines at the top are new too: <code>const SHIP_SPEED = 420.0</code>, in pixels a second, and
@@ -268,12 +283,23 @@ if away &lt; SHIP_SIZE
   describes what <em>one</em> drone does, and <code>forall</code> does it for all of them.</p>
 
 <h3 id="swarm-start">Where they start</h3>
-<p>Each drone has two numbers, like the ship, and they too exist twice. Before the first picture each drone gets a place
-  somewhere on the floor:</p>
+<p>A drone remembers its place, just like the ship, so it gets a type as well:</p>
+
+<pre><code class="language-miri">struct Drone
+    place Vec2&lt;f32&gt;</code></pre>
+
+<p>The drones too exist twice. This time there are 12,000 in each row, and that is the number behind
+  <code>DRONES</code>:</p>
+
+<pre><code class="language-miri">gpu var drones_a = Array&lt;Drone, DRONES&gt;()
+gpu var drones_b = Array&lt;Drone, DRONES&gt;()</code></pre>
+
+<p>Before the first picture each drone gets a place somewhere on the floor. <code>i</code> is the number of the drone:</p>
 
 <pre><code class="language-miri">forall i in 0..DRONES
-    drones_a[i * DRONE_FIELDS] = chance(i) * WIDTH as f32
-    drones_a[i * DRONE_FIELDS + Y] = chance(i + DRONES) * HEIGHT as f32</code></pre>
+    let across = chance(i) * WIDTH as f32
+    let down = chance(i + DRONES) * HEIGHT as f32
+    drones_a[i].place = Vec2(across, down)</code></pre>
 
 <p>The places should look random, but a GPU has no dice. <code>chance</code> helps out. You give it a number, it stirs
   that number thoroughly, and out comes another one between 0 and 1. The same number always gives the same result, but
@@ -287,15 +313,15 @@ if away &lt; SHIP_SIZE
   Miri, so you do not have to write it.</p>
 
 <h3 id="swarm-fly">How they fly</h3>
-<p>A drone moves like the ship did, but it flies to the ship and not to the pointer. So it first works out how far away the
-  ship is:</p>
+<p>A drone moves like the ship did, but it flies to the ship and not to the pointer. So it first works out the way to the
+  ship, and how long it is:</p>
 
 <pre><code class="language-miri">forall i in 0..DRONES
-    let x = drones_a[i * DRONE_FIELDS]
-    let y = drones_a[i * DRONE_FIELDS + Y]
-    let dx = ship_b[X] - x
-    let dy = ship_b[Y] - y
-    let away = max(distance(dx, dy), 0.001)</code></pre>
+    var drone = drones_a[i]
+    let ship = ship_b[0]
+
+    let way = ship.place - drone.place
+    let away = max(length(way), 0.001)</code></pre>
 
 <p>If that were all, the twelve
   thousand would soon fly in one straight line, like beads on a string. A swarm looks alive because no two of its
@@ -305,18 +331,23 @@ if away &lt; SHIP_SIZE
 <pre><code class="language-miri">let speed = DRONE_SPEED * (0.7 + 0.6 * chance(i))
 // Each drone flies small circles as well, in its own time.
 let turn = frame.time * (1.0 + 2.0 * chance(i + 7)) + chance(i + 13) * 6.28
-let vx = dx / away * speed + cos(turn) * WEAVE
-let vy = dy / away * speed + sin(turn) * WEAVE
-drones_b[i * DRONE_FIELDS] = clamp(x + vx * frame.dt, -MARGIN, WIDTH as f32 + MARGIN)
-drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, -MARGIN, HEIGHT as f32 + MARGIN)</code></pre>
+let circle = Vec2(cos(turn), sin(turn))
+let velocity = way / away * speed + circle * WEAVE
+drone.place = kept_near(drone.place + velocity * frame.dt)</code></pre>
 
-<p><code>vx</code> and <code>vy</code> are the speed to the side and the speed up or down. The first part of each leads to
-  the ship. The second part is the circle: <code>turn</code> says where on its circle the drone is, and
-  <code>cos</code> and <code>sin</code> turn that into a direction. <code>WEAVE</code> is how strong the
-  circling is.</p>
+<p><code>turn</code> says where on its circle the drone is, and <code>cos</code> and <code>sin</code> make a direction of
+  that. <code>velocity</code> says how fast the drone flies and where to. It has two parts: the first leads to the ship,
+  the second is the circle, and <code>WEAVE</code> is how strong the circling is.</p>
 
-<p>The new place is the old one plus a small step. <code>clamp</code> keeps it between two numbers, so that no drone
-  gets lost. <code>MARGIN</code> lets them fly 20 pixels past the edge of the picture, where you cannot see them.</p>
+<p>The new place is the old one plus a small step. <code>kept_near</code> makes sure that no drone gets lost:</p>
+
+<pre><code class="language-miri">fn kept_near(place Vec2&lt;f32&gt;) Vec2&lt;f32&gt;
+    let x = clamp(place.x, -MARGIN, WIDTH as f32 + MARGIN)
+    let y = clamp(place.y, -MARGIN, HEIGHT as f32 + MARGIN)
+    return Vec2(x, y)</code></pre>
+
+<p>A place goes in, and a place comes out. <code>clamp</code> keeps a number between two others. <code>MARGIN</code> lets the
+  drones fly 20 pixels past the edge of the picture, where you cannot see them.</p>
 
 <h3 id="swarm-again">More and more of them</h3>
 <p>A drone that gets to the ship starts again just outside the picture. The code calls that place the <em>rim</em>. A drone may also get
@@ -325,29 +356,28 @@ drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, -MARGIN, HEIGHT as f32
 
 <pre><code class="language-miri">let luck = i + frame.index % LUCKY_FRAMES * DRONES
 let tired = chance(luck) &lt; frame.dt / FLIGHT_SECONDS
-if away &lt; ARRIVED or tired
-    drones_b[i * DRONE_FIELDS] = rim_x(luck + 1)
-    drones_b[i * DRONE_FIELDS + Y] = rim_y(luck + 1)</code></pre>
+if away &lt; ARRIVED or tired: drone.place = rim(luck + 1)
+drones_b[i] = drone</code></pre>
 
 <p><code>frame.index</code> counts the pictures, so <code>luck</code> is a different number for each drone and in each
   picture. It is what we give to <code>chance</code>, like throwing the dice again. It must not grow forever, because
   a whole number on the GPU cannot be larger than about two billion, and Miri stops a program that goes past it. That is why the count
   starts again after 100,000 pictures, which is <code>LUCKY_FRAMES</code>.</p>
 
-<p><code>rim_x</code> and <code>rim_y</code> pick a place on the rim. What is left over when the key is divided by 4 decides which of the four
-  sides it is:</p>
+<p><code>rim</code> picks a place on one of the four sides:</p>
 
-<pre><code class="language-miri">fn rim_x(key int) f32
-    let along = chance(key) * WIDTH as f32
-    if key % 4 == 0: return -MARGIN
-    if key % 4 == 1: return WIDTH as f32 + MARGIN
-    return along
+<pre><code class="language-miri">fn rim(key int) Vec2&lt;f32&gt;
+    let across = chance(key) * WIDTH as f32
+    let down = chance(key) * HEIGHT as f32
+    match key % 4
+        0: Vec2(-MARGIN, down)
+        1: Vec2(WIDTH as f32 + MARGIN, down)
+        2: Vec2(across, -MARGIN)
+        _: Vec2(across, HEIGHT as f32 + MARGIN)</code></pre>
 
-fn rim_y(key int) f32
-    let along = chance(key) * HEIGHT as f32
-    if key % 4 == 2: return -MARGIN
-    if key % 4 == 3: return HEIGHT as f32 + MARGIN
-    return along</code></pre>
+<p>What is left over when you divide the key by 4 is 0, 1, 2 or 3. <code>match</code> looks for the line that begins with
+  that number, and the function returns the place that stands there: left, right, above or below. The
+  <code>_</code> stands for everything else, which here can only be 3.</p>
 
 <h3 id="swarm-draw">How they are drawn</h3>
 <p>For the ship, every pixel asked whether the ship was near. Asking that about twelve thousand drones would take far too
@@ -361,31 +391,29 @@ fn rim_y(key int) f32
 <p>In every picture, the marks of the last one are wiped away first:</p>
 
 <pre><code class="language-miri">forall pixel in 0..PIXELS
-    atomic_exchange(dots, pixel, 0 as i32)</code></pre>
+    atomic_exchange(dots, pixel, 0)</code></pre>
 
 <p>A drone is a little square of three by three pixels. That is nine marks, and each one gets its own thread:</p>
 
 <pre><code class="language-miri">forall i in 0..DOTS
-    let drone = i / DOT * DRONE_FIELDS
-    let x = drones_b[drone] as int + i % 3 - 1
-    let y = drones_b[drone + Y] as int + i / 3 % 3 - 1
+    let drone = drones_b[i / DOT]
+    let x = drone.place.x as int + i % 3 - 1
+    let y = drone.place.y as int + i / 3 % 3 - 1
     let inside = x &gt;= 0 and x &lt; WIDTH and y &gt;= 0 and y &lt; HEIGHT
-    if inside: atomic_max(dots, y * WIDTH + x, 1 as i32)</code></pre>
+    if inside: atomic_max(dots, y * WIDTH + x, 1)</code></pre>
+
+<p>Dividing whole numbers drops the rest. So with <code>i / DOT</code> the threads 0 to 8 all get drone 0, the next nine
+  get drone 1, and so on. The two lines below it give each of the nine another pixel of the square.</p>
 
 <p>Then the pixels get their turn, and a pixel with a mark turns blue. This comes before the lines for the ship, so that the
   ship is on top. Atomic numbers have their own commands. To read one, you add zero to it:</p>
 
-<pre><code class="language-miri">if atomic_add(dots, pixel, 0 as i32) == 1
-    red = red + 0.12
-    green = green + 0.62
-    blue = blue + 0.68</code></pre>
+<pre><code class="language-miri">if atomic_add(dots, pixel, 0) == 1: colour += Vec3(0.12, 0.62, 0.68)</code></pre>
 
 <h3 id="swarm-type">If you type it yourself</h3>
-<p>Atomic numbers need one more line beside the other two at the very top, <code>use system.gpu.atomic</code>. These are the new names and numbers:</p>
+<p>Atomic numbers need one more line beside the other three at the very top, <code>use system.gpu.atomic</code>. These are the new names and numbers:</p>
 
 <pre><code class="language-miri">const DRONES = 12000
-const DRONE_FIELDS = 2
-const DRONE_NUMBERS = DRONES * DRONE_FIELDS
 const DOT = 9
 const DOTS = DRONES * DOT</code></pre>
 
@@ -396,9 +424,6 @@ const DRONE_SPEED = 62.0
 const WEAVE = 75.0
 const ARRIVED = 30.0
 const FLIGHT_SECONDS = 6.0</code></pre>
-
-<pre><code class="language-miri">gpu var drones_a = Array&lt;f32, DRONE_NUMBERS&gt;()
-gpu var drones_b = Array&lt;f32, DRONE_NUMBERS&gt;()</code></pre>
 
 <!-- Step 4 -->
 <h2 id="crowd">Room for each other</h2>
@@ -418,63 +443,70 @@ gpu var drones_b = Array&lt;f32, DRONE_NUMBERS&gt;()</code></pre>
 <p>This function finds the tile for a place, and in the code a tile is called a <em>cell</em>. It stays one cell away
   from the edge, so that every cell it returns has a neighbour on each side:</p>
 
-<pre><code class="language-miri">fn cell_at(x f32, y f32) int
-    let column = max(1, min(COLUMNS - 2, x as int / CELL_SIZE))
-    let row = max(1, min(ROWS - 2, y as int / CELL_SIZE))
+<pre><code class="language-miri">fn cell_at(place Vec2&lt;f32&gt;) int
+    let column = max(1, min(COLUMNS - 2, place.x as int / CELL_SIZE))
+    let row = max(1, min(ROWS - 2, place.y as int / CELL_SIZE))
     return row * COLUMNS + column</code></pre>
 
 <h3 id="crowd-count">Counting</h3>
 <p>Every drone adds one to its cell. Again many of them do it at the same moment, so the counters are atomic:</p>
 
 <pre><code class="language-miri">forall i in 0..DRONES
-    let cell = cell_at(drones_a[i * DRONE_FIELDS], drones_a[i * DRONE_FIELDS + Y])
-    atomic_add(flying, cell, 1 as i32)</code></pre>
+    let cell = cell_at(drones_a[i].place)
+    atomic_add(flying, cell, 1)</code></pre>
 
 <p>The next loop writes down the results and sets the counters back to zero for the next picture.
   <code>atomic_exchange</code> does both in one go: it puts in a new number and hands you the old one.</p>
 
 <pre><code class="language-miri">forall cell in 0..CELLS
-    crowd[cell] = atomic_exchange(flying, cell, 0 as i32) as f32</code></pre>
+    crowd[cell] = atomic_exchange(flying, cell, 0) as f32</code></pre>
 
 <p>Both loops come before the one for the drones.</p>
 
 <h3 id="crowd-push">Making room</h3>
-<p>Now the drones get their turn. If there are too many in its <code>cell</code>, a drone compares left with right and above
-  with below. It drifts towards the side with fewer:</p>
+<p>Now the drones get their turn. The cells are numbered like the pixels, row after row, so it is easy to find the
+  neighbours of a <code>cell</code>:</p>
+
+<pre><code class="language-miri">let left = cell - 1
+let right = cell + 1
+let above = cell - COLUMNS
+let below = cell + COLUMNS</code></pre>
+
+<p>A drone compares left with right and above with below. That gives a direction, and it points to the side with fewer
+  drones. But only when there are too many in the cell does the drone get a push:</p>
 
 <pre><code class="language-miri">let push = PUSH if crowd[cell] &gt; ROOM else 0.0
-let push_x = (crowd[cell - 1] - crowd[cell + 1]) * push
-let push_y = (crowd[cell - COLUMNS] - crowd[cell + COLUMNS]) * push</code></pre>
+let emptier = Vec2(crowd[left] - crowd[right], crowd[above] - crowd[below])</code></pre>
 
-<p>This push is added to the speed:</p>
+<p>The push becomes the third part of the velocity:</p>
 
-<pre><code class="language-miri">let vx = dx / away * speed + cos(turn) * WEAVE + push_x
-let vy = dy / away * speed + sin(turn) * WEAVE + push_y</code></pre>
+<pre><code class="language-miri">let velocity = way / away * speed + circle * WEAVE + emptier * push</code></pre>
 
 <p>One thing is still missing: which cell a drone looks at. If it always were its own, all drones of a cell would get the same push and move as one block, and you would see the squares of the floor in the crowd. So each drone looks a little to the side, in every
-  picture another way. These lines come before the push:</p>
+  picture another way. These lines come before the neighbours:</p>
 
-<pre><code class="language-miri">let luck = i + frame.index % LUCKY_FRAMES * DRONES
-// A drone looks up a cell a little beside itself, each time another way.
-let aside = (chance(luck + 1) - 0.5) * CELL_SIZE as f32
-let below = (chance(luck + 2) - 0.5) * CELL_SIZE as f32
-let cell = cell_at(x + aside, y + below)</code></pre>
+<pre><code class="language-miri">// A drone looks up a cell a little beside itself, each time another way.
+let aside = Vec2(chance(luck + 1), chance(luck + 2)) - 0.5
+let cell = cell_at(drone.place + aside * CELL_SIZE as f32)</code></pre>
 
-<p><code>luck</code> throws the dice, as in the last step. Now a drone close to the border of two cells sometimes uses the one and sometimes the other, and the squares are gone.</p>
+<p><code>luck</code> throws the dice, as in the last step. <code>chance</code> gives a number from 0 to 1, and
+  <code>- 0.5</code> makes it one from −0.5 to 0.5, so the drone looks up to half a cell away. Now a drone close to the border of two cells sometimes uses the one and sometimes the other, and the squares are gone.</p>
 
 <p><code>ROOM</code> is how many drones fit into a
   cell before it gets uncomfortable: a larger number makes a denser crowd. <code>PUSH</code> is how hard they push: a larger
   number makes them jump apart. Try other values. These two numbers decide how the swarm feels.</p>
 
 <h3 id="crowd-type">If you type it yourself</h3>
-<p>In this step the drones stay. So delete the lines that send them back to the rim, from <code>let tired</code> to the end of
-  that loop. <code>rim_x</code>, <code>rim_y</code>, <code>MARGIN</code>, <code>ARRIVED</code> and
-  <code>FLIGHT_SECONDS</code> can go too, and the drones stop at the edge of the picture:</p>
+<p>In this step the drones stay. So delete the lines that send them back to the rim, the one with <code>let tired</code>
+  and the one below it. <code>ARRIVED</code> and <code>FLIGHT_SECONDS</code> can go too. The line with
+  <code>let luck</code> moves up, to the start of the loop, because <code>aside</code> needs it.</p>
 
-<pre><code class="language-miri">drones_b[i * DRONE_FIELDS] = clamp(x + vx * frame.dt, 0.0, WIDTH as f32)
-drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, 0.0, HEIGHT as f32)</code></pre>
+<p>The rim is now where all drones come from, so they start there too:</p>
 
-<p>The rim comes back in the next step. The new names and numbers are:</p>
+<pre><code class="language-miri">forall i in 0..DRONES
+    drones_a[i].place = rim(i)</code></pre>
+
+<p>The new names and numbers are:</p>
 
 <pre><code class="language-miri">const CELL_SIZE = 10
 const COLUMNS = WIDTH / CELL_SIZE
@@ -495,32 +527,42 @@ gpu var crowd = Array&lt;f32, CELLS&gt;()</code></pre>
 {% include game-step.html step="game-5-chain" hint="gather them, then press" %}
 
 <h3 id="chain-state">What a drone has to know</h3>
-<p>A drone can now fly, burn, or be gone for a while before it comes back. One more number for each drone is enough to
-  remember this:</p>
+<p>A drone can now fly, burn, or be gone for a while before it comes back. Two more fields are enough to remember this:</p>
 
-<pre><code class="language-miri">// What a drone remembers. Its state is 0 while it flies, the seconds it still burns
-// when above, and the seconds until it is back when below.
-const STATE = 2</code></pre>
+<pre><code class="language-miri">// What a drone remembers: how many seconds it still burns, and how many it still rests
+// before it comes back. While it flies, both are 0.
+struct Drone
+    place Vec2&lt;f32&gt;
+    burn f32
+    rest f32</code></pre>
 
-<p>So 0 means “flies”, 0.3 means “burns for another 0.3 seconds”, and −4 means “comes back in 4 seconds”. A drone now has
-  three numbers, so <code>DRONE_FIELDS</code> becomes 3.</p>
+<p>When <code>burn</code> is 0.3, the drone burns for another 0.3 seconds. When <code>rest</code> is 4, it
+  rests for another 4 seconds.</p>
 
 <h3 id="chain-spark">Throwing the spark</h3>
-<p>The ship gets two more numbers as well. <code>CHARGE</code> says how full its battery is, from 0 to 1. You see it as the
-  ring around the ship. <code>SPARK</code> says how far the spark reaches. It is zero all the time, except in the one
-  picture in which you press with a full battery. <code>frame.clicked</code> is true in exactly that picture. With these two, <code>SHIP_FIELDS</code> becomes 4:</p>
+<p>The ship gets two more fields as well:</p>
 
-<pre><code class="language-miri">let fires = frame.clicked and ship_a[CHARGE] &gt;= 1.0
-ship_b[SPARK] = SPARK_REACH if fires else 0.0
-ship_b[CHARGE] = 0.0 if fires else min(1.0, ship_a[CHARGE] + frame.dt / RECHARGE_SECONDS)</code></pre>
+<pre><code class="language-miri">struct Ship
+    place Vec2&lt;f32&gt;
+    charge f32
+    spark f32</code></pre>
+
+<p><code>charge</code> says how full its battery is, from 0 to 1. You see it as the
+  ring around the ship. <code>spark</code> says how far the spark reaches. It is zero all the time, except in the one
+  picture in which you press with a full battery. <code>frame.clicked</code> is true in exactly that picture:</p>
+
+<pre><code class="language-miri">let fires = frame.clicked and ship.charge == 1.0
+ship.spark = SPARK_REACH if fires else 0.0
+ship.charge = 0.0 if fires else min(1.0, ship.charge + frame.dt / RECHARGE_SECONDS)</code></pre>
 
 <h3 id="chain-spread">How fire finds the next drone</h3>
 <p>The tiles from the last step already know who is next to whom. This time we also count the <em>burning</em> drones on
-  each tile. A drone that flies looks at its own tile and at the four around it, and if something burns there, it can
-  catch fire:</p>
+  each tile. A drone that flies looks at its own tile and at the four around it. If something burns there, it can
+  catch fire. And if the spark reaches it, it always does:</p>
 
-<pre><code class="language-miri">let beside = fire[cell - 1] + fire[cell + 1] + fire[cell - COLUMNS] + fire[cell + COLUMNS]
-let catches = spreads and fire[cell] + beside &gt; 0.0 and chance(luck) &lt; CATCH_CHANCE</code></pre>
+<pre><code class="language-miri">let near = fire[cell] + fire[left] + fire[right] + fire[above] + fire[below]
+let catches = spreads and near &gt; 0.0 and chance(luck) &lt; CATCH_CHANCE
+if away &lt; ship.spark or catches: drone.burn = BURN_SECONDS</code></pre>
 
 <p>Even right next to a fire, a drone does not always catch fire. In each picture the chance is 16 in 100. This makes the
   fire spread unevenly, with a ragged edge, like real fire.</p>
@@ -528,7 +570,25 @@ let catches = spreads and fire[cell] + beside &gt; 0.0 and chance(luck) &lt; CAT
 <p>A fire must also end at some point. The rule for that is short: while your battery charges, the fire can spread, and no
   new drones arrive. As soon as the battery is full, no other drone catches fire.</p>
 
-<pre><code class="language-miri">let spreads = ship_b[CHARGE] &lt; 1.0</code></pre>
+<pre><code class="language-miri">let spreads = ship.charge &lt; 1.0</code></pre>
+
+<h3 id="chain-states">Burn, rest, fly</h3>
+<p>In each picture a drone does one of three things. The first two are short:</p>
+
+<pre><code class="language-miri">if drone.burn &gt; 0.0
+    drone.burn -= frame.dt
+    // Burnt out: it rests for a while, then comes in from the rim.
+    if drone.burn &lt;= 0.0
+        drone.burn = 0.0
+        drone.rest = chance(luck + 1) * MOST_REST_SECONDS
+        drone.place = rim(luck)
+else if drone.rest &gt; 0.0
+    if not spreads: drone.rest = max(0.0, drone.rest - frame.dt)</code></pre>
+
+<p>A burning drone stays where it is until its time is up. Then it gets a new place on the rim and rests, for up to nine
+  seconds. A resting drone only waits, and its time runs only while the battery is full. After that comes one more
+  <code>else</code>, for a drone that flies. Everything you know from the last step stands under it, and so does the
+  code for catching fire.</p>
 
 <h3 id="chain-fun">Why this is fun</h3>
 <p>Fire runs quickly through a dense crowd and dies where the drones are far apart. So a careful player waits, lets them
@@ -547,9 +607,7 @@ glow_b[cell] = (glow_a[inside] + around) * 0.18 + fire[inside] * 0.05</code></pr
   When the pixels are painted, each one mixes the light of the four closest tiles into one number, <code>light</code>, so you see a soft glow and no
   squares. The more light there is, the closer the colour of the floor gets to orange:</p>
 
-<pre><code class="language-miri">red = mix(red, 1.0, light)
-green = mix(green, 0.42, light)
-blue = mix(blue, 0.08, light)</code></pre>
+<pre><code class="language-miri">colour = mix(colour, Vec3(1.0, 0.42, 0.08), light)</code></pre>
 
 <p><code>mix(a, b, part)</code> goes from <code>a</code> to <code>b</code>: it is <code>a</code> when <code>part</code> is 0,
   <code>b</code> when it is 1, and something in between otherwise.</p>
@@ -561,9 +619,9 @@ blue = mix(blue, 0.08, light)</code></pre>
 <ul>
   <li>The numbers at the top, such as <code>SPARK_REACH</code> and <code>BURN_SECONDS</code>. Change them, and the game feels different.</li>
   <li>The new arrays: <code>burning</code> and <code>fire</code> count like <code>flying</code> and <code>crowd</code>, and <code>glow_a</code> and <code>glow_b</code> are a pair for the light.</li>
-  <li>Only a drone that flies moves on: <code>moves</code> is zero for all others.</li>
-  <li>A drone that has burnt out gets a new place on the rim, and a time below zero until it comes back.</li>
-  <li>The marks of the drones have two colours now, 1 for flying and 2 for burning.</li>
+  <li>A drone that burns is counted in <code>burning</code>, one that flies in <code>flying</code>, and one that rests nowhere.</li>
+  <li>At the start all drones rest, each for another time, so they come in little by little.</li>
+  <li>The marks of the drones have two colours now, 1 for flying and 2 for burning. A resting drone leaves no mark.</li>
   <li>The ring around the ship is drawn like the ship, only that a pixel asks whether it is at the right distance.</li>
 </ul>
 
@@ -579,73 +637,91 @@ blue = mix(blue, 0.08, light)</code></pre>
   thread keeps it. So the drones report: there is one counter for “I was lit” and one for “I hit the ship”, and both are
   atomic.</p>
 
-<pre><code class="language-miri">if lights
-    atomic_add(reports, LIT, 1 as i32)
-    drones_b[i * DRONE_FIELDS + STATE] = BURN_SECONDS
-if flies and away &lt; SHIP_SIZE: atomic_add(reports, HITS, 1 as i32)</code></pre>
+<pre><code class="language-miri">if away &lt; ship.spark or catches
+    drone.burn = BURN_SECONDS
+    atomic_add(reports, LIT, 1)
+if away &lt; SHIP_SIZE: atomic_add(reports, HITS, 1)</code></pre>
 
 <p>In the next picture the ship's thread reads both counters and sets them back to zero:</p>
 
-<pre><code class="language-miri">let lit = atomic_exchange(reports, LIT, 0 as i32) as f32
-let hits = atomic_exchange(reports, HITS, 0 as i32)</code></pre>
+<pre><code class="language-miri">let lit = atomic_exchange(reports, LIT, 0)
+let hits = atomic_exchange(reports, HITS, 0)</code></pre>
 
 <h3 id="rules-rules">The rules</h3>
-<p>All the rules are in that one thread. The round is over when there are no lives left. Two
-  seconds later, when <code>SAFE</code> has run down, a press begins a new one:</p>
+<p>For the rules the ship has to remember three more things: for how many seconds nothing can hurt it, its lives, and the
+  score. Lives and points are whole numbers, so these fields are <code>i32</code>:</p>
 
-<pre><code class="language-miri">let over = ship_a[LIVES] &lt;= 0.0
-let begins = over and ship_a[SAFE] &lt;= 0.0 and frame.clicked</code></pre>
+<pre><code class="language-miri">struct Ship
+    place Vec2&lt;f32&gt;
+    charge f32
+    spark f32
+    safe f32
+    lives i32
+    score i32</code></pre>
+
+<p>All the rules are in that one thread. The round is over when there are no lives left. Two
+  seconds later, when <code>safe</code> has run down, a press begins a new one:</p>
+
+<pre><code class="language-miri">let over = ship.lives == 0
+let begins = over and ship.safe == 0.0 and frame.clicked</code></pre>
 
 <p>The other rules follow, and you can almost read them aloud:</p>
 
-<pre><code class="language-miri">let hurt = hits &gt;= CAUGHT as i32 and ship_a[SAFE] &lt;= 0.0 and not over
-let lives = ship_a[LIVES] - (1.0 if hurt else 0.0)
-ship_b[LIVES] = FULL_LIVES as f32 if begins else lives
-ship_b[SAFE] = SAFE_SECONDS as f32 if hurt or begins else max(0.0, ship_a[SAFE] - frame.dt)
-ship_b[SCORE] = 0.0 if begins else ship_a[SCORE] + (0.0 if over else lit)</code></pre>
+<pre><code class="language-miri">let hurt = not over and ship.safe == 0.0 and hits &gt;= CAUGHT
+
+ship.safe = max(0.0, ship.safe - frame.dt)
+if not over: ship.score += lit as i32
+if hurt
+    ship.lives -= 1
+    ship.safe = SAFE_SECONDS
+if begins
+    ship.lives = FULL_LIVES
+    ship.safe = SAFE_SECONDS
+    ship.score = 0</code></pre>
 
 <ul>
   <li>You are hurt if <code>CAUGHT</code> drones are on you at once, unless you are safe or the round is over. That is twelve. A
     single drone does no harm: with twelve thousand of them, nobody could dodge every one.</li>
-  <li>Being hurt costs a life. A new round gives you all three.</li>
+  <li>The score grows with every drone you light, as long as the round is not over.</li>
+  <li>Being hurt costs a life. A new round gives you all three, and the score starts at zero.</li>
   <li>After a hit, and at the start, nothing can hurt you for two seconds. Without this rule the swarm would take all your
     lives at once.</li>
-  <li>The score grows with every drone you light, and starts at zero in a new round.</li>
 </ul>
 
-<p>The press that begins a round also throws a spark, so you start with some room around you, even if the swarm was
-  already waiting. This is the line from the last step, with one more condition:</p>
+<p>Then comes the spark, as in the last step. It has one more condition, because without lives you cannot fire:</p>
 
-<pre><code class="language-miri">let fires = frame.clicked and (begins or not over) and ship_a[CHARGE] &gt;= 1.0</code></pre>
+<pre><code class="language-miri">let fires = frame.clicked and ship.charge == 1.0 and ship.lives &gt; 0</code></pre>
+
+<p>The press that begins a round has just given you three lives, so it also throws a spark. You start with some room around you, even if the swarm was
+  already waiting.</p>
 
 <p>The start needs no rule of its own. When the game opens, every number that the program does not set is zero. So the ship has no lives, the
   round counts as over, and the game waits for your press.</p>
 
-<p>For these rules the ship remembers three more numbers, <code>LIVES</code>, <code>SAFE</code> and <code>SCORE</code>, so <code>SHIP_FIELDS</code> becomes 7. Copy the whole program from below the picture, as in the last step.</p>
+<p>There are a few more new lines at the top. Copy the whole program from below the picture, as in the last step.</p>
 
 <h3 id="rules-show">What the player sees</h3>
 <p>The pixels show the rules. The dots in the top left corner are the lives that are left, and while nothing can hurt the ship, it
   blinks. That is easy to miss in a crowd of drones, so a hit also turns the whole picture red, and a ring runs out from the
   ship:</p>
 
-<pre><code class="language-miri">let hit = ship_b[SAFE] / SAFE_SECONDS if ship_b[LIVES] &lt; FULL_LIVES else 0.0
-let shock = hit &gt; 0.0 and abs(away - (1.0 - hit) * 400.0) &lt; 3.0
-red = 1.0 if shock else mix(red, 0.9, hit * 0.4)
-green = 0.3 if shock else green * (1.0 - hit * 0.4)
-blue = 0.2 if shock else blue * (1.0 - hit * 0.4)</code></pre>
+<pre><code class="language-miri">let hit = ship.safe / SAFE_SECONDS if ship.lives &lt; FULL_LIVES else 0.0
+colour = mix(colour, Vec3(0.9, 0.0, 0.0), hit * 0.4)
+if hit &gt; 0.0 and abs(away - (1.0 - hit) * 400.0) &lt; 3.0: colour = Vec3(1.0, 0.3, 0.2)</code></pre>
 
 <p><code>hit</code> is 1 at the moment of the hit and falls to 0 in two seconds. The red fades with it, and the ring grows. At the
   start of a round the ship is safe too, but it has all its lives, so nothing turns red.</p>
 
 <p>When the last life is lost, the picture gets darker. Then a triangle glows in the middle, like the sign for “play”:</p>
 
-<pre><code class="language-miri">if over and hit == 0.0
+<pre><code class="language-miri">// The round is lost: the picture gets darker.
+if over: colour *= 0.5 + hit * 0.5
+// Nobody plays: a glowing triangle asks for a press.
+if over and hit == 0.0
     let from_tip = (WIDTH / 2 + 30 - x) as f32
-    let sign = from_tip &lt; 54.0 and abs((y - HEIGHT / 2) as f32) &lt; from_tip * 0.6
     let shine = 0.7 + 0.3 * sin(frame.time * 5.0)
-    red = shine if sign else red
-    green = shine * 0.85 if sign else green
-    blue = shine * 0.35 if sign else blue</code></pre>
+    if from_tip &lt; 54.0 and abs((y - HEIGHT / 2) as f32) &lt; from_tip * 0.6
+        colour = Vec3(1.0, 0.85, 0.35) * shine</code></pre>
 
 <p>The triangle points to the right. <code>from_tip</code> is how far a pixel is to the left of its tip. The
   further left, the taller the triangle. A game should always show what has just happened, and what it is waiting for.</p>
@@ -680,20 +756,25 @@ miri build --release --target web-gpu --out game game.mi</code></pre>
 
 <h3 id="page-score">Telling the page the score</h3>
 <p>The score is in the memory of the GPU, where a web page cannot see it. So the game copies what the page may know to a
-  small array, like a scoreboard. The finished game already does this. It creates the array at the top:</p>
+  place of its own, like a scoreboard. The finished game already does this. The scoreboard is a type with two
+  fields, and there is one of it:</p>
 
-<pre><code class="language-miri">gpu var board = Array&lt;f32, 2&gt;()</code></pre>
+<pre><code class="language-miri">struct Board
+    score i32
+    lives i32</code></pre>
 
-<p>And it fills it in a loop of its own, right after the one for the ship:</p>
+<pre><code class="language-miri">gpu var board = Array&lt;Board, 1&gt;()</code></pre>
+
+<p>A loop of its own fills it, right after the one for the ship:</p>
 
 <pre><code class="language-miri">forall _ in 0..1
-    board[0] = ship_b[SCORE]
-    board[1] = ship_b[LIVES]</code></pre>
+    board[0] = Board(score: ship_b[0].score, lives: ship_b[0].lives)</code></pre>
 
 <h3 id="page-html">The page</h3>
 <p>Save this as <code>play.html</code> in the folder <code>game</code>. It is an ordinary web page, written in HTML, CSS and
   JavaScript and not in Miri. The line with <code>statsBuffer</code> names the scoreboard,
-  and the function below it gets the new numbers several times a second:</p>
+  and the function below it gets the new numbers several times a second, in the order of the fields: first the score, then
+  the lives.</p>
 
 {% capture page_src %}{% include examples/game-page.html %}{% endcapture %}
 <pre><code class="language-html">{{ page_src | strip | escape }}</code></pre>
@@ -724,8 +805,8 @@ miri build --release --target web-gpu --out game game.mi</code></pre>
 <p>You now have a complete game in about 280 lines. It is yours, so change it. Here are some ideas, from small to large:</p>
 
 <ul>
-  <li>Every time you light 2,000 drones, the swarm gets a little faster. Every drone can read the score in
-    <code>ship_b[SCORE]</code>.</li>
+  <li>Every time you light 2,000 drones, the swarm gets a little faster. Every drone already
+    looks at the ship, so it can read <code>ship.score</code>.</li>
   <li>A big drone needs three sparks, and sets off a huge chain when it burns.</li>
   <li>There are walls on the floor that neither you nor the drones can cross.</li>
   <li>After each minute, the game stops and you choose one of three upgrades.</li>
@@ -735,7 +816,7 @@ miri build --release --target web-gpu --out game game.mi</code></pre>
 <p><a href="https://lumbolt.com">Lumbolt</a>, the big game from the first page, is made in the same way as your small one. It has
   waves, upgrades, three maps, a giant at the end and music. Its
   <a href="https://github.com/miri-lang/lumbolt" target="_blank" rel="noopener">source code</a> is open, and you will
-  recognise the pairs of arrays, the tiles, the chain and the scoreboard. If you want to look inside:</p>
+  recognise the drones, the pairs of arrays, the tiles, the chain and the scoreboard. If you want to look inside:</p>
 
 <ul>
   <li><a href="https://github.com/miri-lang/lumbolt/blob/main/src/lumbolt.mi" target="_blank" rel="noopener"><code>lumbolt.mi</code></a>

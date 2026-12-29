@@ -1,5 +1,6 @@
 use system.collections.array
 use system.gpu.atomic
+use system.gpu.vector
 use system.math
 
 const WIDTH = 960
@@ -9,8 +10,6 @@ const CHANNELS = 4
 const PAINT = PIXELS * CHANNELS
 
 const DRONES = 12000
-const DRONE_FIELDS = 3
-const DRONE_NUMBERS = DRONES * DRONE_FIELDS
 const DOT = 9
 const DOTS = DRONES * DOT
 
@@ -18,20 +17,6 @@ const CELL_SIZE = 10
 const COLUMNS = WIDTH / CELL_SIZE
 const ROWS = HEIGHT / CELL_SIZE
 const CELLS = COLUMNS * ROWS
-
-// What the ship remembers from frame to frame.
-const X = 0
-const Y = 1
-const CHARGE = 2
-const SPARK = 3
-const LIVES = 4
-const SAFE = 5
-const SCORE = 6
-const SHIP_FIELDS = 7
-
-// What a drone remembers. Its state is 0 while it flies, the seconds it still burns
-// when above, and the seconds until it is back when below.
-const STATE = 2
 
 // What the drones report to the ship.
 const LIT = 0
@@ -51,16 +36,38 @@ const SPARK_REACH = 55.0
 const RECHARGE_SECONDS = 2.5
 const BURN_SECONDS = 0.45
 const CATCH_CHANCE = 0.16
-const MOST_AWAY_SECONDS = 9.0
+const MOST_REST_SECONDS = 9.0
 const SAFE_SECONDS = 2.0
-const FULL_LIVES = 3.0
+const FULL_LIVES = 3
 // So many drones on the ship at once cost a life. Fewer do no harm.
 const CAUGHT = 12
 
-gpu var ship_a = Array<f32, SHIP_FIELDS>()
-gpu var ship_b = Array<f32, SHIP_FIELDS>()
-gpu var drones_a = Array<f32, DRONE_NUMBERS>()
-gpu var drones_b = Array<f32, DRONE_NUMBERS>()
+// What the ship remembers from frame to frame: how full its battery is, how far its spark
+// reaches right now, and for how many seconds nothing can hurt it.
+struct Ship
+    place Vec2<f32>
+    charge f32
+    spark f32
+    safe f32
+    lives i32
+    score i32
+
+// What a drone remembers: how many seconds it still burns, and how many it still rests
+// before it comes back. While it flies, both are 0.
+struct Drone
+    place Vec2<f32>
+    burn f32
+    rest f32
+
+// What the page around the game may read.
+struct Board
+    score i32
+    lives i32
+
+gpu var ship_a = Array<Ship, 1>()
+gpu var ship_b = Array<Ship, 1>()
+gpu var drones_a = Array<Drone, DRONES>()
+gpu var drones_b = Array<Drone, DRONES>()
 gpu var flying = Array<Atomic<i32>, CELLS>()
 gpu var burning = Array<Atomic<i32>, CELLS>()
 gpu var crowd = Array<f32, CELLS>()
@@ -69,42 +76,41 @@ gpu var glow_a = Array<f32, CELLS>()
 gpu var glow_b = Array<f32, CELLS>()
 gpu var reports = Array<Atomic<i32>, REPORTS>()
 gpu var dots = Array<Atomic<i32>, PIXELS>()
-gpu var board = Array<f32, 2>()
+gpu var board = Array<Board, 1>()
 gpu var paint = Array<f32, PAINT>()
 
 // A number from 0 to 1 that looks random and is the same for the same key.
 fn chance(key int) f32
     return hash_u32(key as u32) as f32 / 4294967295.0
 
-fn distance(dx f32, dy f32) f32
-    return sqrt(dx * dx + dy * dy)
-
-fn cell_at(x f32, y f32) int
-    let column = max(1, min(COLUMNS - 2, x as int / CELL_SIZE))
-    let row = max(1, min(ROWS - 2, y as int / CELL_SIZE))
+// The cell of a place. It has a neighbour on each side.
+fn cell_at(place Vec2<f32>) int
+    let column = max(1, min(COLUMNS - 2, place.x as int / CELL_SIZE))
+    let row = max(1, min(ROWS - 2, place.y as int / CELL_SIZE))
     return row * COLUMNS + column
 
-// Where a drone enters: somewhere on the rim, just outside the picture.
-fn rim_x(key int) f32
-    let along = chance(key) * WIDTH as f32
-    if key % 4 == 0: return -MARGIN
-    if key % 4 == 1: return WIDTH as f32 + MARGIN
-    return along
+// The closest place that is in the picture, or not far outside.
+fn kept_near(place Vec2<f32>) Vec2<f32>
+    let x = clamp(place.x, -MARGIN, WIDTH as f32 + MARGIN)
+    let y = clamp(place.y, -MARGIN, HEIGHT as f32 + MARGIN)
+    return Vec2(x, y)
 
-fn rim_y(key int) f32
-    let along = chance(key) * HEIGHT as f32
-    if key % 4 == 2: return -MARGIN
-    if key % 4 == 3: return HEIGHT as f32 + MARGIN
-    return along
+// Where a drone enters: somewhere on the rim, just outside the picture.
+fn rim(key int) Vec2<f32>
+    let across = chance(key) * WIDTH as f32
+    let down = chance(key) * HEIGHT as f32
+    match key % 4
+        0: Vec2(-MARGIN, down)
+        1: Vec2(WIDTH as f32 + MARGIN, down)
+        2: Vec2(across, -MARGIN)
+        _: Vec2(across, HEIGHT as f32 + MARGIN)
 
 forall i in 0..DRONES
-    drones_a[i * DRONE_FIELDS] = rim_x(i)
-    drones_a[i * DRONE_FIELDS + Y] = rim_y(i)
-    drones_a[i * DRONE_FIELDS + STATE] = 0.0 - chance(i + DRONES) * MOST_AWAY_SECONDS
+    drones_a[i].place = rim(i)
+    drones_a[i].rest = chance(i + DRONES) * MOST_REST_SECONDS
 
 forall _ in 0..1
-    ship_a[X] = WIDTH as f32 / 2.0
-    ship_a[Y] = HEIGHT as f32 / 2.0
+    ship_a[0].place = Vec2(WIDTH as f32, HEIGHT as f32) / 2.0
 
 forall x, y in 0..WIDTH, 0..HEIGHT
     paint[(y * WIDTH + x) * CHANNELS + 3] = 1.0
@@ -112,178 +118,163 @@ forall x, y in 0..WIDTH, 0..HEIGHT
 gpu frame
     // The ship: one thread that reads the pointer and applies the rules.
     forall _ in 0..1
-        let lit = atomic_exchange(reports, LIT, 0 as i32) as f32
-        let hits = atomic_exchange(reports, HITS, 0 as i32)
-        let over = ship_a[LIVES] <= 0.0
-        let begins = over and ship_a[SAFE] <= 0.0 and frame.clicked
+        var ship = ship_a[0]
 
         // Until the pointer moves for the first time, both of its numbers are 0.
-        let steered = frame.mouse_x + frame.mouse_y > 0.0
-        let dx = frame.mouse_x * WIDTH as f32 - ship_a[X] if steered else 0.0
-        let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y] if steered else 0.0
-        let away = max(distance(dx, dy), 0.001)
-        let step = min(away, SHIP_SPEED * frame.dt)
-        ship_b[X] = ship_a[X] + dx / away * step
-        ship_b[Y] = ship_a[Y] + dy / away * step
+        if frame.mouse_x + frame.mouse_y > 0.0
+            let pointer = Vec2(frame.mouse_x * WIDTH as f32, frame.mouse_y * HEIGHT as f32)
+            let way = pointer - ship.place
+            let away = max(length(way), 0.001)
+            ship.place += way / away * min(away, SHIP_SPEED * frame.dt)
 
-        let fires = frame.clicked and (begins or not over) and ship_a[CHARGE] >= 1.0
-        ship_b[SPARK] = SPARK_REACH if fires else 0.0
-        ship_b[CHARGE] = 0.0 if fires else min(1.0, ship_a[CHARGE] + frame.dt / RECHARGE_SECONDS)
+        let lit = atomic_exchange(reports, LIT, 0)
+        let hits = atomic_exchange(reports, HITS, 0)
+        let over = ship.lives == 0
+        let begins = over and ship.safe == 0.0 and frame.clicked
+        let hurt = not over and ship.safe == 0.0 and hits >= CAUGHT
 
-        let hurt = hits >= CAUGHT as i32 and ship_a[SAFE] <= 0.0 and not over
-        let lives = ship_a[LIVES] - (1.0 if hurt else 0.0)
-        ship_b[LIVES] = FULL_LIVES as f32 if begins else lives
-        ship_b[SAFE] = SAFE_SECONDS as f32 if hurt or begins else max(0.0, ship_a[SAFE] - frame.dt)
-        ship_b[SCORE] = 0.0 if begins else ship_a[SCORE] + (0.0 if over else lit)
+        ship.safe = max(0.0, ship.safe - frame.dt)
+        if not over: ship.score += lit as i32
+        if hurt
+            ship.lives -= 1
+            ship.safe = SAFE_SECONDS
+        if begins
+            ship.lives = FULL_LIVES
+            ship.safe = SAFE_SECONDS
+            ship.score = 0
 
-    // What the page around the game may read.
+        let fires = frame.clicked and ship.charge == 1.0 and ship.lives > 0
+        ship.spark = SPARK_REACH if fires else 0.0
+        ship.charge = 0.0 if fires else min(1.0, ship.charge + frame.dt / RECHARGE_SECONDS)
+        ship_b[0] = ship
+
     forall _ in 0..1
-        board[0] = ship_b[SCORE]
-        board[1] = ship_b[LIVES]
+        board[0] = Board(score: ship_b[0].score, lives: ship_b[0].lives)
 
     // Every drone counts itself in its cell.
     forall i in 0..DRONES
-        let state = drones_a[i * DRONE_FIELDS + STATE]
-        let cell = cell_at(drones_a[i * DRONE_FIELDS], drones_a[i * DRONE_FIELDS + Y])
-        if state == 0.0: atomic_add(flying, cell, 1 as i32)
-        if state > 0.0: atomic_add(burning, cell, 1 as i32)
+        let drone = drones_a[i]
+        let cell = cell_at(drone.place)
+        if drone.burn > 0.0
+            atomic_add(burning, cell, 1)
+        else if drone.rest == 0.0
+            atomic_add(flying, cell, 1)
 
     // The counts of this frame, and zero for the next one.
     forall cell in 0..CELLS
-        crowd[cell] = atomic_exchange(flying, cell, 0 as i32) as f32
-        fire[cell] = atomic_exchange(burning, cell, 0 as i32) as f32
+        crowd[cell] = atomic_exchange(flying, cell, 0) as f32
+        fire[cell] = atomic_exchange(burning, cell, 0) as f32
 
     // The swarm: one thread for each drone.
     forall i in 0..DRONES
-        let x = drones_a[i * DRONE_FIELDS]
-        let y = drones_a[i * DRONE_FIELDS + Y]
-        let state = drones_a[i * DRONE_FIELDS + STATE]
+        var drone = drones_a[i]
+        let ship = ship_b[0]
         let luck = i + frame.index % LUCKY_FRAMES * DRONES
-        // A drone looks up a cell a little beside itself, each time another way.
-        let aside = (chance(luck + 1) - 0.5) * CELL_SIZE as f32
-        let below = (chance(luck + 2) - 0.5) * CELL_SIZE as f32
-        let cell = cell_at(x + aside, y + below)
-        // Fire spreads until the spark is charged again. No drone comes in before that.
-        let spreads = ship_b[CHARGE] < 1.0
+        // Fire spreads until the battery is full again. No drone comes in before that.
+        let spreads = ship.charge < 1.0
 
-        let dx = ship_b[X] - x
-        let dy = ship_b[Y] - y
-        let away = max(distance(dx, dy), 0.001)
+        if drone.burn > 0.0
+            drone.burn -= frame.dt
+            // Burnt out: it rests for a while, then comes in from the rim.
+            if drone.burn <= 0.0
+                drone.burn = 0.0
+                drone.rest = chance(luck + 1) * MOST_REST_SECONDS
+                drone.place = rim(luck)
+        else if drone.rest > 0.0
+            if not spreads: drone.rest = max(0.0, drone.rest - frame.dt)
+        else
+            // A drone looks up a cell a little beside itself, each time another way.
+            let aside = Vec2(chance(luck + 1), chance(luck + 2)) - 0.5
+            let cell = cell_at(drone.place + aside * CELL_SIZE as f32)
+            let left = cell - 1
+            let right = cell + 1
+            let above = cell - COLUMNS
+            let below = cell + COLUMNS
 
-        // Where it is too full, a drone drifts to the emptier side.
-        let push = PUSH if crowd[cell] > ROOM else 0.0
-        let push_x = (crowd[cell - 1] - crowd[cell + 1]) * push
-        let push_y = (crowd[cell - COLUMNS] - crowd[cell + COLUMNS]) * push
+            let way = ship.place - drone.place
+            let away = max(length(way), 0.001)
+            let speed = DRONE_SPEED * (0.7 + 0.6 * chance(i))
+            // Each drone flies small circles as well, in its own time.
+            let turn = frame.time * (1.0 + 2.0 * chance(i + 7)) + chance(i + 13) * 6.28
+            let circle = Vec2(cos(turn), sin(turn))
+            // Where it is too full, it drifts to the emptier side.
+            let push = PUSH if crowd[cell] > ROOM else 0.0
+            let emptier = Vec2(crowd[left] - crowd[right], crowd[above] - crowd[below])
+            let velocity = way / away * speed + circle * WEAVE + emptier * push
+            drone.place = kept_near(drone.place + velocity * frame.dt)
 
-        let beside = fire[cell - 1] + fire[cell + 1] + fire[cell - COLUMNS] + fire[cell + COLUMNS]
-        let catches = spreads and fire[cell] + beside > 0.0 and chance(luck) < CATCH_CHANCE
+            let near = fire[cell] + fire[left] + fire[right] + fire[above] + fire[below]
+            let catches = spreads and near > 0.0 and chance(luck) < CATCH_CHANCE
+            if away < ship.spark or catches
+                drone.burn = BURN_SECONDS
+                atomic_add(reports, LIT, 1)
+            if away < SHIP_SIZE: atomic_add(reports, HITS, 1)
 
-        let flies = state == 0.0
-        let lights = flies and (away < ship_b[SPARK] or catches)
-        let speed = DRONE_SPEED * (0.7 + 0.6 * chance(i))
-        // Each drone flies small circles as well, in its own time.
-        let turn = frame.time * (1.0 + 2.0 * chance(i + 7)) + chance(i + 13) * 6.28
-        let vx = dx / away * speed + cos(turn) * WEAVE + push_x
-        let vy = dy / away * speed + sin(turn) * WEAVE + push_y
-
-        let moves = frame.dt if flies else 0.0
-        drones_b[i * DRONE_FIELDS] = clamp(x + vx * moves, -MARGIN, WIDTH as f32 + MARGIN)
-        drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * moves, -MARGIN, HEIGHT as f32 + MARGIN)
-        drones_b[i * DRONE_FIELDS + STATE] = state
-
-        if lights
-            atomic_add(reports, LIT, 1 as i32)
-            drones_b[i * DRONE_FIELDS + STATE] = BURN_SECONDS
-        if flies and away < SHIP_SIZE: atomic_add(reports, HITS, 1 as i32)
-        // Burnt out: away for a while, then back at the rim.
-        if state > 0.0 and state <= frame.dt
-            drones_b[i * DRONE_FIELDS] = rim_x(luck)
-            drones_b[i * DRONE_FIELDS + Y] = rim_y(luck)
-            drones_b[i * DRONE_FIELDS + STATE] = 0.0 - chance(luck + 1) * MOST_AWAY_SECONDS
-        if state > frame.dt: drones_b[i * DRONE_FIELDS + STATE] = state - frame.dt
-        if state < 0.0 and not spreads: drones_b[i * DRONE_FIELDS + STATE] = min(0.0, state + frame.dt)
+        drones_b[i] = drone
 
     // The light of the fire spreads over the cells, and fades.
     forall cell in 0..CELLS
-        let inside = cell_at((cell % COLUMNS * CELL_SIZE) as f32, (cell / COLUMNS * CELL_SIZE) as f32)
+        let inside = cell_at(Vec2((cell % COLUMNS) as f32, (cell / COLUMNS) as f32) * CELL_SIZE as f32)
         let around = glow_a[inside - 1] + glow_a[inside + 1] + glow_a[inside - COLUMNS] + glow_a[inside + COLUMNS]
         glow_b[cell] = (glow_a[inside] + around) * 0.18 + fire[inside] * 0.05
 
     forall pixel in 0..PIXELS
-        atomic_exchange(dots, pixel, 0 as i32)
+        atomic_exchange(dots, pixel, 0)
 
     // A drone is a dot of nine pixels, and every pixel of it a thread.
     forall i in 0..DOTS
-        let drone = i / DOT * DRONE_FIELDS
-        let state = drones_b[drone + STATE]
-        let x = drones_b[drone] as int + i % 3 - 1
-        let y = drones_b[drone + Y] as int + i / 3 % 3 - 1
+        let drone = drones_b[i / DOT]
+        let x = drone.place.x as int + i % 3 - 1
+        let y = drone.place.y as int + i / 3 % 3 - 1
         let inside = x >= 0 and x < WIDTH and y >= 0 and y < HEIGHT
-        let colour = 2 if state > 0.0 else 1
-        if inside and state >= 0.0: atomic_max(dots, y * WIDTH + x, colour as i32)
+        let mark = 2 if drone.burn > 0.0 else 1
+        if inside and drone.rest == 0.0: atomic_max(dots, y * WIDTH + x, mark)
 
     forall pixel in 0..PIXELS
         let x = pixel % WIDTH
         let y = pixel / WIDTH
+        let place = Vec2(x as f32, y as f32)
+        let ship = ship_b[0]
         let line = 0.10 if x % 60 == 0 or y % 60 == 0 else 0.0
         let wave = 0.5 + 0.5 * sin((x + y) as f32 * 0.008 - frame.time * 1.5)
-        var red = 0.05 + line
-        var green = 0.06 + line
-        var blue = 0.16 + line * 2.0 + wave * 0.24
+        var colour = Vec3(0.05 + line, 0.06 + line, 0.16 + line * 2.0 + wave * 0.24)
 
         // The glow, read between the middles of four cells.
-        let across = clamp((x as f32 + 0.5) / CELL_SIZE as f32 - 0.5, 0.0, COLUMNS as f32 - 1.001)
-        let down = clamp((y as f32 + 0.5) / CELL_SIZE as f32 - 0.5, 0.0, ROWS as f32 - 1.001)
+        let across = clamp((place.x + 0.5) / CELL_SIZE as f32 - 0.5, 0.0, COLUMNS as f32 - 1.001)
+        let down = clamp((place.y + 0.5) / CELL_SIZE as f32 - 0.5, 0.0, ROWS as f32 - 1.001)
         let corner = down as int * COLUMNS + across as int
         let upper = mix(glow_b[corner], glow_b[corner + 1], fract(across))
         let lower = mix(glow_b[corner + COLUMNS], glow_b[corner + COLUMNS + 1], fract(across))
         let light = min(0.8, mix(upper, lower, fract(down)))
-        red = mix(red, 1.0, light)
-        green = mix(green, 0.42, light)
-        blue = mix(blue, 0.08, light)
+        colour = mix(colour, Vec3(1.0, 0.42, 0.08), light)
 
-        let dot = atomic_add(dots, pixel, 0 as i32)
-        if dot == 1
-            red = red + 0.12
-            green = green + 0.62
-            blue = blue + 0.68
-        if dot == 2
-            red = 1.0
-            green = 0.85
-            blue = 0.45
+        let mark = atomic_add(dots, pixel, 0)
+        if mark == 1: colour += Vec3(0.12, 0.62, 0.68)
+        if mark == 2: colour = Vec3(1.0, 0.85, 0.45)
 
-        let away = distance(x as f32 - ship_b[X], y as f32 - ship_b[Y])
-        let blinks = ship_b[SAFE] > 0.0 and fract(frame.time * 6.0) < 0.5
-        let over = ship_b[LIVES] <= 0.0
         // The ring around the ship is its charge, the dots in the corner its lives.
-        let ring = abs(away - SHIP_SIZE - 6.0 * ship_b[CHARGE]) < 1.0
-        let life = x / 24
-        let life_away = distance((x % 24) as f32 - 16.0, y as f32 - 16.0)
-        if not over and (away < SHIP_SIZE and not blinks or ring or life as f32 < ship_b[LIVES] and life_away < 7.0)
-            red = 1.0
-            green = 0.85
-            blue = 0.35
+        let away = length(place - ship.place)
+        let ring = abs(away - SHIP_SIZE - 6.0 * ship.charge) < 1.0
+        let blinks = ship.safe > 0.0 and fract(frame.time * 6.0) < 0.5
+        let in_ship = away < SHIP_SIZE and not blinks
+        let in_life = x / 24 < ship.lives and length(Vec2((x % 24) as f32, place.y) - 16.0) < 7.0
+        let over = ship.lives == 0
+        if not over and (in_ship or ring or in_life): colour = Vec3(1.0, 0.85, 0.35)
+
         // A hit: the picture turns red, and a ring runs out from the ship.
-        let hit = ship_b[SAFE] / SAFE_SECONDS if ship_b[LIVES] < FULL_LIVES else 0.0
-        let shock = hit > 0.0 and abs(away - (1.0 - hit) * 400.0) < 3.0
-        red = 1.0 if shock else mix(red, 0.9, hit * 0.4)
-        green = 0.3 if shock else green * (1.0 - hit * 0.4)
-        blue = 0.2 if shock else blue * (1.0 - hit * 0.4)
+        let hit = ship.safe / SAFE_SECONDS if ship.lives < FULL_LIVES else 0.0
+        colour = mix(colour, Vec3(0.9, 0.0, 0.0), hit * 0.4)
+        if hit > 0.0 and abs(away - (1.0 - hit) * 400.0) < 3.0: colour = Vec3(1.0, 0.3, 0.2)
         // The round is lost: the picture gets darker.
-        if over
-            red = red * (0.5 + hit * 0.5)
-            green = green * (0.5 + hit * 0.5)
-            blue = blue * (0.5 + hit * 0.5)
+        if over: colour *= 0.5 + hit * 0.5
         // Nobody plays: a glowing triangle asks for a press.
         if over and hit == 0.0
             let from_tip = (WIDTH / 2 + 30 - x) as f32
-            let sign = from_tip < 54.0 and abs((y - HEIGHT / 2) as f32) < from_tip * 0.6
             let shine = 0.7 + 0.3 * sin(frame.time * 5.0)
-            red = shine if sign else red
-            green = shine * 0.85 if sign else green
-            blue = shine * 0.35 if sign else blue
+            if from_tip < 54.0 and abs((y - HEIGHT / 2) as f32) < from_tip * 0.6
+                colour = Vec3(1.0, 0.85, 0.35) * shine
 
-        paint[pixel * CHANNELS] = red
-        paint[pixel * CHANNELS + 1] = green
-        paint[pixel * CHANNELS + 2] = blue
+        paint[pixel * CHANNELS] = colour.x
+        paint[pixel * CHANNELS + 1] = colour.y
+        paint[pixel * CHANNELS + 2] = colour.z
         paint[pixel * CHANNELS + 3] = 1.0

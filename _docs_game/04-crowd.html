@@ -35,63 +35,70 @@ demos: true
 <p>This function finds the tile for a place, and in the code a tile is called a <em>cell</em>. It stays one cell away
   from the edge, so that every cell it returns has a neighbour on each side:</p>
 
-<pre><code class="language-miri">fn cell_at(x f32, y f32) int
-    let column = max(1, min(COLUMNS - 2, x as int / CELL_SIZE))
-    let row = max(1, min(ROWS - 2, y as int / CELL_SIZE))
+<pre><code class="language-miri">fn cell_at(place Vec2&lt;f32&gt;) int
+    let column = max(1, min(COLUMNS - 2, place.x as int / CELL_SIZE))
+    let row = max(1, min(ROWS - 2, place.y as int / CELL_SIZE))
     return row * COLUMNS + column</code></pre>
 
 <h3 id="crowd-count">Counting</h3>
 <p>Every drone adds one to its cell. Again many of them do it at the same moment, so the counters are atomic:</p>
 
 <pre><code class="language-miri">forall i in 0..DRONES
-    let cell = cell_at(drones_a[i * DRONE_FIELDS], drones_a[i * DRONE_FIELDS + Y])
-    atomic_add(flying, cell, 1 as i32)</code></pre>
+    let cell = cell_at(drones_a[i].place)
+    atomic_add(flying, cell, 1)</code></pre>
 
 <p>The next loop writes down the results and sets the counters back to zero for the next picture.
   <code>atomic_exchange</code> does both in one go: it puts in a new number and hands you the old one.</p>
 
 <pre><code class="language-miri">forall cell in 0..CELLS
-    crowd[cell] = atomic_exchange(flying, cell, 0 as i32) as f32</code></pre>
+    crowd[cell] = atomic_exchange(flying, cell, 0) as f32</code></pre>
 
 <p>Both loops come before the one for the drones.</p>
 
 <h3 id="crowd-push">Making room</h3>
-<p>Now the drones get their turn. If there are too many in its <code>cell</code>, a drone compares left with right and above
-  with below. It drifts towards the side with fewer:</p>
+<p>Now the drones get their turn. The cells are numbered like the pixels, row after row, so it is easy to find the
+  neighbours of a <code>cell</code>:</p>
+
+<pre><code class="language-miri">let left = cell - 1
+let right = cell + 1
+let above = cell - COLUMNS
+let below = cell + COLUMNS</code></pre>
+
+<p>A drone compares left with right and above with below. That gives a direction, and it points to the side with fewer
+  drones. But only when there are too many in the cell does the drone get a push:</p>
 
 <pre><code class="language-miri">let push = PUSH if crowd[cell] &gt; ROOM else 0.0
-let push_x = (crowd[cell - 1] - crowd[cell + 1]) * push
-let push_y = (crowd[cell - COLUMNS] - crowd[cell + COLUMNS]) * push</code></pre>
+let emptier = Vec2(crowd[left] - crowd[right], crowd[above] - crowd[below])</code></pre>
 
-<p>This push is added to the speed:</p>
+<p>The push becomes the third part of the velocity:</p>
 
-<pre><code class="language-miri">let vx = dx / away * speed + cos(turn) * WEAVE + push_x
-let vy = dy / away * speed + sin(turn) * WEAVE + push_y</code></pre>
+<pre><code class="language-miri">let velocity = way / away * speed + circle * WEAVE + emptier * push</code></pre>
 
 <p>One thing is still missing: which cell a drone looks at. If it always were its own, all drones of a cell would get the same push and move as one block, and you would see the squares of the floor in the crowd. So each drone looks a little to the side, in every
-  picture another way. These lines come before the push:</p>
+  picture another way. These lines come before the neighbours:</p>
 
-<pre><code class="language-miri">let luck = i + frame.index % LUCKY_FRAMES * DRONES
-// A drone looks up a cell a little beside itself, each time another way.
-let aside = (chance(luck + 1) - 0.5) * CELL_SIZE as f32
-let below = (chance(luck + 2) - 0.5) * CELL_SIZE as f32
-let cell = cell_at(x + aside, y + below)</code></pre>
+<pre><code class="language-miri">// A drone looks up a cell a little beside itself, each time another way.
+let aside = Vec2(chance(luck + 1), chance(luck + 2)) - 0.5
+let cell = cell_at(drone.place + aside * CELL_SIZE as f32)</code></pre>
 
-<p><code>luck</code> throws the dice, as in the last step. Now a drone close to the border of two cells sometimes uses the one and sometimes the other, and the squares are gone.</p>
+<p><code>luck</code> throws the dice, as in the last step. <code>chance</code> gives a number from 0 to 1, and
+  <code>- 0.5</code> makes it one from −0.5 to 0.5, so the drone looks up to half a cell away. Now a drone close to the border of two cells sometimes uses the one and sometimes the other, and the squares are gone.</p>
 
 <p><code>ROOM</code> is how many drones fit into a
   cell before it gets uncomfortable: a larger number makes a denser crowd. <code>PUSH</code> is how hard they push: a larger
   number makes them jump apart. Try other values. These two numbers decide how the swarm feels.</p>
 
 <h3 id="crowd-type">If you type it yourself</h3>
-<p>In this step the drones stay. So delete the lines that send them back to the rim, from <code>let tired</code> to the end of
-  that loop. <code>rim_x</code>, <code>rim_y</code>, <code>MARGIN</code>, <code>ARRIVED</code> and
-  <code>FLIGHT_SECONDS</code> can go too, and the drones stop at the edge of the picture:</p>
+<p>In this step the drones stay. So delete the lines that send them back to the rim, the one with <code>let tired</code>
+  and the one below it. <code>ARRIVED</code> and <code>FLIGHT_SECONDS</code> can go too. The line with
+  <code>let luck</code> moves up, to the start of the loop, because <code>aside</code> needs it.</p>
 
-<pre><code class="language-miri">drones_b[i * DRONE_FIELDS] = clamp(x + vx * frame.dt, 0.0, WIDTH as f32)
-drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, 0.0, HEIGHT as f32)</code></pre>
+<p>The rim is now where all drones come from, so they start there too:</p>
 
-<p>The rim comes back in the next step. The new names and numbers are:</p>
+<pre><code class="language-miri">forall i in 0..DRONES
+    drones_a[i].place = rim(i)</code></pre>
+
+<p>The new names and numbers are:</p>
 
 <pre><code class="language-miri">const CELL_SIZE = 10
 const COLUMNS = WIDTH / CELL_SIZE

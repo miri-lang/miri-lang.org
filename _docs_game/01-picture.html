@@ -44,6 +44,7 @@ group: How It Works
     <tr><td><code>let x = 5</code></td><td>A name for a value that was just worked out. It does not change afterwards.</td></tr>
     <tr><td><code>var x = 5</code></td><td>The same, but it may change afterwards.</td></tr>
     <tr><td><code>Array&lt;f32, 10&gt;</code></td><td>A row of ten numbers. <code>f32</code> means numbers with a decimal point. <code>i32</code> and <code>int</code> mean whole numbers.</td></tr>
+    <tr><td><code>Vec2(3.0, 4.0)</code></td><td>Two numbers that belong together, such as a place in the picture. <code>Vec3</code> holds three, such as a colour. Both are called <em>vectors</em>.</td></tr>
     <tr><td><code>a if test else b</code></td><td>Takes <code>a</code> when the test is true, and <code>b</code> when it is not.</td></tr>
     <tr><td><code>min(a, b)</code></td><td>The smaller of the two. <code>max</code> takes the larger one.</td></tr>
     <tr><td><code>sin(x)</code></td><td>Swings softly between −1 and 1 while <code>x</code> grows. Good for waves. <code>cos</code> is the same swing, a quarter ahead.</td></tr>
@@ -61,6 +62,7 @@ group: How It Works
   page. The last line of this code creates the row, and <code>gpu var</code> puts it into the memory of the GPU:</p>
 
 <pre><code class="language-miri">use system.collections.array
+use system.gpu.vector
 use system.math
 
 const WIDTH = 960
@@ -71,8 +73,8 @@ const PAINT = PIXELS * CHANNELS
 
 gpu var paint = Array&lt;f32, PAINT&gt;()</code></pre>
 
-<p>The two lines with <code>use</code> come first in the file. They fetch what the program needs from Miri's library:
-  arrays, and functions such as <code>sin</code>.</p>
+<p>The three lines with <code>use</code> come first in the file. They fetch what the program needs from Miri's library:
+  arrays, vectors, and functions such as <code>sin</code>.</p>
 
 <h3 id="picture-forall">Give every pixel a worker</h3>
 <p><code>forall</code> hands out the work. It says: for every number in this range, one worker, and all of them at the
@@ -93,18 +95,18 @@ gpu var paint = Array&lt;f32, PAINT&gt;()</code></pre>
 
 <pre><code class="language-miri">let wave = 0.5 + 0.5 * sin((x + y) as f32 * 0.008 - frame.time * 1.5)</code></pre>
 
-<p>The result is 0 where it is dark and 1 where it is bright. The colour is a dark blue, lighter on a line. The wave
+<p>The result is 0 where it is dark and 1 where it is bright. Now the pixel can get its colour. A colour is three numbers,
+  for red, green and blue, and a <code>Vec3</code> keeps them together. It is a dark blue, lighter on a line, and the wave
   makes it a stronger blue:</p>
 
-<pre><code class="language-miri">let red = 0.05 + line
-let green = 0.06 + line
-let blue = 0.16 + line * 2.0 + wave * 0.24</code></pre>
+<pre><code class="language-miri">let colour = Vec3(0.05 + line, 0.06 + line, 0.16 + line * 2.0 + wave * 0.24)</code></pre>
 
-<p>Then the thread writes its four numbers into the row:</p>
+<p>Then the thread writes its four numbers into the row. The three numbers of a <code>Vec3</code> are always called
+  <code>x</code>, <code>y</code> and <code>z</code>, whatever they stand for. Here they are red, green and blue:</p>
 
-<pre><code class="language-miri">paint[pixel * CHANNELS] = red
-paint[pixel * CHANNELS + 1] = green
-paint[pixel * CHANNELS + 2] = blue
+<pre><code class="language-miri">paint[pixel * CHANNELS] = colour.x
+paint[pixel * CHANNELS + 1] = colour.y
+paint[pixel * CHANNELS + 2] = colour.z
 paint[pixel * CHANNELS + 3] = 1.0</code></pre>
 
 <p>There is one more loop, above <code>gpu frame</code>. It runs only once, at the start. Its real use is the first line:
@@ -121,9 +123,8 @@ paint[pixel * CHANNELS + 3] = 1.0</code></pre>
 <pre><code>miri build --release --target web-gpu --out game game.mi</code></pre>
 
 <p><code>--target web-gpu</code> means: for the browser. <code>--release</code> makes it fast, and <code>--out game</code>
-  names the folder for the result. Open the file <code>index.html</code> in that folder with a double click. It holds the whole game and needs no other file. It needs a browser with WebGPU: a current Chrome or
-  Edge, or Safari 26. Under the picture you
-  read “drag to pan · scroll to zoom”. Every program shows this line, but this one does neither. After every change, build again and reload the page. The programs of the next steps are
-  built with the same command.</p>
+  names the folder for the result. Open the file <code>index.html</code> in that folder with a double click. It holds the
+  whole game and needs no other file. It needs a browser with WebGPU: a current Chrome or Edge, or Safari 26. After every
+  change, build again and reload the page. The programs of the next steps are built with the same command.</p>
 
 <!-- Step 2 -->
