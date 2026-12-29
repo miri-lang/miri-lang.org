@@ -1,5 +1,6 @@
 use system.collections.array
 use system.gpu.atomic
+use system.gpu.vector
 use system.math
 
 const WIDTH = 960
@@ -9,15 +10,8 @@ const CHANNELS = 4
 const PAINT = PIXELS * CHANNELS
 
 const DRONES = 12000
-const DRONE_FIELDS = 2
-const DRONE_NUMBERS = DRONES * DRONE_FIELDS
 const DOT = 9
 const DOTS = DRONES * DOT
-
-// What the ship remembers from frame to frame. A drone starts with its place too.
-const X = 0
-const Y = 1
-const SHIP_FIELDS = 2
 
 const SHIP_SPEED = 420.0
 const SHIP_SIZE = 9.0
@@ -29,10 +23,18 @@ const WEAVE = 75.0
 const ARRIVED = 30.0
 const FLIGHT_SECONDS = 6.0
 
-gpu var ship_a = Array<f32, SHIP_FIELDS>()
-gpu var ship_b = Array<f32, SHIP_FIELDS>()
-gpu var drones_a = Array<f32, DRONE_NUMBERS>()
-gpu var drones_b = Array<f32, DRONE_NUMBERS>()
+// What the ship remembers from frame to frame.
+struct Ship
+    place Vec2<f32>
+
+// What a drone remembers.
+struct Drone
+    place Vec2<f32>
+
+gpu var ship_a = Array<Ship, 1>()
+gpu var ship_b = Array<Ship, 1>()
+gpu var drones_a = Array<Drone, DRONES>()
+gpu var drones_b = Array<Drone, DRONES>()
 gpu var dots = Array<Atomic<i32>, PIXELS>()
 gpu var paint = Array<f32, PAINT>()
 
@@ -40,29 +42,29 @@ gpu var paint = Array<f32, PAINT>()
 fn chance(key int) f32
     return hash_u32(key as u32) as f32 / 4294967295.0
 
-fn distance(dx f32, dy f32) f32
-    return sqrt(dx * dx + dy * dy)
+// The closest place that is in the picture, or not far outside.
+fn kept_near(place Vec2<f32>) Vec2<f32>
+    let x = clamp(place.x, -MARGIN, WIDTH as f32 + MARGIN)
+    let y = clamp(place.y, -MARGIN, HEIGHT as f32 + MARGIN)
+    return Vec2(x, y)
 
 // Where a drone enters: somewhere on the rim, just outside the picture.
-fn rim_x(key int) f32
-    let along = chance(key) * WIDTH as f32
-    if key % 4 == 0: return -MARGIN
-    if key % 4 == 1: return WIDTH as f32 + MARGIN
-    return along
-
-fn rim_y(key int) f32
-    let along = chance(key) * HEIGHT as f32
-    if key % 4 == 2: return -MARGIN
-    if key % 4 == 3: return HEIGHT as f32 + MARGIN
-    return along
+fn rim(key int) Vec2<f32>
+    let across = chance(key) * WIDTH as f32
+    let down = chance(key) * HEIGHT as f32
+    match key % 4
+        0: Vec2(-MARGIN, down)
+        1: Vec2(WIDTH as f32 + MARGIN, down)
+        2: Vec2(across, -MARGIN)
+        _: Vec2(across, HEIGHT as f32 + MARGIN)
 
 forall i in 0..DRONES
-    drones_a[i * DRONE_FIELDS] = chance(i) * WIDTH as f32
-    drones_a[i * DRONE_FIELDS + Y] = chance(i + DRONES) * HEIGHT as f32
+    let across = chance(i) * WIDTH as f32
+    let down = chance(i + DRONES) * HEIGHT as f32
+    drones_a[i].place = Vec2(across, down)
 
 forall _ in 0..1
-    ship_a[X] = WIDTH as f32 / 2.0
-    ship_a[Y] = HEIGHT as f32 / 2.0
+    ship_a[0].place = Vec2(WIDTH as f32, HEIGHT as f32) / 2.0
 
 forall x, y in 0..WIDTH, 0..HEIGHT
     paint[(y * WIDTH + x) * CHANNELS + 3] = 1.0
@@ -70,70 +72,63 @@ forall x, y in 0..WIDTH, 0..HEIGHT
 gpu frame
     // The ship: one thread that reads the pointer.
     forall _ in 0..1
+        var ship = ship_a[0]
+
         // Until the pointer moves for the first time, both of its numbers are 0.
-        let steered = frame.mouse_x + frame.mouse_y > 0.0
-        let dx = frame.mouse_x * WIDTH as f32 - ship_a[X] if steered else 0.0
-        let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y] if steered else 0.0
-        let away = max(distance(dx, dy), 0.001)
-        let step = min(away, SHIP_SPEED * frame.dt)
-        ship_b[X] = ship_a[X] + dx / away * step
-        ship_b[Y] = ship_a[Y] + dy / away * step
+        if frame.mouse_x + frame.mouse_y > 0.0
+            let pointer = Vec2(frame.mouse_x * WIDTH as f32, frame.mouse_y * HEIGHT as f32)
+            let way = pointer - ship.place
+            let away = max(length(way), 0.001)
+            ship.place += way / away * min(away, SHIP_SPEED * frame.dt)
+
+        ship_b[0] = ship
 
     // The swarm: one thread for each drone.
     forall i in 0..DRONES
-        let x = drones_a[i * DRONE_FIELDS]
-        let y = drones_a[i * DRONE_FIELDS + Y]
-        let dx = ship_b[X] - x
-        let dy = ship_b[Y] - y
-        let away = max(distance(dx, dy), 0.001)
+        var drone = drones_a[i]
+        let ship = ship_b[0]
 
+        let way = ship.place - drone.place
+        let away = max(length(way), 0.001)
         let speed = DRONE_SPEED * (0.7 + 0.6 * chance(i))
         // Each drone flies small circles as well, in its own time.
         let turn = frame.time * (1.0 + 2.0 * chance(i + 7)) + chance(i + 13) * 6.28
-        let vx = dx / away * speed + cos(turn) * WEAVE
-        let vy = dy / away * speed + sin(turn) * WEAVE
-        drones_b[i * DRONE_FIELDS] = clamp(x + vx * frame.dt, -MARGIN, WIDTH as f32 + MARGIN)
-        drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, -MARGIN, HEIGHT as f32 + MARGIN)
+        let circle = Vec2(cos(turn), sin(turn))
+        let velocity = way / away * speed + circle * WEAVE
+        drone.place = kept_near(drone.place + velocity * frame.dt)
 
         // At the ship, or tired of following it: start again at the rim.
         let luck = i + frame.index % LUCKY_FRAMES * DRONES
         let tired = chance(luck) < frame.dt / FLIGHT_SECONDS
-        if away < ARRIVED or tired
-            drones_b[i * DRONE_FIELDS] = rim_x(luck + 1)
-            drones_b[i * DRONE_FIELDS + Y] = rim_y(luck + 1)
+        if away < ARRIVED or tired: drone.place = rim(luck + 1)
+        drones_b[i] = drone
 
     forall pixel in 0..PIXELS
-        atomic_exchange(dots, pixel, 0 as i32)
+        atomic_exchange(dots, pixel, 0)
 
     // A drone is a dot of nine pixels, and every pixel of it a thread.
     forall i in 0..DOTS
-        let drone = i / DOT * DRONE_FIELDS
-        let x = drones_b[drone] as int + i % 3 - 1
-        let y = drones_b[drone + Y] as int + i / 3 % 3 - 1
+        let drone = drones_b[i / DOT]
+        let x = drone.place.x as int + i % 3 - 1
+        let y = drone.place.y as int + i / 3 % 3 - 1
         let inside = x >= 0 and x < WIDTH and y >= 0 and y < HEIGHT
-        if inside: atomic_max(dots, y * WIDTH + x, 1 as i32)
+        if inside: atomic_max(dots, y * WIDTH + x, 1)
 
     forall pixel in 0..PIXELS
         let x = pixel % WIDTH
         let y = pixel / WIDTH
+        let place = Vec2(x as f32, y as f32)
+        let ship = ship_b[0]
         let line = 0.10 if x % 60 == 0 or y % 60 == 0 else 0.0
         let wave = 0.5 + 0.5 * sin((x + y) as f32 * 0.008 - frame.time * 1.5)
-        var red = 0.05 + line
-        var green = 0.06 + line
-        var blue = 0.16 + line * 2.0 + wave * 0.24
+        var colour = Vec3(0.05 + line, 0.06 + line, 0.16 + line * 2.0 + wave * 0.24)
 
-        if atomic_add(dots, pixel, 0 as i32) == 1
-            red = red + 0.12
-            green = green + 0.62
-            blue = blue + 0.68
+        if atomic_add(dots, pixel, 0) == 1: colour += Vec3(0.12, 0.62, 0.68)
 
-        let away = distance(x as f32 - ship_b[X], y as f32 - ship_b[Y])
-        if away < SHIP_SIZE
-            red = 1.0
-            green = 0.85
-            blue = 0.35
+        let away = length(place - ship.place)
+        if away < SHIP_SIZE: colour = Vec3(1.0, 0.85, 0.35)
 
-        paint[pixel * CHANNELS] = red
-        paint[pixel * CHANNELS + 1] = green
-        paint[pixel * CHANNELS + 2] = blue
+        paint[pixel * CHANNELS] = colour.x
+        paint[pixel * CHANNELS + 1] = colour.y
+        paint[pixel * CHANNELS + 2] = colour.z
         paint[pixel * CHANNELS + 3] = 1.0

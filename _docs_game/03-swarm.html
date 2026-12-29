@@ -27,12 +27,23 @@ demos: true
   describes what <em>one</em> drone does, and <code>forall</code> does it for all of them.</p>
 
 <h3 id="swarm-start">Where they start</h3>
-<p>Each drone has two numbers, like the ship, and they too exist twice. Before the first picture each drone gets a place
-  somewhere on the floor:</p>
+<p>A drone remembers its place, just like the ship, so it gets a type as well:</p>
+
+<pre><code class="language-miri">struct Drone
+    place Vec2&lt;f32&gt;</code></pre>
+
+<p>The drones too exist twice. This time there are 12,000 in each row, and that is the number behind
+  <code>DRONES</code>:</p>
+
+<pre><code class="language-miri">gpu var drones_a = Array&lt;Drone, DRONES&gt;()
+gpu var drones_b = Array&lt;Drone, DRONES&gt;()</code></pre>
+
+<p>Before the first picture each drone gets a place somewhere on the floor. <code>i</code> is the number of the drone:</p>
 
 <pre><code class="language-miri">forall i in 0..DRONES
-    drones_a[i * DRONE_FIELDS] = chance(i) * WIDTH as f32
-    drones_a[i * DRONE_FIELDS + Y] = chance(i + DRONES) * HEIGHT as f32</code></pre>
+    let across = chance(i) * WIDTH as f32
+    let down = chance(i + DRONES) * HEIGHT as f32
+    drones_a[i].place = Vec2(across, down)</code></pre>
 
 <p>The places should look random, but a GPU has no dice. <code>chance</code> helps out. You give it a number, it stirs
   that number thoroughly, and out comes another one between 0 and 1. The same number always gives the same result, but
@@ -46,15 +57,15 @@ demos: true
   Miri, so you do not have to write it.</p>
 
 <h3 id="swarm-fly">How they fly</h3>
-<p>A drone moves like the ship did, but it flies to the ship and not to the pointer. So it first works out how far away the
-  ship is:</p>
+<p>A drone moves like the ship did, but it flies to the ship and not to the pointer. So it first works out the way to the
+  ship, and how long it is:</p>
 
 <pre><code class="language-miri">forall i in 0..DRONES
-    let x = drones_a[i * DRONE_FIELDS]
-    let y = drones_a[i * DRONE_FIELDS + Y]
-    let dx = ship_b[X] - x
-    let dy = ship_b[Y] - y
-    let away = max(distance(dx, dy), 0.001)</code></pre>
+    var drone = drones_a[i]
+    let ship = ship_b[0]
+
+    let way = ship.place - drone.place
+    let away = max(length(way), 0.001)</code></pre>
 
 <p>If that were all, the twelve
   thousand would soon fly in one straight line, like beads on a string. A swarm looks alive because no two of its
@@ -64,18 +75,23 @@ demos: true
 <pre><code class="language-miri">let speed = DRONE_SPEED * (0.7 + 0.6 * chance(i))
 // Each drone flies small circles as well, in its own time.
 let turn = frame.time * (1.0 + 2.0 * chance(i + 7)) + chance(i + 13) * 6.28
-let vx = dx / away * speed + cos(turn) * WEAVE
-let vy = dy / away * speed + sin(turn) * WEAVE
-drones_b[i * DRONE_FIELDS] = clamp(x + vx * frame.dt, -MARGIN, WIDTH as f32 + MARGIN)
-drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, -MARGIN, HEIGHT as f32 + MARGIN)</code></pre>
+let circle = Vec2(cos(turn), sin(turn))
+let velocity = way / away * speed + circle * WEAVE
+drone.place = kept_near(drone.place + velocity * frame.dt)</code></pre>
 
-<p><code>vx</code> and <code>vy</code> are the speed to the side and the speed up or down. The first part of each leads to
-  the ship. The second part is the circle: <code>turn</code> says where on its circle the drone is, and
-  <code>cos</code> and <code>sin</code> turn that into a direction. <code>WEAVE</code> is how strong the
-  circling is.</p>
+<p><code>turn</code> says where on its circle the drone is, and <code>cos</code> and <code>sin</code> make a direction of
+  that. <code>velocity</code> says how fast the drone flies and where to. It has two parts: the first leads to the ship,
+  the second is the circle, and <code>WEAVE</code> is how strong the circling is.</p>
 
-<p>The new place is the old one plus a small step. <code>clamp</code> keeps it between two numbers, so that no drone
-  gets lost. <code>MARGIN</code> lets them fly 20 pixels past the edge of the picture, where you cannot see them.</p>
+<p>The new place is the old one plus a small step. <code>kept_near</code> makes sure that no drone gets lost:</p>
+
+<pre><code class="language-miri">fn kept_near(place Vec2&lt;f32&gt;) Vec2&lt;f32&gt;
+    let x = clamp(place.x, -MARGIN, WIDTH as f32 + MARGIN)
+    let y = clamp(place.y, -MARGIN, HEIGHT as f32 + MARGIN)
+    return Vec2(x, y)</code></pre>
+
+<p>A place goes in, and a place comes out. <code>clamp</code> keeps a number between two others. <code>MARGIN</code> lets the
+  drones fly 20 pixels past the edge of the picture, where you cannot see them.</p>
 
 <h3 id="swarm-again">More and more of them</h3>
 <p>A drone that gets to the ship starts again just outside the picture. The code calls that place the <em>rim</em>. A drone may also get
@@ -84,29 +100,28 @@ drones_b[i * DRONE_FIELDS + Y] = clamp(y + vy * frame.dt, -MARGIN, HEIGHT as f32
 
 <pre><code class="language-miri">let luck = i + frame.index % LUCKY_FRAMES * DRONES
 let tired = chance(luck) &lt; frame.dt / FLIGHT_SECONDS
-if away &lt; ARRIVED or tired
-    drones_b[i * DRONE_FIELDS] = rim_x(luck + 1)
-    drones_b[i * DRONE_FIELDS + Y] = rim_y(luck + 1)</code></pre>
+if away &lt; ARRIVED or tired: drone.place = rim(luck + 1)
+drones_b[i] = drone</code></pre>
 
 <p><code>frame.index</code> counts the pictures, so <code>luck</code> is a different number for each drone and in each
   picture. It is what we give to <code>chance</code>, like throwing the dice again. It must not grow forever, because
   a whole number on the GPU cannot be larger than about two billion, and Miri stops a program that goes past it. That is why the count
   starts again after 100,000 pictures, which is <code>LUCKY_FRAMES</code>.</p>
 
-<p><code>rim_x</code> and <code>rim_y</code> pick a place on the rim. What is left over when the key is divided by 4 decides which of the four
-  sides it is:</p>
+<p><code>rim</code> picks a place on one of the four sides:</p>
 
-<pre><code class="language-miri">fn rim_x(key int) f32
-    let along = chance(key) * WIDTH as f32
-    if key % 4 == 0: return -MARGIN
-    if key % 4 == 1: return WIDTH as f32 + MARGIN
-    return along
+<pre><code class="language-miri">fn rim(key int) Vec2&lt;f32&gt;
+    let across = chance(key) * WIDTH as f32
+    let down = chance(key) * HEIGHT as f32
+    match key % 4
+        0: Vec2(-MARGIN, down)
+        1: Vec2(WIDTH as f32 + MARGIN, down)
+        2: Vec2(across, -MARGIN)
+        _: Vec2(across, HEIGHT as f32 + MARGIN)</code></pre>
 
-fn rim_y(key int) f32
-    let along = chance(key) * HEIGHT as f32
-    if key % 4 == 2: return -MARGIN
-    if key % 4 == 3: return HEIGHT as f32 + MARGIN
-    return along</code></pre>
+<p>What is left over when you divide the key by 4 is 0, 1, 2 or 3. <code>match</code> looks for the line that begins with
+  that number, and the function returns the place that stands there: left, right, above or below. The
+  <code>_</code> stands for everything else, which here can only be 3.</p>
 
 <h3 id="swarm-draw">How they are drawn</h3>
 <p>For the ship, every pixel asked whether the ship was near. Asking that about twelve thousand drones would take far too
@@ -120,31 +135,29 @@ fn rim_y(key int) f32
 <p>In every picture, the marks of the last one are wiped away first:</p>
 
 <pre><code class="language-miri">forall pixel in 0..PIXELS
-    atomic_exchange(dots, pixel, 0 as i32)</code></pre>
+    atomic_exchange(dots, pixel, 0)</code></pre>
 
 <p>A drone is a little square of three by three pixels. That is nine marks, and each one gets its own thread:</p>
 
 <pre><code class="language-miri">forall i in 0..DOTS
-    let drone = i / DOT * DRONE_FIELDS
-    let x = drones_b[drone] as int + i % 3 - 1
-    let y = drones_b[drone + Y] as int + i / 3 % 3 - 1
+    let drone = drones_b[i / DOT]
+    let x = drone.place.x as int + i % 3 - 1
+    let y = drone.place.y as int + i / 3 % 3 - 1
     let inside = x &gt;= 0 and x &lt; WIDTH and y &gt;= 0 and y &lt; HEIGHT
-    if inside: atomic_max(dots, y * WIDTH + x, 1 as i32)</code></pre>
+    if inside: atomic_max(dots, y * WIDTH + x, 1)</code></pre>
+
+<p>Dividing whole numbers drops the rest. So with <code>i / DOT</code> the threads 0 to 8 all get drone 0, the next nine
+  get drone 1, and so on. The two lines below it give each of the nine another pixel of the square.</p>
 
 <p>Then the pixels get their turn, and a pixel with a mark turns blue. This comes before the lines for the ship, so that the
   ship is on top. Atomic numbers have their own commands. To read one, you add zero to it:</p>
 
-<pre><code class="language-miri">if atomic_add(dots, pixel, 0 as i32) == 1
-    red = red + 0.12
-    green = green + 0.62
-    blue = blue + 0.68</code></pre>
+<pre><code class="language-miri">if atomic_add(dots, pixel, 0) == 1: colour += Vec3(0.12, 0.62, 0.68)</code></pre>
 
 <h3 id="swarm-type">If you type it yourself</h3>
-<p>Atomic numbers need one more line beside the other two at the very top, <code>use system.gpu.atomic</code>. These are the new names and numbers:</p>
+<p>Atomic numbers need one more line beside the other three at the very top, <code>use system.gpu.atomic</code>. These are the new names and numbers:</p>
 
 <pre><code class="language-miri">const DRONES = 12000
-const DRONE_FIELDS = 2
-const DRONE_NUMBERS = DRONES * DRONE_FIELDS
 const DOT = 9
 const DOTS = DRONES * DOT</code></pre>
 
@@ -155,8 +168,5 @@ const DRONE_SPEED = 62.0
 const WEAVE = 75.0
 const ARRIVED = 30.0
 const FLIGHT_SECONDS = 6.0</code></pre>
-
-<pre><code class="language-miri">gpu var drones_a = Array&lt;f32, DRONE_NUMBERS&gt;()
-gpu var drones_b = Array&lt;f32, DRONE_NUMBERS&gt;()</code></pre>
 
 <!-- Step 4 -->

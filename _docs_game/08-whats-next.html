@@ -22,8 +22,8 @@ demos: true
 <p>You now have a complete game in about 280 lines. It is yours, so change it. Here are some ideas, from small to large:</p>
 
 <ul>
-  <li>Every time you light 2,000 drones, the swarm gets a little faster. Every drone can read the score in
-    <code>ship_b[SCORE]</code>.</li>
+  <li>Every time you light 2,000 drones, the swarm gets a little faster. Every drone already
+    looks at the ship, so it can read <code>ship.score</code>.</li>
   <li>A big drone needs three sparks, and sets off a huge chain when it burns.</li>
   <li>There are walls on the floor that neither you nor the drones can cross.</li>
   <li>After each minute, the game stops and you choose one of three upgrades.</li>
@@ -33,7 +33,7 @@ demos: true
 <p><a href="https://lumbolt.com">Lumbolt</a>, the big game from the first page, is made in the same way as your small one. It has
   waves, upgrades, three maps, a giant at the end and music. Its
   <a href="https://github.com/miri-lang/lumbolt" target="_blank" rel="noopener">source code</a> is open, and you will
-  recognise the pairs of arrays, the tiles, the chain and the scoreboard. If you want to look inside:</p>
+  recognise the drones, the pairs of arrays, the tiles, the chain and the scoreboard. If you want to look inside:</p>
 
 <ul>
   <li><a href="https://github.com/miri-lang/lumbolt/blob/main/src/lumbolt.mi" target="_blank" rel="noopener"><code>lumbolt.mi</code></a>

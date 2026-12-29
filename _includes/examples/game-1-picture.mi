@@ -1,4 +1,5 @@
 use system.collections.array
+use system.gpu.vector
 use system.math
 
 const WIDTH = 960
@@ -18,11 +19,9 @@ gpu frame
         let y = pixel / WIDTH
         let line = 0.10 if x % 60 == 0 or y % 60 == 0 else 0.0
         let wave = 0.5 + 0.5 * sin((x + y) as f32 * 0.008 - frame.time * 1.5)
-        let red = 0.05 + line
-        let green = 0.06 + line
-        let blue = 0.16 + line * 2.0 + wave * 0.24
+        let colour = Vec3(0.05 + line, 0.06 + line, 0.16 + line * 2.0 + wave * 0.24)
 
-        paint[pixel * CHANNELS] = red
-        paint[pixel * CHANNELS + 1] = green
-        paint[pixel * CHANNELS + 2] = blue
+        paint[pixel * CHANNELS] = colour.x
+        paint[pixel * CHANNELS + 1] = colour.y
+        paint[pixel * CHANNELS + 2] = colour.z
         paint[pixel * CHANNELS + 3] = 1.0

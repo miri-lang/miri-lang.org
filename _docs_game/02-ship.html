@@ -25,17 +25,23 @@ demos: true
 {% include game-step.html step="game-2-ship" hint="move the pointer" %}
 
 <h3 id="ship-memory">The game needs a memory</h3>
-<p>To move the ship a little further in each picture, the program has to know where it was in the last one. So it keeps
-  two numbers: how far the ship is from the left edge, and how far from the top. Names make them easy to find:</p>
+<p>To move the ship a little further in each picture, the program has to know where it was in the last one. So the ship
+  has to remember its place. In Miri you write down what a thing remembers as a type of your own:</p>
 
-<pre><code class="language-miri">const X = 0
-const Y = 1
-const SHIP_FIELDS = 2</code></pre>
+<pre><code class="language-miri">struct Ship
+    place Vec2&lt;f32&gt;</code></pre>
 
-<p>These numbers exist twice:</p>
+<p><code>struct</code> says that a new type begins, and each line under it is a <em>field</em>: a name, and what is kept
+  there. The field <code>place</code> is a <code>Vec2</code>, so it holds two numbers: how far the ship is from the left
+  edge, and how far from the top. Later the ship has to remember more, and then it gets more fields.</p>
 
-<pre><code class="language-miri">gpu var ship_a = Array&lt;f32, SHIP_FIELDS&gt;()
-gpu var ship_b = Array&lt;f32, SHIP_FIELDS&gt;()</code></pre>
+<p>The ship exists twice:</p>
+
+<pre><code class="language-miri">gpu var ship_a = Array&lt;Ship, 1&gt;()
+gpu var ship_b = Array&lt;Ship, 1&gt;()</code></pre>
+
+<p>Each of these is a row with a single ship in it. Counting starts at 0, so that ship is <code>ship_a[0]</code>, and its place is
+  <code>ship_a[0].place</code>.</p>
 
 <p>Why twice? Imagine a group of people who all read from one sheet of paper and write on it at the same time. Nobody
   knows which numbers are old and which are new. With two sheets it is simple: everybody reads the old one and writes on
@@ -47,8 +53,10 @@ gpu var ship_b = Array&lt;f32, SHIP_FIELDS&gt;()</code></pre>
   There is only one ship, so one thread is enough. The <code>_</code> means that the loop has no use for its number:</p>
 
 <pre><code class="language-miri">forall _ in 0..1
-    ship_a[X] = WIDTH as f32 / 2.0
-    ship_a[Y] = HEIGHT as f32 / 2.0</code></pre>
+    ship_a[0].place = Vec2(WIDTH as f32, HEIGHT as f32) / 2.0</code></pre>
+
+<p>You calculate with a vector as if it were one number. Dividing it by 2 halves both the width and the height, and that
+  is the middle.</p>
 
 <h3 id="ship-move">Move it</h3>
 <p>In every picture one thread moves the ship. <code>frame</code> knows what is going on right now:
@@ -56,42 +64,48 @@ gpu var ship_b = Array&lt;f32, SHIP_FIELDS&gt;()</code></pre>
   other, and <code>frame.dt</code> says how many seconds passed since the last picture.</p>
 
 <pre><code class="language-miri">forall _ in 0..1
+    var ship = ship_a[0]
+
     // Until the pointer moves for the first time, both of its numbers are 0.
-    let steered = frame.mouse_x + frame.mouse_y &gt; 0.0
-    let dx = frame.mouse_x * WIDTH as f32 - ship_a[X] if steered else 0.0
-    let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y] if steered else 0.0
-    let away = max(distance(dx, dy), 0.001)
-    let step = min(away, SHIP_SPEED * frame.dt)
-    ship_b[X] = ship_a[X] + dx / away * step
-    ship_b[Y] = ship_a[Y] + dy / away * step</code></pre>
+    if frame.mouse_x + frame.mouse_y &gt; 0.0
+        let pointer = Vec2(frame.mouse_x * WIDTH as f32, frame.mouse_y * HEIGHT as f32)
+        let way = pointer - ship.place
+        let away = max(length(way), 0.001)
+        ship.place += way / away * min(away, SHIP_SPEED * frame.dt)
 
-<p>Line by line: <code>steered</code> is true once you have moved the pointer, and until then the ship waits where it is.
-  <code>dx</code> and <code>dy</code> are how far the pointer is to the side and up or down.
-  <code>away</code> is the distance in a straight line. <code>step</code> is how far the ship gets in this picture, and
-  never further than the pointer. The last two lines go that far in the right direction: when the
-  pointer is mostly to the right, most of the step goes to the right. The tiny 0.001 is there because nothing can be divided
-  by zero. <code>distance</code> is a small function at the top of the file, with a rule you may know from school:</p>
+    ship_b[0] = ship</code></pre>
 
-<pre><code class="language-miri">fn distance(dx f32, dy f32) f32
-    return sqrt(dx * dx + dy * dy)</code></pre>
+<p>The first line takes a copy of the ship from the old sheet, and the last line writes it on the new one. In between, the
+  copy may change. Line by line:</p>
+
+<ul>
+  <li>Until you have moved the pointer, the <code>if</code> skips everything under it, and the ship waits where it is.</li>
+  <li><code>pointer</code> is the place of the pointer, in pixels.</li>
+  <li><code>way</code> is the way from the ship to the pointer: how far to the side, and how far up or down.</li>
+  <li><code>away</code> is how long that way is in a straight line. <code>length</code> works it out. The tiny 0.001 is there
+    because nothing can be divided by zero.</li>
+  <li><code>way / away</code> points in the same direction, but is exactly one pixel long. The last part says how many of
+    these pixels the ship flies in this picture, and that is never further than the pointer. <code>+=</code> adds the
+    result to the place.</li>
+</ul>
 
 <p>Speed times <code>frame.dt</code> is a rule in every game. Some screens show 60 pictures a second and some 144. With
   this rule the ship is equally fast on all of them.</p>
 
 <h3 id="ship-draw">Draw it</h3>
 <p>The loops under <code>gpu frame</code> run one after the other. When the pixels get their turn, the ship has already
-  moved. Each pixel asks one question: am I close to the ship? If so, it turns yellow, and together those pixels make a
-  round dot:</p>
+  moved. A pixel needs to know two things, its own place and the ship:</p>
 
-<pre><code class="language-miri">let away = distance(x as f32 - ship_b[X], y as f32 - ship_b[Y])
-if away &lt; SHIP_SIZE
-    red = 1.0
-    green = 0.85
-    blue = 0.35</code></pre>
+<pre><code class="language-miri">let place = Vec2(x as f32, y as f32)
+let ship = ship_b[0]</code></pre>
 
-<p>This stands in the loop for the pixels, after the three colours are worked out and before they are written into
-  <code>paint</code>. The colours can now change on the way, so <code>let red</code> becomes <code>var red</code>, and the
-  same goes for green and blue.</p>
+<p>Then it asks one question: am I close to the ship? If so, it turns yellow, and together those pixels make a round dot:</p>
+
+<pre><code class="language-miri">let away = length(place - ship.place)
+if away &lt; SHIP_SIZE: colour = Vec3(1.0, 0.85, 0.35)</code></pre>
+
+<p>These two lines come after the colour is worked out and before it is written into <code>paint</code>. The colour can now
+  change on the way, so <code>let colour</code> becomes <code>var colour</code>.</p>
 
 <h3 id="ship-type">If you type it yourself</h3>
 <p>These lines at the top are new too: <code>const SHIP_SPEED = 420.0</code>, in pixels a second, and

@@ -1,4 +1,5 @@
 use system.collections.array
+use system.gpu.vector
 use system.math
 
 const WIDTH = 960
@@ -7,24 +8,19 @@ const PIXELS = WIDTH * HEIGHT
 const CHANNELS = 4
 const PAINT = PIXELS * CHANNELS
 
-// What the ship remembers from frame to frame.
-const X = 0
-const Y = 1
-const SHIP_FIELDS = 2
-
 const SHIP_SPEED = 420.0
 const SHIP_SIZE = 9.0
 
-gpu var ship_a = Array<f32, SHIP_FIELDS>()
-gpu var ship_b = Array<f32, SHIP_FIELDS>()
+// What the ship remembers from frame to frame.
+struct Ship
+    place Vec2<f32>
+
+gpu var ship_a = Array<Ship, 1>()
+gpu var ship_b = Array<Ship, 1>()
 gpu var paint = Array<f32, PAINT>()
 
-fn distance(dx f32, dy f32) f32
-    return sqrt(dx * dx + dy * dy)
-
 forall _ in 0..1
-    ship_a[X] = WIDTH as f32 / 2.0
-    ship_a[Y] = HEIGHT as f32 / 2.0
+    ship_a[0].place = Vec2(WIDTH as f32, HEIGHT as f32) / 2.0
 
 forall x, y in 0..WIDTH, 0..HEIGHT
     paint[(y * WIDTH + x) * CHANNELS + 3] = 1.0
@@ -32,31 +28,30 @@ forall x, y in 0..WIDTH, 0..HEIGHT
 gpu frame
     // The ship: one thread that reads the pointer.
     forall _ in 0..1
+        var ship = ship_a[0]
+
         // Until the pointer moves for the first time, both of its numbers are 0.
-        let steered = frame.mouse_x + frame.mouse_y > 0.0
-        let dx = frame.mouse_x * WIDTH as f32 - ship_a[X] if steered else 0.0
-        let dy = frame.mouse_y * HEIGHT as f32 - ship_a[Y] if steered else 0.0
-        let away = max(distance(dx, dy), 0.001)
-        let step = min(away, SHIP_SPEED * frame.dt)
-        ship_b[X] = ship_a[X] + dx / away * step
-        ship_b[Y] = ship_a[Y] + dy / away * step
+        if frame.mouse_x + frame.mouse_y > 0.0
+            let pointer = Vec2(frame.mouse_x * WIDTH as f32, frame.mouse_y * HEIGHT as f32)
+            let way = pointer - ship.place
+            let away = max(length(way), 0.001)
+            ship.place += way / away * min(away, SHIP_SPEED * frame.dt)
+
+        ship_b[0] = ship
 
     forall pixel in 0..PIXELS
         let x = pixel % WIDTH
         let y = pixel / WIDTH
+        let place = Vec2(x as f32, y as f32)
+        let ship = ship_b[0]
         let line = 0.10 if x % 60 == 0 or y % 60 == 0 else 0.0
         let wave = 0.5 + 0.5 * sin((x + y) as f32 * 0.008 - frame.time * 1.5)
-        var red = 0.05 + line
-        var green = 0.06 + line
-        var blue = 0.16 + line * 2.0 + wave * 0.24
+        var colour = Vec3(0.05 + line, 0.06 + line, 0.16 + line * 2.0 + wave * 0.24)
 
-        let away = distance(x as f32 - ship_b[X], y as f32 - ship_b[Y])
-        if away < SHIP_SIZE
-            red = 1.0
-            green = 0.85
-            blue = 0.35
+        let away = length(place - ship.place)
+        if away < SHIP_SIZE: colour = Vec3(1.0, 0.85, 0.35)
 
-        paint[pixel * CHANNELS] = red
-        paint[pixel * CHANNELS + 1] = green
-        paint[pixel * CHANNELS + 2] = blue
+        paint[pixel * CHANNELS] = colour.x
+        paint[pixel * CHANNELS + 1] = colour.y
+        paint[pixel * CHANNELS + 2] = colour.z
         paint[pixel * CHANNELS + 3] = 1.0

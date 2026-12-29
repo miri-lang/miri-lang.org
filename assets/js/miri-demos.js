@@ -59,17 +59,6 @@ function compiledName(slug) {
     return COMPILED_NAME[slug] || slug;
 }
 
-// Safari cannot tell which `select` this expression calls, and refuses the whole
-// kernel. The other one gives the same number. The bundles stay as the compiler
-// wrote them, so that they can be compared with a fresh build.
-// TODO: load the bundle as it is when the compiler writes a conversion Safari accepts.
-function forSafari(bundle) {
-    return bundle.replaceAll(
-        "select(i32(t), -2147483648, t < -2147483648.0)",
-        "i32(max(t, -2147483648.0))",
-    );
-}
-
 // Newest-first list of the demos currently holding device memory.
 const resident = [];
 
@@ -213,7 +202,7 @@ function createDemo(stage, mount) {
             if (!response.ok) {
                 throw new Error(`${url.pathname}: HTTP ${response.status}`);
             }
-            const manifest = JSON.parse(forSafari(await response.text()));
+            const manifest = await response.json();
             const mounted = await mount(canvas, manifest, {
                 onFrame,
                 input: !preview,

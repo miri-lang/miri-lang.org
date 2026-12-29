@@ -29,73 +29,91 @@ demos: true
   thread keeps it. So the drones report: there is one counter for “I was lit” and one for “I hit the ship”, and both are
   atomic.</p>
 
-<pre><code class="language-miri">if lights
-    atomic_add(reports, LIT, 1 as i32)
-    drones_b[i * DRONE_FIELDS + STATE] = BURN_SECONDS
-if flies and away &lt; SHIP_SIZE: atomic_add(reports, HITS, 1 as i32)</code></pre>
+<pre><code class="language-miri">if away &lt; ship.spark or catches
+    drone.burn = BURN_SECONDS
+    atomic_add(reports, LIT, 1)
+if away &lt; SHIP_SIZE: atomic_add(reports, HITS, 1)</code></pre>
 
 <p>In the next picture the ship's thread reads both counters and sets them back to zero:</p>
 
-<pre><code class="language-miri">let lit = atomic_exchange(reports, LIT, 0 as i32) as f32
-let hits = atomic_exchange(reports, HITS, 0 as i32)</code></pre>
+<pre><code class="language-miri">let lit = atomic_exchange(reports, LIT, 0)
+let hits = atomic_exchange(reports, HITS, 0)</code></pre>
 
 <h3 id="rules-rules">The rules</h3>
-<p>All the rules are in that one thread. The round is over when there are no lives left. Two
-  seconds later, when <code>SAFE</code> has run down, a press begins a new one:</p>
+<p>For the rules the ship has to remember three more things: for how many seconds nothing can hurt it, its lives, and the
+  score. Lives and points are whole numbers, so these fields are <code>i32</code>:</p>
 
-<pre><code class="language-miri">let over = ship_a[LIVES] &lt;= 0.0
-let begins = over and ship_a[SAFE] &lt;= 0.0 and frame.clicked</code></pre>
+<pre><code class="language-miri">struct Ship
+    place Vec2&lt;f32&gt;
+    charge f32
+    spark f32
+    safe f32
+    lives i32
+    score i32</code></pre>
+
+<p>All the rules are in that one thread. The round is over when there are no lives left. Two
+  seconds later, when <code>safe</code> has run down, a press begins a new one:</p>
+
+<pre><code class="language-miri">let over = ship.lives == 0
+let begins = over and ship.safe == 0.0 and frame.clicked</code></pre>
 
 <p>The other rules follow, and you can almost read them aloud:</p>
 
-<pre><code class="language-miri">let hurt = hits &gt;= CAUGHT as i32 and ship_a[SAFE] &lt;= 0.0 and not over
-let lives = ship_a[LIVES] - (1.0 if hurt else 0.0)
-ship_b[LIVES] = FULL_LIVES as f32 if begins else lives
-ship_b[SAFE] = SAFE_SECONDS as f32 if hurt or begins else max(0.0, ship_a[SAFE] - frame.dt)
-ship_b[SCORE] = 0.0 if begins else ship_a[SCORE] + (0.0 if over else lit)</code></pre>
+<pre><code class="language-miri">let hurt = not over and ship.safe == 0.0 and hits &gt;= CAUGHT
+
+ship.safe = max(0.0, ship.safe - frame.dt)
+if not over: ship.score += lit as i32
+if hurt
+    ship.lives -= 1
+    ship.safe = SAFE_SECONDS
+if begins
+    ship.lives = FULL_LIVES
+    ship.safe = SAFE_SECONDS
+    ship.score = 0</code></pre>
 
 <ul>
   <li>You are hurt if <code>CAUGHT</code> drones are on you at once, unless you are safe or the round is over. That is twelve. A
     single drone does no harm: with twelve thousand of them, nobody could dodge every one.</li>
-  <li>Being hurt costs a life. A new round gives you all three.</li>
+  <li>The score grows with every drone you light, as long as the round is not over.</li>
+  <li>Being hurt costs a life. A new round gives you all three, and the score starts at zero.</li>
   <li>After a hit, and at the start, nothing can hurt you for two seconds. Without this rule the swarm would take all your
     lives at once.</li>
-  <li>The score grows with every drone you light, and starts at zero in a new round.</li>
 </ul>
 
-<p>The press that begins a round also throws a spark, so you start with some room around you, even if the swarm was
-  already waiting. This is the line from the last step, with one more condition:</p>
+<p>Then comes the spark, as in the last step. It has one more condition, because without lives you cannot fire:</p>
 
-<pre><code class="language-miri">let fires = frame.clicked and (begins or not over) and ship_a[CHARGE] &gt;= 1.0</code></pre>
+<pre><code class="language-miri">let fires = frame.clicked and ship.charge == 1.0 and ship.lives &gt; 0</code></pre>
+
+<p>The press that begins a round has just given you three lives, so it also throws a spark. You start with some room around you, even if the swarm was
+  already waiting.</p>
 
 <p>The start needs no rule of its own. When the game opens, every number that the program does not set is zero. So the ship has no lives, the
   round counts as over, and the game waits for your press.</p>
 
-<p>For these rules the ship remembers three more numbers, <code>LIVES</code>, <code>SAFE</code> and <code>SCORE</code>, so <code>SHIP_FIELDS</code> becomes 7. Copy the whole program from below the picture, as in the last step.</p>
+<p>There are a few more new lines at the top. Copy the whole program from below the picture, as in the last step.</p>
 
 <h3 id="rules-show">What the player sees</h3>
 <p>The pixels show the rules. The dots in the top left corner are the lives that are left, and while nothing can hurt the ship, it
   blinks. That is easy to miss in a crowd of drones, so a hit also turns the whole picture red, and a ring runs out from the
   ship:</p>
 
-<pre><code class="language-miri">let hit = ship_b[SAFE] / SAFE_SECONDS if ship_b[LIVES] &lt; FULL_LIVES else 0.0
-let shock = hit &gt; 0.0 and abs(away - (1.0 - hit) * 400.0) &lt; 3.0
-red = 1.0 if shock else mix(red, 0.9, hit * 0.4)
-green = 0.3 if shock else green * (1.0 - hit * 0.4)
-blue = 0.2 if shock else blue * (1.0 - hit * 0.4)</code></pre>
+<pre><code class="language-miri">let hit = ship.safe / SAFE_SECONDS if ship.lives &lt; FULL_LIVES else 0.0
+colour = mix(colour, Vec3(0.9, 0.0, 0.0), hit * 0.4)
+if hit &gt; 0.0 and abs(away - (1.0 - hit) * 400.0) &lt; 3.0: colour = Vec3(1.0, 0.3, 0.2)</code></pre>
 
 <p><code>hit</code> is 1 at the moment of the hit and falls to 0 in two seconds. The red fades with it, and the ring grows. At the
   start of a round the ship is safe too, but it has all its lives, so nothing turns red.</p>
 
 <p>When the last life is lost, the picture gets darker. Then a triangle glows in the middle, like the sign for “play”:</p>
 
-<pre><code class="language-miri">if over and hit == 0.0
+<pre><code class="language-miri">// The round is lost: the picture gets darker.
+if over: colour *= 0.5 + hit * 0.5
+// Nobody plays: a glowing triangle asks for a press.
+if over and hit == 0.0
     let from_tip = (WIDTH / 2 + 30 - x) as f32
-    let sign = from_tip &lt; 54.0 and abs((y - HEIGHT / 2) as f32) &lt; from_tip * 0.6
     let shine = 0.7 + 0.3 * sin(frame.time * 5.0)
-    red = shine if sign else red
-    green = shine * 0.85 if sign else green
-    blue = shine * 0.35 if sign else blue</code></pre>
+    if from_tip &lt; 54.0 and abs((y - HEIGHT / 2) as f32) &lt; from_tip * 0.6
+        colour = Vec3(1.0, 0.85, 0.35) * shine</code></pre>
 
 <p>The triangle points to the right. <code>from_tip</code> is how far a pixel is to the left of its tip. The
   further left, the taller the triangle. A game should always show what has just happened, and what it is waiting for.</p>

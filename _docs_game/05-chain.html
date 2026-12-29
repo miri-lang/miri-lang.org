@@ -25,32 +25,42 @@ demos: true
 {% include game-step.html step="game-5-chain" hint="gather them, then press" %}
 
 <h3 id="chain-state">What a drone has to know</h3>
-<p>A drone can now fly, burn, or be gone for a while before it comes back. One more number for each drone is enough to
-  remember this:</p>
+<p>A drone can now fly, burn, or be gone for a while before it comes back. Two more fields are enough to remember this:</p>
 
-<pre><code class="language-miri">// What a drone remembers. Its state is 0 while it flies, the seconds it still burns
-// when above, and the seconds until it is back when below.
-const STATE = 2</code></pre>
+<pre><code class="language-miri">// What a drone remembers: how many seconds it still burns, and how many it still rests
+// before it comes back. While it flies, both are 0.
+struct Drone
+    place Vec2&lt;f32&gt;
+    burn f32
+    rest f32</code></pre>
 
-<p>So 0 means “flies”, 0.3 means “burns for another 0.3 seconds”, and −4 means “comes back in 4 seconds”. A drone now has
-  three numbers, so <code>DRONE_FIELDS</code> becomes 3.</p>
+<p>When <code>burn</code> is 0.3, the drone burns for another 0.3 seconds. When <code>rest</code> is 4, it
+  rests for another 4 seconds.</p>
 
 <h3 id="chain-spark">Throwing the spark</h3>
-<p>The ship gets two more numbers as well. <code>CHARGE</code> says how full its battery is, from 0 to 1. You see it as the
-  ring around the ship. <code>SPARK</code> says how far the spark reaches. It is zero all the time, except in the one
-  picture in which you press with a full battery. <code>frame.clicked</code> is true in exactly that picture. With these two, <code>SHIP_FIELDS</code> becomes 4:</p>
+<p>The ship gets two more fields as well:</p>
 
-<pre><code class="language-miri">let fires = frame.clicked and ship_a[CHARGE] &gt;= 1.0
-ship_b[SPARK] = SPARK_REACH if fires else 0.0
-ship_b[CHARGE] = 0.0 if fires else min(1.0, ship_a[CHARGE] + frame.dt / RECHARGE_SECONDS)</code></pre>
+<pre><code class="language-miri">struct Ship
+    place Vec2&lt;f32&gt;
+    charge f32
+    spark f32</code></pre>
+
+<p><code>charge</code> says how full its battery is, from 0 to 1. You see it as the
+  ring around the ship. <code>spark</code> says how far the spark reaches. It is zero all the time, except in the one
+  picture in which you press with a full battery. <code>frame.clicked</code> is true in exactly that picture:</p>
+
+<pre><code class="language-miri">let fires = frame.clicked and ship.charge == 1.0
+ship.spark = SPARK_REACH if fires else 0.0
+ship.charge = 0.0 if fires else min(1.0, ship.charge + frame.dt / RECHARGE_SECONDS)</code></pre>
 
 <h3 id="chain-spread">How fire finds the next drone</h3>
 <p>The tiles from the last step already know who is next to whom. This time we also count the <em>burning</em> drones on
-  each tile. A drone that flies looks at its own tile and at the four around it, and if something burns there, it can
-  catch fire:</p>
+  each tile. A drone that flies looks at its own tile and at the four around it. If something burns there, it can
+  catch fire. And if the spark reaches it, it always does:</p>
 
-<pre><code class="language-miri">let beside = fire[cell - 1] + fire[cell + 1] + fire[cell - COLUMNS] + fire[cell + COLUMNS]
-let catches = spreads and fire[cell] + beside &gt; 0.0 and chance(luck) &lt; CATCH_CHANCE</code></pre>
+<pre><code class="language-miri">let near = fire[cell] + fire[left] + fire[right] + fire[above] + fire[below]
+let catches = spreads and near &gt; 0.0 and chance(luck) &lt; CATCH_CHANCE
+if away &lt; ship.spark or catches: drone.burn = BURN_SECONDS</code></pre>
 
 <p>Even right next to a fire, a drone does not always catch fire. In each picture the chance is 16 in 100. This makes the
   fire spread unevenly, with a ragged edge, like real fire.</p>
@@ -58,7 +68,25 @@ let catches = spreads and fire[cell] + beside &gt; 0.0 and chance(luck) &lt; CAT
 <p>A fire must also end at some point. The rule for that is short: while your battery charges, the fire can spread, and no
   new drones arrive. As soon as the battery is full, no other drone catches fire.</p>
 
-<pre><code class="language-miri">let spreads = ship_b[CHARGE] &lt; 1.0</code></pre>
+<pre><code class="language-miri">let spreads = ship.charge &lt; 1.0</code></pre>
+
+<h3 id="chain-states">Burn, rest, fly</h3>
+<p>In each picture a drone does one of three things. The first two are short:</p>
+
+<pre><code class="language-miri">if drone.burn &gt; 0.0
+    drone.burn -= frame.dt
+    // Burnt out: it rests for a while, then comes in from the rim.
+    if drone.burn &lt;= 0.0
+        drone.burn = 0.0
+        drone.rest = chance(luck + 1) * MOST_REST_SECONDS
+        drone.place = rim(luck)
+else if drone.rest &gt; 0.0
+    if not spreads: drone.rest = max(0.0, drone.rest - frame.dt)</code></pre>
+
+<p>A burning drone stays where it is until its time is up. Then it gets a new place on the rim and rests, for up to nine
+  seconds. A resting drone only waits, and its time runs only while the battery is full. After that comes one more
+  <code>else</code>, for a drone that flies. Everything you know from the last step stands under it, and so does the
+  code for catching fire.</p>
 
 <h3 id="chain-fun">Why this is fun</h3>
 <p>Fire runs quickly through a dense crowd and dies where the drones are far apart. So a careful player waits, lets them
@@ -77,9 +105,7 @@ glow_b[cell] = (glow_a[inside] + around) * 0.18 + fire[inside] * 0.05</code></pr
   When the pixels are painted, each one mixes the light of the four closest tiles into one number, <code>light</code>, so you see a soft glow and no
   squares. The more light there is, the closer the colour of the floor gets to orange:</p>
 
-<pre><code class="language-miri">red = mix(red, 1.0, light)
-green = mix(green, 0.42, light)
-blue = mix(blue, 0.08, light)</code></pre>
+<pre><code class="language-miri">colour = mix(colour, Vec3(1.0, 0.42, 0.08), light)</code></pre>
 
 <p><code>mix(a, b, part)</code> goes from <code>a</code> to <code>b</code>: it is <code>a</code> when <code>part</code> is 0,
   <code>b</code> when it is 1, and something in between otherwise.</p>
@@ -91,9 +117,9 @@ blue = mix(blue, 0.08, light)</code></pre>
 <ul>
   <li>The numbers at the top, such as <code>SPARK_REACH</code> and <code>BURN_SECONDS</code>. Change them, and the game feels different.</li>
   <li>The new arrays: <code>burning</code> and <code>fire</code> count like <code>flying</code> and <code>crowd</code>, and <code>glow_a</code> and <code>glow_b</code> are a pair for the light.</li>
-  <li>Only a drone that flies moves on: <code>moves</code> is zero for all others.</li>
-  <li>A drone that has burnt out gets a new place on the rim, and a time below zero until it comes back.</li>
-  <li>The marks of the drones have two colours now, 1 for flying and 2 for burning.</li>
+  <li>A drone that burns is counted in <code>burning</code>, one that flies in <code>flying</code>, and one that rests nowhere.</li>
+  <li>At the start all drones rest, each for another time, so they come in little by little.</li>
+  <li>The marks of the drones have two colours now, 1 for flying and 2 for burning. A resting drone leaves no mark.</li>
   <li>The ring around the ship is drawn like the ship, only that a pixel asks whether it is at the right distance.</li>
 </ul>
 
