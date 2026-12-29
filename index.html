@@ -58,13 +58,13 @@ gpu var next = Array&lt;i32, DRONES&gt;()
 
 gpu frame
     forall cell in 0..CELLS
-        atomic_exchange(first, cell, NOBODY as i32)
+        atomic_exchange(first, cell, NOBODY)
 
     forall i in 0..DRONES
-        let at = i * DRONE_FIELDS
-        next[i] = NOBODY as i32
-        if drone_a[at + BURN] >= 0.0
-            next[i] = atomic_exchange(first, cell_at(drone_a[at + X], drone_a[at + Y]), i as i32)
+        let drone = drone_a[i]
+        let cell = cell_at(drone.place)
+        next[i] = NOBODY
+        if drone.burn >= 0.0: next[i] = atomic_exchange(first, cell, i as i32)
 </pre>
         </div>
       </div>
