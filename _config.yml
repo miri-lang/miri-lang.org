@@ -12,7 +12,8 @@ author: "Viacheslav Shynkarenko"
 # ---------------------------------------------------------------------------
 # Project metadata, rendered as JSON-LD by _includes/schema.html.
 #
-# `positioning` matches the compiler repo's About line and README title.
+# `positioning` is the compiler repo's README title, and its About line starts
+# with it.
 # ---------------------------------------------------------------------------
 entity:
   positioning: "Miri: GPU-first programming language"
