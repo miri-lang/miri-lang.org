@@ -122,8 +122,9 @@ CARDS = {
     "default.png": card(
         kicker="",
         headline='Miri: <span class="hl">GPU-first</span><br>programming language',
-        sub="Statically typed, natively compiled. Mark data <code>gpu</code>, launch with "
-            "<code>forall</code> — no shader files, no FFI, no CUDA toolchain.",
+        sub="General-purpose and compiled, with GPU programming built in.<br>Mark data "
+            "<code>gpu</code>, loop over it with <code>forall</code>: no shader files, "
+            "no bindings, no vendor toolchain.",
     ),
     "docs.png": card(
         kicker="documentation",
