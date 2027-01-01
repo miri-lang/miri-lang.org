@@ -1440,6 +1440,28 @@
       "repairs": []
     },
     {
+      "code": "MER_TYP_108",
+      "title": "Out Not Spelled at the Call",
+      "severity": "error",
+      "area": "TYP",
+      "retired": false,
+      "fixSafety": "local-edit",
+      "repairs": [
+        "spell-out-argument"
+      ]
+    },
+    {
+      "code": "MER_TYP_109",
+      "title": "Out Not Declared by the Callee",
+      "severity": "error",
+      "area": "TYP",
+      "retired": false,
+      "fixSafety": "local-edit",
+      "repairs": [
+        "drop-out-argument"
+      ]
+    },
+    {
       "code": "MER_OWN_001",
       "title": "Resource Not Consumed at Scope Exit",
       "severity": "warning",
