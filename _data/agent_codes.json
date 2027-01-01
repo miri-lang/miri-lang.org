@@ -387,6 +387,17 @@
       "repairs": []
     },
     {
+      "code": "MER_NAM_004",
+      "title": "Value Binding Starts Upper Case",
+      "severity": "error",
+      "area": "NAM",
+      "retired": false,
+      "fixSafety": "local-edit",
+      "repairs": [
+        "rename-to-suggestion"
+      ]
+    },
+    {
       "code": "MER_IMP_001",
       "title": "Circular Import",
       "severity": "error",
@@ -1029,7 +1040,9 @@
       "area": "TYP",
       "retired": false,
       "fixSafety": "local-edit",
-      "repairs": []
+      "repairs": [
+        "rename-to-suggestion"
+      ]
     },
     {
       "code": "MER_TYP_065",
@@ -1418,6 +1431,15 @@
       "repairs": []
     },
     {
+      "code": "MER_TYP_107",
+      "title": "Unreachable Match Arm",
+      "severity": "warning",
+      "area": "TYP",
+      "retired": false,
+      "fixSafety": "requires-human-review",
+      "repairs": []
+    },
+    {
       "code": "MER_OWN_001",
       "title": "Resource Not Consumed at Scope Exit",
       "severity": "warning",
@@ -1509,7 +1531,7 @@
     },
     {
       "code": "MER_OWN_011",
-      "title": "Payload Used After the Matched Value Is Written",
+      "title": "Payload Used After the Matched Value Changes",
       "severity": "error",
       "area": "OWN",
       "retired": false,
@@ -1973,6 +1995,15 @@
       "area": "RT",
       "retired": false,
       "fixSafety": "requires-human-review",
+      "repairs": []
+    },
+    {
+      "code": "MER_RT_023",
+      "title": "Invalid Forall Range",
+      "severity": "error",
+      "area": "RT",
+      "retired": false,
+      "fixSafety": "local-edit",
       "repairs": []
     },
     {
