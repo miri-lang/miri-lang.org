@@ -6,6 +6,6 @@ fn scale(a out Array<int,8>)
 
 fn main()
     gpu var data = [1, 2, 3, 4, 5, 6, 7, 8]
-    scale(data)
+    scale(out data)
     let host = data
     println(f"{host[0]} {host[1]} {host[2]} {host[3]} {host[4]} {host[5]} {host[6]} {host[7]}")

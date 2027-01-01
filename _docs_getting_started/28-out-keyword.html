@@ -26,6 +26,7 @@ pager_next:
 <h3>Rules at a glance</h3>
 <ul>
   <li>The argument passed to an <code>out</code> parameter <strong>must be a <code>var</code></strong>. Passing a <code>let</code> is a compile error.</li>
+  <li>The call spells <code>out</code> too — <code>inc(out x)</code> — so you see at the call which argument is written.</li>
   <li>The same variable cannot appear twice as <code>out</code> in a single call (no aliasing through the back door).</li>
   <li>Types must match exactly — no implicit coercion.</li>
   <li>For small auto-copy types, <code>out</code> compiles to a mutable reference (no allocation). For managed/large types, the value is moved in and moved back out — ownership transfers to the callee and returns to the caller.</li>

@@ -2,6 +2,7 @@ use system.io
 use system.collections.list
 
 // `out` lets a function modify a caller's variable in place.
+// It is written twice: on the parameter, and before the argument at the call.
 // The only memory-related keyword in the language.
 fn inc(n out int)
     n = n + 1
@@ -11,11 +12,11 @@ fn append_99(list out [int])
 
 fn main()
     var x = 41
-    inc(x)
+    inc(out x)
     println(f"{x}")          // 42
 
     var items = List([1, 2])
-    append_99(items)
+    append_99(out items)
     println(f"{items.length()}")   // 3
 
     // Passing a `let` binding to an `out` parameter is a compile error —

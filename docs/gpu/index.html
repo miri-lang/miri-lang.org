@@ -274,7 +274,7 @@ let v = arr[0]     // COMPILE ERROR: a per-element read would require a readback
 fn main()
     gpu let src = Array&lt;f32, 1024&gt;()
     gpu var dst = Array&lt;f32, 1024&gt;()
-    scale(src, dst).launch(Dim3(4, 1, 1), Dim3(256, 1, 1))   // grid, block</code></pre>
+    scale(src, out dst).launch(Dim3(4, 1, 1), Dim3(256, 1, 1))   // grid, block</code></pre>
 
 <p>Buffer parameters must be gpu-resident at the launch site (<code>gpu let</code>/<code>gpu var</code>). An
   <code>out</code> parameter is writable, everything else is read-only. <code>.launch(grid, block)</code> takes
