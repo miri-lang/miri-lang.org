@@ -838,7 +838,8 @@
       "retired": false,
       "fixSafety": "local-edit",
       "repairs": [
-        "let-to-var"
+        "let-to-var",
+        "declare-out-parameter"
       ]
     },
     {
