@@ -2,6 +2,7 @@ use system.collections.array
 use system.gpu.atomic
 use system.gpu.vector
 use system.math
+use system.memory
 
 const WIDTH = 960
 const HEIGHT = 540
@@ -278,3 +279,8 @@ gpu frame
         paint[pixel * CHANNELS + 1] = colour.y
         paint[pixel * CHANNELS + 2] = colour.z
         paint[pixel * CHANNELS + 3] = 1.0
+
+    // What this picture wrote is what the next one reads.
+    swap(out ship_a, out ship_b)
+    swap(out drones_a, out drones_b)
+    swap(out glow_a, out glow_b)

@@ -12,6 +12,18 @@
       "initialData": null
     },
     {
+      "name": "next_velocity",
+      "elemType": "f32",
+      "length": 205,
+      "initialData": null
+    },
+    {
+      "name": "next_weights",
+      "elemType": "f32",
+      "length": 206,
+      "initialData": null
+    },
+    {
       "name": "paint",
       "elemType": "f32",
       "length": 2073600,
@@ -24,25 +36,13 @@
       "initialData": null
     },
     {
-      "name": "v_a",
+      "name": "velocity",
       "elemType": "f32",
       "length": 205,
       "initialData": null
     },
     {
-      "name": "v_b",
-      "elemType": "f32",
-      "length": 205,
-      "initialData": null
-    },
-    {
-      "name": "w_a",
-      "elemType": "f32",
-      "length": 206,
-      "initialData": null
-    },
-    {
-      "name": "w_b",
+      "name": "weights",
       "elemType": "f32",
       "length": 206,
       "initialData": null
@@ -51,7 +51,7 @@
   "seed": [
     {
       "entryPoint": "miri_gpu_forall_0",
-      "wgsl": "fn rand_unit(_1: i32) -> f32 {\n    var _0: f32 = 0.0;\n    var _3: u32 = 0u;\n    var _4: u32 = 0u;\n    var _5: f32 = 0.0;\n    var _6: f32 = 0.0;\n    _4 = u32(_1);\n    _3 = m__6system4math_hash_u32(_4);\n    _5 = f32(_3);\n    _6 = f32(4294967300.0);\n    _0 = (_5 / _6);\n    return _0;\n}\n\nfn init_scale(_1: i32) -> f32 {\n    var _0: f32 = 0.0;\n    var _3: bool = false;\n    var _4: bool = false;\n    var _5: bool = false;\n    var _6: bool = false;\n    var _7: bool = false;\n    var _8: bool = false;\n    var _9: bool = false;\n    _3 = (_1 < 24);\n    if (bool(_3)) {\n        _0 = 0.65;\n        return _0;\n    } else {\n        _5 = (_1 >= 36);\n        _4 = _5;\n        if (bool(_4)) {\n            _6 = (_1 < 180);\n            _4 = _6;\n        } else {\n            _4 = false;\n        }\n        if (bool(_4)) {\n            _0 = 0.5;\n            return _0;\n        } else {\n            _8 = (_1 >= 192);\n            _7 = _8;\n            if (bool(_7)) {\n                _9 = (_1 < 204);\n                _7 = _9;\n            } else {\n                _7 = false;\n            }\n            if (bool(_7)) {\n                _0 = 0.68;\n                return _0;\n            } else {\n                _0 = 0.0;\n                return _0;\n            }\n        }\n    }\n}\n\nfn m__6system4math_hash_u32(_1: u32) -> u32 {\n    var _0: u32 = 0u;\n    var _3: u32 = 0u;\n    var _4: u32 = 0u;\n    var _5: u32 = 0u;\n    var _6: u32 = 0u;\n    var _7: u32 = 0u;\n    var _8: u32 = 0u;\n    var _9: u32 = 0u;\n    var _10: u32 = 0u;\n    var _11: u32 = 0u;\n    var _12: u32 = 0u;\n    var _13: u32 = 0u;\n    var _14: u32 = 0u;\n    var _15: u32 = 0u;\n    var _16: u32 = 0u;\n    var _17: u32 = 0u;\n    _4 = u32(374761393);\n    _3 = (_1 * _4);\n    _5 = u32(65536);\n    _6 = _checked_div__u32(_3, _5);\n    _7 = (_3 ^ _6);\n    _3 = _7;\n    _8 = u32(2246822519);\n    _9 = (_3 * _8);\n    _3 = _9;\n    _10 = u32(8192);\n    _11 = _checked_div__u32(_3, _10);\n    _12 = (_3 ^ _11);\n    _3 = _12;\n    _13 = u32(3266489917);\n    _14 = (_3 * _13);\n    _3 = _14;\n    _15 = u32(65536);\n    _16 = _checked_div__u32(_3, _15);\n    _17 = (_3 ^ _16);\n    _3 = _17;\n    _0 = _3;\n    return _0;\n}\n\n@group(0) @binding(0) var<storage, read_write> w_a: array<f32>;\n@group(0) @binding(1) var<storage, read_write> v_a: array<f32>;\n\n@compute @workgroup_size(256, 1, 1)\nfn miri_gpu_forall_0(@builtin(global_invocation_id) _global_id: vec3<u32>, @builtin(local_invocation_id) _local_id: vec3<u32>, @builtin(workgroup_id) _workgroup_id: vec3<u32>, @builtin(num_workgroups) _num_workgroups: vec3<u32>) {\n    var _3: u32 = 0u;\n    var _4: u32 = 0u;\n    var _5: u32 = 0u;\n    var _6: u32 = 0u;\n    var _7: i32 = 0;\n    var _8: i32 = 0;\n    var _9: i32 = 0;\n    var _10: i32 = 0;\n    var _11: bool = false;\n    var _12: i32 = 0;\n    var _13: f32 = 0.0;\n    var _14: f32 = 0.0;\n    var _15: f32 = 0.0;\n    var _16: f32 = 0.0;\n    var _17: f32 = 0.0;\n    _3 = _local_id.x;\n    _4 = _workgroup_id.x;\n    _5 = 256u;\n    _6 = (_4 * _5);\n    _7 = i32(_3);\n    _8 = i32(_6);\n    _9 = (_7 + _8);\n    _10 = (_9 + 0);\n    _11 = (_10 < 205);\n    if (bool(_11)) {\n        _12 = (_10 + 1);\n        _13 = rand_unit(_12);\n        _14 = (_13 * 2.0);\n        _15 = (_14 - 1.0);\n        _16 = init_scale(_10);\n        _17 = (_15 * _16);\n        w_a[i32(_10)] = _17;\n        v_a[i32(_10)] = 0.0;\n    }\n    if (_thread_faults != 0u) { atomicOr(&miri_fault, _thread_faults); }\n}\n\n@group(1) @binding(0) var<storage, read_write> miri_fault: atomic<u32>;\n\nvar<private> _thread_faults: u32;\n\nfn _checked_div__u32(a: u32, b: u32) -> u32 {\n    let r = a / b;\n    if (b == 0u) {\n        _thread_faults |= 2u;\n    }\n    return r;\n}\n\n",
+      "wgsl": "fn rand_unit(_1: i32) -> f32 {\n    var _0: f32 = 0.0;\n    var _3: u32 = 0u;\n    var _4: u32 = 0u;\n    var _5: f32 = 0.0;\n    var _6: f32 = 0.0;\n    _4 = u32(_1);\n    _3 = m__6system4math_hash_u32(_4);\n    _5 = f32(_3);\n    _6 = f32(4294967300.0);\n    _0 = (_5 / _6);\n    return _0;\n}\n\nfn init_scale(_1: i32) -> f32 {\n    var _0: f32 = 0.0;\n    var _3: bool = false;\n    var _4: bool = false;\n    var _5: bool = false;\n    var _6: bool = false;\n    var _7: bool = false;\n    var _8: bool = false;\n    var _9: bool = false;\n    _3 = (_1 < 24);\n    if (bool(_3)) {\n        _0 = 0.65;\n        return _0;\n    } else {\n        _5 = (_1 >= 36);\n        _4 = _5;\n        if (bool(_4)) {\n            _6 = (_1 < 180);\n            _4 = _6;\n        } else {\n            _4 = false;\n        }\n        if (bool(_4)) {\n            _0 = 0.5;\n            return _0;\n        } else {\n            _8 = (_1 >= 192);\n            _7 = _8;\n            if (bool(_7)) {\n                _9 = (_1 < 204);\n                _7 = _9;\n            } else {\n                _7 = false;\n            }\n            if (bool(_7)) {\n                _0 = 0.68;\n                return _0;\n            } else {\n                _0 = 0.0;\n                return _0;\n            }\n        }\n    }\n}\n\nfn m__6system4math_hash_u32(_1: u32) -> u32 {\n    var _0: u32 = 0u;\n    var _3: u32 = 0u;\n    var _4: u32 = 0u;\n    var _5: u32 = 0u;\n    var _6: u32 = 0u;\n    var _7: u32 = 0u;\n    var _8: u32 = 0u;\n    var _9: u32 = 0u;\n    var _10: u32 = 0u;\n    var _11: u32 = 0u;\n    var _12: u32 = 0u;\n    var _13: u32 = 0u;\n    var _14: u32 = 0u;\n    var _15: u32 = 0u;\n    var _16: u32 = 0u;\n    var _17: u32 = 0u;\n    _4 = u32(374761393);\n    _3 = (_1 * _4);\n    _5 = u32(65536);\n    _6 = _checked_div__u32(_3, _5);\n    _7 = (_3 ^ _6);\n    _3 = _7;\n    _8 = u32(2246822519);\n    _9 = (_3 * _8);\n    _3 = _9;\n    _10 = u32(8192);\n    _11 = _checked_div__u32(_3, _10);\n    _12 = (_3 ^ _11);\n    _3 = _12;\n    _13 = u32(3266489917);\n    _14 = (_3 * _13);\n    _3 = _14;\n    _15 = u32(65536);\n    _16 = _checked_div__u32(_3, _15);\n    _17 = (_3 ^ _16);\n    _3 = _17;\n    _0 = _3;\n    return _0;\n}\n\n@group(0) @binding(0) var<storage, read_write> weights: array<f32>;\n@group(0) @binding(1) var<storage, read_write> velocity: array<f32>;\n\n@compute @workgroup_size(256, 1, 1)\nfn miri_gpu_forall_0(@builtin(global_invocation_id) _global_id: vec3<u32>, @builtin(local_invocation_id) _local_id: vec3<u32>, @builtin(workgroup_id) _workgroup_id: vec3<u32>, @builtin(num_workgroups) _num_workgroups: vec3<u32>) {\n    var _3: u32 = 0u;\n    var _4: u32 = 0u;\n    var _5: u32 = 0u;\n    var _6: u32 = 0u;\n    var _7: i32 = 0;\n    var _8: i32 = 0;\n    var _9: i32 = 0;\n    var _10: i32 = 0;\n    var _11: bool = false;\n    var _12: i32 = 0;\n    var _13: f32 = 0.0;\n    var _14: f32 = 0.0;\n    var _15: f32 = 0.0;\n    var _16: f32 = 0.0;\n    var _17: f32 = 0.0;\n    _3 = _local_id.x;\n    _4 = _workgroup_id.x;\n    _5 = 256u;\n    _6 = (_4 * _5);\n    _7 = i32(_3);\n    _8 = i32(_6);\n    _9 = (_7 + _8);\n    _10 = (_9 + 0);\n    _11 = (_10 < 205);\n    if (bool(_11)) {\n        _12 = (_10 + 1);\n        _13 = rand_unit(_12);\n        _14 = (_13 * 2.0);\n        _15 = (_14 - 1.0);\n        _16 = init_scale(_10);\n        _17 = (_15 * _16);\n        weights[i32(_10)] = _17;\n        velocity[i32(_10)] = 0.0;\n    }\n    if (_thread_faults != 0u) { atomicOr(&miri_fault, _thread_faults); }\n}\n\n@group(1) @binding(0) var<storage, read_write> miri_fault: atomic<u32>;\n\nvar<private> _thread_faults: u32;\n\nfn _checked_div__u32(a: u32, b: u32) -> u32 {\n    let r = a / b;\n    if (b == 0u) {\n        _thread_faults |= 2u;\n    }\n    return r;\n}\n\n",
       "workgroups": [
         1,
         1,
@@ -59,12 +59,12 @@
       ],
       "bindings": [
         {
-          "name": "w_a",
+          "name": "weights",
           "access": "read_write",
           "writes": true
         },
         {
-          "name": "v_a",
+          "name": "velocity",
           "access": "read_write",
           "writes": true
         }
@@ -72,167 +72,167 @@
       "sourceMap": [
         {
           "wgsl": 7,
-          "miri": 70
+          "miri": 72
         },
         {
           "wgsl": 8,
-          "miri": 70
+          "miri": 72
         },
         {
           "wgsl": 9,
-          "miri": 71
+          "miri": 73
         },
         {
           "wgsl": 10,
-          "miri": 71
+          "miri": 73
         },
         {
           "wgsl": 11,
-          "miri": 71
+          "miri": 73
         },
         {
           "wgsl": 12,
-          "miri": 71
+          "miri": 73
         },
         {
           "wgsl": 24,
-          "miri": 76
+          "miri": 78
         },
         {
           "wgsl": 25,
-          "miri": 76
+          "miri": 78
         },
         {
           "wgsl": 26,
-          "miri": 76
+          "miri": 78
         },
         {
           "wgsl": 27,
-          "miri": 76
+          "miri": 78
         },
         {
           "wgsl": 29,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 30,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 31,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 32,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 33,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 34,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 35,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 36,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 37,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 38,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 39,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 41,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 42,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 43,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 44,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 45,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 46,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 47,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 48,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 49,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 50,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 51,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 53,
-          "miri": 79
+          "miri": 81
         },
         {
           "wgsl": 54,
-          "miri": 79
+          "miri": 81
         },
         {
           "wgsl": 77,
-          "miri": 81
+          "miri": 79
         },
         {
           "wgsl": 78,
-          "miri": 81
+          "miri": 79
         },
         {
           "wgsl": 79,
-          "miri": 81
+          "miri": 80
         },
         {
           "wgsl": 80,
-          "miri": 81
+          "miri": 80
         },
         {
           "wgsl": 81,
-          "miri": 81
+          "miri": 80
         },
         {
           "wgsl": 82,
-          "miri": 81
+          "miri": 80
         },
         {
           "wgsl": 83,
-          "miri": 82
+          "miri": 83
         },
         {
           "wgsl": 84,
@@ -260,7 +260,7 @@
         },
         {
           "wgsl": 90,
-          "miri": 85
+          "miri": 83
         },
         {
           "wgsl": 91,
@@ -288,91 +288,91 @@
         },
         {
           "wgsl": 97,
-          "miri": 86
+          "miri": 85
         },
         {
           "wgsl": 98,
-          "miri": 86
+          "miri": 85
         },
         {
           "wgsl": 121,
-          "miri": 86
-        },
-        {
-          "wgsl": 122,
-          "miri": 86
-        },
-        {
-          "wgsl": 123,
-          "miri": 86
-        },
-        {
-          "wgsl": 124,
-          "miri": 86
-        },
-        {
-          "wgsl": 125,
-          "miri": 86
-        },
-        {
-          "wgsl": 126,
-          "miri": 86
-        },
-        {
-          "wgsl": 127,
-          "miri": 86
-        },
-        {
-          "wgsl": 128,
-          "miri": 86
-        },
-        {
-          "wgsl": 129,
-          "miri": 86
-        },
-        {
-          "wgsl": 130,
-          "miri": 86
-        },
-        {
-          "wgsl": 131,
-          "miri": 87
-        },
-        {
-          "wgsl": 132,
-          "miri": 87
-        },
-        {
-          "wgsl": 133,
-          "miri": 87
-        },
-        {
-          "wgsl": 134,
-          "miri": 87
-        },
-        {
-          "wgsl": 135,
-          "miri": 87
-        },
-        {
-          "wgsl": 136,
-          "miri": 87
-        },
-        {
-          "wgsl": 137,
-          "miri": 87
-        },
-        {
-          "wgsl": 138,
           "miri": 88
         },
         {
+          "wgsl": 122,
+          "miri": 88
+        },
+        {
+          "wgsl": 123,
+          "miri": 88
+        },
+        {
+          "wgsl": 124,
+          "miri": 88
+        },
+        {
+          "wgsl": 125,
+          "miri": 88
+        },
+        {
+          "wgsl": 126,
+          "miri": 88
+        },
+        {
+          "wgsl": 127,
+          "miri": 88
+        },
+        {
+          "wgsl": 128,
+          "miri": 88
+        },
+        {
+          "wgsl": 129,
+          "miri": 88
+        },
+        {
+          "wgsl": 130,
+          "miri": 88
+        },
+        {
+          "wgsl": 131,
+          "miri": 89
+        },
+        {
+          "wgsl": 132,
+          "miri": 89
+        },
+        {
+          "wgsl": 133,
+          "miri": 89
+        },
+        {
+          "wgsl": 134,
+          "miri": 89
+        },
+        {
+          "wgsl": 135,
+          "miri": 89
+        },
+        {
+          "wgsl": 136,
+          "miri": 89
+        },
+        {
+          "wgsl": 137,
+          "miri": 89
+        },
+        {
+          "wgsl": 138,
+          "miri": 90
+        },
+        {
           "wgsl": 139,
-          "miri": 86
+          "miri": 88
         },
         {
           "wgsl": 141,
-          "miri": 86
+          "miri": 88
         }
       ]
     },
@@ -394,55 +394,55 @@
       "sourceMap": [
         {
           "wgsl": 7,
-          "miri": 70
+          "miri": 72
         },
         {
           "wgsl": 8,
-          "miri": 70
+          "miri": 72
         },
         {
           "wgsl": 9,
-          "miri": 71
+          "miri": 73
         },
         {
           "wgsl": 10,
-          "miri": 71
+          "miri": 73
         },
         {
           "wgsl": 11,
-          "miri": 71
+          "miri": 73
         },
         {
           "wgsl": 12,
-          "miri": 71
+          "miri": 73
         },
         {
           "wgsl": 32,
-          "miri": 81
+          "miri": 79
         },
         {
           "wgsl": 33,
-          "miri": 81
+          "miri": 79
         },
         {
           "wgsl": 34,
-          "miri": 81
+          "miri": 80
         },
         {
           "wgsl": 35,
-          "miri": 81
+          "miri": 80
         },
         {
           "wgsl": 36,
-          "miri": 81
+          "miri": 80
         },
         {
           "wgsl": 37,
-          "miri": 81
+          "miri": 80
         },
         {
           "wgsl": 38,
-          "miri": 82
+          "miri": 83
         },
         {
           "wgsl": 39,
@@ -470,7 +470,7 @@
         },
         {
           "wgsl": 45,
-          "miri": 85
+          "miri": 83
         },
         {
           "wgsl": 46,
@@ -498,211 +498,211 @@
         },
         {
           "wgsl": 52,
-          "miri": 86
+          "miri": 85
         },
         {
           "wgsl": 53,
-          "miri": 86
+          "miri": 85
         },
         {
           "wgsl": 104,
-          "miri": 91
+          "miri": 93
         },
         {
           "wgsl": 105,
-          "miri": 91
+          "miri": 93
         },
         {
           "wgsl": 106,
-          "miri": 91
+          "miri": 93
         },
         {
           "wgsl": 107,
-          "miri": 91
+          "miri": 93
         },
         {
           "wgsl": 108,
-          "miri": 91
+          "miri": 93
         },
         {
           "wgsl": 109,
-          "miri": 91
+          "miri": 93
         },
         {
           "wgsl": 110,
-          "miri": 91
+          "miri": 93
         },
         {
           "wgsl": 111,
-          "miri": 91
+          "miri": 93
         },
         {
           "wgsl": 112,
-          "miri": 91
+          "miri": 93
         },
         {
           "wgsl": 113,
-          "miri": 91
+          "miri": 93
         },
         {
           "wgsl": 114,
-          "miri": 92
+          "miri": 94
         },
         {
           "wgsl": 115,
-          "miri": 93
+          "miri": 95
         },
         {
           "wgsl": 116,
-          "miri": 93
+          "miri": 95
         },
         {
           "wgsl": 117,
-          "miri": 94
+          "miri": 96
         },
         {
           "wgsl": 118,
-          "miri": 94
+          "miri": 96
         },
         {
           "wgsl": 119,
-          "miri": 94
+          "miri": 96
         },
         {
           "wgsl": 120,
-          "miri": 95
+          "miri": 97
         },
         {
           "wgsl": 121,
-          "miri": 95
+          "miri": 97
         },
         {
           "wgsl": 122,
-          "miri": 96
+          "miri": 98
         },
         {
           "wgsl": 123,
-          "miri": 96
+          "miri": 98
         },
         {
           "wgsl": 124,
-          "miri": 96
+          "miri": 98
         },
         {
           "wgsl": 125,
-          "miri": 96
+          "miri": 98
         },
         {
           "wgsl": 126,
-          "miri": 96
+          "miri": 98
         },
         {
           "wgsl": 127,
-          "miri": 97
+          "miri": 99
         },
         {
           "wgsl": 128,
-          "miri": 97
+          "miri": 99
         },
         {
           "wgsl": 129,
-          "miri": 97
+          "miri": 99
         },
         {
           "wgsl": 130,
-          "miri": 97
+          "miri": 99
         },
         {
           "wgsl": 131,
-          "miri": 97
+          "miri": 99
         },
         {
           "wgsl": 132,
-          "miri": 98
+          "miri": 100
         },
         {
           "wgsl": 133,
-          "miri": 98
+          "miri": 100
         },
         {
           "wgsl": 134,
-          "miri": 98
+          "miri": 100
         },
         {
           "wgsl": 135,
-          "miri": 98
+          "miri": 100
         },
         {
           "wgsl": 136,
-          "miri": 98
+          "miri": 100
         },
         {
           "wgsl": 137,
-          "miri": 99
+          "miri": 101
         },
         {
           "wgsl": 138,
-          "miri": 99
+          "miri": 101
         },
         {
           "wgsl": 139,
-          "miri": 99
+          "miri": 101
         },
         {
           "wgsl": 140,
-          "miri": 99
+          "miri": 101
         },
         {
           "wgsl": 141,
-          "miri": 99
+          "miri": 101
         },
         {
           "wgsl": 142,
-          "miri": 100
+          "miri": 102
         },
         {
           "wgsl": 143,
-          "miri": 100
+          "miri": 102
         },
         {
           "wgsl": 144,
-          "miri": 100
+          "miri": 102
         },
         {
           "wgsl": 145,
-          "miri": 100
+          "miri": 102
         },
         {
           "wgsl": 146,
-          "miri": 100
+          "miri": 102
         },
         {
           "wgsl": 147,
-          "miri": 100
+          "miri": 102
         },
         {
           "wgsl": 148,
-          "miri": 101
+          "miri": 103
         },
         {
           "wgsl": 149,
-          "miri": 101
+          "miri": 103
         },
         {
           "wgsl": 150,
-          "miri": 101
+          "miri": 103
         },
         {
           "wgsl": 151,
-          "miri": 101
+          "miri": 103
         },
         {
           "wgsl": 152,
-          "miri": 91
+          "miri": 93
         },
         {
           "wgsl": 154,
-          "miri": 91
+          "miri": 93
         }
       ]
     },
@@ -724,131 +724,131 @@
       "sourceMap": [
         {
           "wgsl": 30,
-          "miri": 106
-        },
-        {
-          "wgsl": 31,
-          "miri": 106
-        },
-        {
-          "wgsl": 32,
-          "miri": 106
-        },
-        {
-          "wgsl": 33,
-          "miri": 106
-        },
-        {
-          "wgsl": 34,
-          "miri": 106
-        },
-        {
-          "wgsl": 35,
-          "miri": 106
-        },
-        {
-          "wgsl": 36,
-          "miri": 106
-        },
-        {
-          "wgsl": 37,
-          "miri": 106
-        },
-        {
-          "wgsl": 38,
-          "miri": 106
-        },
-        {
-          "wgsl": 39,
-          "miri": 106
-        },
-        {
-          "wgsl": 40,
-          "miri": 106
-        },
-        {
-          "wgsl": 41,
-          "miri": 106
-        },
-        {
-          "wgsl": 42,
-          "miri": 106
-        },
-        {
-          "wgsl": 43,
-          "miri": 106
-        },
-        {
-          "wgsl": 44,
-          "miri": 106
-        },
-        {
-          "wgsl": 45,
-          "miri": 106
-        },
-        {
-          "wgsl": 46,
-          "miri": 106
-        },
-        {
-          "wgsl": 47,
-          "miri": 106
-        },
-        {
-          "wgsl": 48,
-          "miri": 106
-        },
-        {
-          "wgsl": 49,
-          "miri": 106
-        },
-        {
-          "wgsl": 50,
-          "miri": 107
-        },
-        {
-          "wgsl": 51,
-          "miri": 107
-        },
-        {
-          "wgsl": 52,
-          "miri": 107
-        },
-        {
-          "wgsl": 53,
           "miri": 108
         },
         {
-          "wgsl": 54,
+          "wgsl": 31,
+          "miri": 108
+        },
+        {
+          "wgsl": 32,
+          "miri": 108
+        },
+        {
+          "wgsl": 33,
+          "miri": 108
+        },
+        {
+          "wgsl": 34,
+          "miri": 108
+        },
+        {
+          "wgsl": 35,
+          "miri": 108
+        },
+        {
+          "wgsl": 36,
+          "miri": 108
+        },
+        {
+          "wgsl": 37,
+          "miri": 108
+        },
+        {
+          "wgsl": 38,
+          "miri": 108
+        },
+        {
+          "wgsl": 39,
+          "miri": 108
+        },
+        {
+          "wgsl": 40,
+          "miri": 108
+        },
+        {
+          "wgsl": 41,
+          "miri": 108
+        },
+        {
+          "wgsl": 42,
+          "miri": 108
+        },
+        {
+          "wgsl": 43,
+          "miri": 108
+        },
+        {
+          "wgsl": 44,
+          "miri": 108
+        },
+        {
+          "wgsl": 45,
+          "miri": 108
+        },
+        {
+          "wgsl": 46,
+          "miri": 108
+        },
+        {
+          "wgsl": 47,
+          "miri": 108
+        },
+        {
+          "wgsl": 48,
+          "miri": 108
+        },
+        {
+          "wgsl": 49,
+          "miri": 108
+        },
+        {
+          "wgsl": 50,
           "miri": 109
+        },
+        {
+          "wgsl": 51,
+          "miri": 109
+        },
+        {
+          "wgsl": 52,
+          "miri": 109
+        },
+        {
+          "wgsl": 53,
+          "miri": 110
+        },
+        {
+          "wgsl": 54,
+          "miri": 111
         },
         {
           "wgsl": 55,
-          "miri": 109
+          "miri": 111
         },
         {
           "wgsl": 56,
-          "miri": 110
+          "miri": 112
         },
         {
           "wgsl": 57,
-          "miri": 110
+          "miri": 112
         },
         {
           "wgsl": 58,
-          "miri": 111
+          "miri": 113
         },
         {
           "wgsl": 59,
-          "miri": 111
+          "miri": 113
         },
         {
           "wgsl": 60,
-          "miri": 106
+          "miri": 108
         },
         {
           "wgsl": 61,
-          "miri": 106
+          "miri": 108
         }
       ]
     }
@@ -856,7 +856,7 @@
   "framePasses": [
     {
       "entryPoint": "miri_gpu_for_3_0",
-      "wgsl": "fn rand_unit(_1: i32) -> f32 {\n    var _0: f32 = 0.0;\n    var _3: u32 = 0u;\n    var _4: u32 = 0u;\n    var _5: f32 = 0.0;\n    var _6: f32 = 0.0;\n    _4 = u32(_1);\n    _3 = m__6system4math_hash_u32(_4);\n    _5 = f32(_3);\n    _6 = f32(4294967300.0);\n    _0 = (_5 / _6);\n    return _0;\n}\n\nfn init_scale(_1: i32) -> f32 {\n    var _0: f32 = 0.0;\n    var _3: bool = false;\n    var _4: bool = false;\n    var _5: bool = false;\n    var _6: bool = false;\n    var _7: bool = false;\n    var _8: bool = false;\n    var _9: bool = false;\n    _3 = (_1 < 24);\n    if (bool(_3)) {\n        _0 = 0.65;\n        return _0;\n    } else {\n        _5 = (_1 >= 36);\n        _4 = _5;\n        if (bool(_4)) {\n            _6 = (_1 < 180);\n            _4 = _6;\n        } else {\n            _4 = false;\n        }\n        if (bool(_4)) {\n            _0 = 0.5;\n            return _0;\n        } else {\n            _8 = (_1 >= 192);\n            _7 = _8;\n            if (bool(_7)) {\n                _9 = (_1 < 204);\n                _7 = _9;\n            } else {\n                _7 = false;\n            }\n            if (bool(_7)) {\n                _0 = 0.68;\n                return _0;\n            } else {\n                _0 = 0.0;\n                return _0;\n            }\n        }\n    }\n}\n\nfn mode_at(_1: f32) -> i32 {\n    var _0: i32 = 0;\n    var _3: f32 = 0.0;\n    var _4: f32 = 0.0;\n    var _5: f32 = 0.0;\n    var _6: i32 = 0;\n    _3 = f32(6);\n    _4 = (_1 / _3);\n    _5 = floor(_4);\n    _6 = _checked_cast__f32_i32(_5);\n    _0 = (_6 % 3);\n    return _0;\n}\n\nfn m__6system4math_hash_u32(_1: u32) -> u32 {\n    var _0: u32 = 0u;\n    var _3: u32 = 0u;\n    var _4: u32 = 0u;\n    var _5: u32 = 0u;\n    var _6: u32 = 0u;\n    var _7: u32 = 0u;\n    var _8: u32 = 0u;\n    var _9: u32 = 0u;\n    var _10: u32 = 0u;\n    var _11: u32 = 0u;\n    var _12: u32 = 0u;\n    var _13: u32 = 0u;\n    var _14: u32 = 0u;\n    var _15: u32 = 0u;\n    var _16: u32 = 0u;\n    var _17: u32 = 0u;\n    _4 = u32(374761393);\n    _3 = (_1 * _4);\n    _5 = u32(65536);\n    _6 = _checked_div__u32(_3, _5);\n    _7 = (_3 ^ _6);\n    _3 = _7;\n    _8 = u32(2246822519);\n    _9 = (_3 * _8);\n    _3 = _9;\n    _10 = u32(8192);\n    _11 = _checked_div__u32(_3, _10);\n    _12 = (_3 ^ _11);\n    _3 = _12;\n    _13 = u32(3266489917);\n    _14 = (_3 * _13);\n    _3 = _14;\n    _15 = u32(65536);\n    _16 = _checked_div__u32(_3, _15);\n    _17 = (_3 ^ _16);\n    _3 = _17;\n    _0 = _3;\n    return _0;\n}\n\nstruct _Inputs {\n  f0: f32,\n  f1: f32,\n  f2: i32,\n  f3: f32,\n  f4: f32,\n  f5: u32,\n  f6: f32,\n  f7: f32,\n  f8: f32,\n  f9: u32,\n  f10: u32,\n  f11: f32,\n  f12: f32,\n  f13: u32,\n}\n\n@group(0) @binding(0) var<storage, read> w_a: array<f32>;\n@group(0) @binding(1) var<storage, read> v_a: array<f32>;\n@group(0) @binding(2) var<storage, read> data: array<f32>;\n@group(0) @binding(3) var<storage, read_write> w_b: array<f32>;\n@group(0) @binding(4) var<storage, read_write> v_b: array<f32>;\n@group(0) @binding(5) var<uniform> _inputs: _Inputs;\n\n@compute @workgroup_size(256, 1, 1)\nfn miri_gpu_for_3_0(@builtin(global_invocation_id) _global_id: vec3<u32>, @builtin(local_invocation_id) _local_id: vec3<u32>, @builtin(workgroup_id) _workgroup_id: vec3<u32>, @builtin(num_workgroups) _num_workgroups: vec3<u32>) {\n    var _20: u32 = 0u;\n    var _21: u32 = 0u;\n    var _22: u32 = 0u;\n    var _23: u32 = 0u;\n    var _24: i32 = 0;\n    var _25: i32 = 0;\n    var _26: i32 = 0;\n    var _27: i32 = 0;\n    var _28: bool = false;\n    var<function> _29: array<f32, 205>;\n    var<function> _30: array<f32, 205>;\n    var _31: i32 = 0;\n    var _32: bool = false;\n    var _33: i32 = 0;\n    var<function> _34: array<f32, 205>;\n    var<function> _35: array<f32, 12>;\n    var<function> _36: array<f32, 12>;\n    var<function> _37: array<f32, 12>;\n    var<function> _38: array<f32, 12>;\n    var _39: i32 = 0;\n    var _40: bool = false;\n    var _41: i32 = 0;\n    var _42: bool = false;\n    var _43: i32 = 0;\n    var _44: i32 = 0;\n    var _45: bool = false;\n    var _46: f32 = 0.0;\n    var _47: i32 = 0;\n    var _48: f32 = 0.0;\n    var _49: i32 = 0;\n    var _50: i32 = 0;\n    var _51: f32 = 0.0;\n    var _52: i32 = 0;\n    var _53: i32 = 0;\n    var _54: i32 = 0;\n    var _55: bool = false;\n    var _56: f32 = 0.0;\n    var _57: i32 = 0;\n    var _58: i32 = 0;\n    var _59: f32 = 0.0;\n    var _60: i32 = 0;\n    var _61: i32 = 0;\n    var _62: i32 = 0;\n    var _63: f32 = 0.0;\n    var _64: f32 = 0.0;\n    var _65: i32 = 0;\n    var _66: f32 = 0.0;\n    var _67: i32 = 0;\n    var _68: bool = false;\n    var _69: f32 = 0.0;\n    var _70: i32 = 0;\n    var _71: i32 = 0;\n    var _72: bool = false;\n    var _73: i32 = 0;\n    var _74: i32 = 0;\n    var _75: i32 = 0;\n    var _76: f32 = 0.0;\n    var _77: f32 = 0.0;\n    var _78: i32 = 0;\n    var _79: f32 = 0.0;\n    var _80: i32 = 0;\n    var _81: f32 = 0.0;\n    var _82: i32 = 0;\n    var _83: bool = false;\n    var _84: i32 = 0;\n    var _85: f32 = 0.0;\n    var _86: f32 = 0.0;\n    var _87: i32 = 0;\n    var _88: f32 = 0.0;\n    var _89: f32 = 0.0;\n    var _90: f32 = 0.0;\n    var _91: f32 = 0.0;\n    var _92: f32 = 0.0;\n    var _93: i32 = 0;\n    var _94: f32 = 0.0;\n    var _95: i32 = 0;\n    var _96: bool = false;\n    var _97: i32 = 0;\n    var _98: f32 = 0.0;\n    var _99: f32 = 0.0;\n    var _100: i32 = 0;\n    var _101: i32 = 0;\n    var _102: f32 = 0.0;\n    var _103: f32 = 0.0;\n    var _104: f32 = 0.0;\n    var _105: f32 = 0.0;\n    var _106: i32 = 0;\n    var _107: bool = false;\n    var _108: i32 = 0;\n    var _109: f32 = 0.0;\n    var _110: i32 = 0;\n    var _111: i32 = 0;\n    var _112: bool = false;\n    var _113: i32 = 0;\n    var _114: i32 = 0;\n    var _115: i32 = 0;\n    var _116: f32 = 0.0;\n    var _117: f32 = 0.0;\n    var _118: i32 = 0;\n    var _119: i32 = 0;\n    var _120: i32 = 0;\n    var _121: i32 = 0;\n    var _122: i32 = 0;\n    var _123: i32 = 0;\n    var _124: bool = false;\n    var _125: f32 = 0.0;\n    var _126: bool = false;\n    var _127: i32 = 0;\n    var _128: i32 = 0;\n    var _129: i32 = 0;\n    var _130: f32 = 0.0;\n    var _131: f32 = 0.0;\n    var _132: i32 = 0;\n    var _133: f32 = 0.0;\n    var _134: f32 = 0.0;\n    var _135: f32 = 0.0;\n    var _136: i32 = 0;\n    var _137: bool = false;\n    var _138: i32 = 0;\n    var _139: f32 = 0.0;\n    var _140: i32 = 0;\n    var _141: i32 = 0;\n    var _142: i32 = 0;\n    var _143: f32 = 0.0;\n    var _144: f32 = 0.0;\n    var _145: i32 = 0;\n    var _146: i32 = 0;\n    var _147: i32 = 0;\n    var _148: i32 = 0;\n    var _149: i32 = 0;\n    var _150: f32 = 0.0;\n    var _151: f32 = 0.0;\n    var _152: i32 = 0;\n    var _153: i32 = 0;\n    var _154: i32 = 0;\n    var _155: i32 = 0;\n    var _156: i32 = 0;\n    var _157: f32 = 0.0;\n    var _158: f32 = 0.0;\n    var _159: i32 = 0;\n    var _160: bool = false;\n    var _161: f32 = 0.0;\n    var _162: f32 = 0.0;\n    var _163: f32 = 0.0;\n    var _164: f32 = 0.0;\n    var _165: i32 = 0;\n    var _166: i32 = 0;\n    var _167: f32 = 0.0;\n    var _168: f32 = 0.0;\n    var _169: bool = false;\n    var _170: bool = false;\n    var _171: bool = false;\n    var _172: i32 = 0;\n    var _173: i32 = 0;\n    var _174: bool = false;\n    var _175: i32 = 0;\n    var _176: f32 = 0.0;\n    var _177: i32 = 0;\n    var _178: i32 = 0;\n    var _179: i32 = 0;\n    var _180: i32 = 0;\n    var _181: bool = false;\n    var _182: i32 = 0;\n    var _183: i32 = 0;\n    var _184: f32 = 0.0;\n    var _185: f32 = 0.0;\n    var _186: f32 = 0.0;\n    var _187: f32 = 0.0;\n    var _188: f32 = 0.0;\n    var _189: i32 = 0;\n    var _190: f32 = 0.0;\n    var _191: i32 = 0;\n    var _192: f32 = 0.0;\n    var _193: f32 = 0.0;\n    var _194: i32 = 0;\n    _20 = _local_id.x;\n    _21 = _workgroup_id.x;\n    _22 = 256u;\n    _23 = (_21 * _22);\n    _24 = i32(_20);\n    _25 = i32(_23);\n    _26 = (_24 + _25);\n    _27 = (_26 + 0);\n    _28 = (_27 < 1);\n    if (bool(_28)) {\n        _31 = 0;\n        loop {\n            _32 = (_31 < 205);\n            if (!(bool(_32))) { break; }\n            _29[i32(_31)] = w_a[i32(_31)];\n            _30[i32(_31)] = v_a[i32(_31)];\n            _33 = (_31 + 1);\n            _31 = _33;\n            continuing {\n            }\n        }\n        _39 = 0;\n        loop {\n            _40 = (_39 < 3);\n            if (!(bool(_40))) { break; }\n            _41 = 0;\n            loop {\n                _42 = (_41 < 205);\n                if (!(bool(_42))) { break; }\n                _34[i32(_41)] = 0.0;\n                _43 = (_41 + 1);\n                _41 = _43;\n                continuing {\n                }\n            }\n            _44 = 0;\n            loop {\n                _45 = (_44 < 100);\n                if (!(bool(_45))) { break; }\n                _47 = _checked_mul__i32(_44, 3);\n                _46 = data[_checked_index__i32(i32(_47), 300u)];\n                _49 = _checked_mul__i32(_44, 3);\n                _50 = _checked_add__i32(_49, 1);\n                _48 = data[_checked_index__i32(i32(_50), 300u)];\n                _52 = _checked_mul__i32(_44, 3);\n                _53 = _checked_add__i32(_52, 2);\n                _51 = data[_checked_index__i32(i32(_53), 300u)];\n                _54 = 0;\n                loop {\n                    _55 = (_54 < 12);\n                    if (!(bool(_55))) { break; }\n                    _57 = (_54 * 2);\n                    _58 = (0 + _57);\n                    _59 = (_29[i32(_58)] * _46);\n                    _60 = (_54 * 2);\n                    _61 = (0 + _60);\n                    _62 = (_61 + 1);\n                    _63 = (_29[i32(_62)] * _48);\n                    _64 = (_59 + _63);\n                    _65 = (24 + _54);\n                    _56 = (_64 + _29[i32(_65)]);\n                    _66 = tanh(_56);\n                    _35[i32(_54)] = _66;\n                    _67 = (_54 + 1);\n                    _54 = _67;\n                    continuing {\n                    }\n                }\n                _54 = 0;\n                loop {\n                    _68 = (_54 < 12);\n                    if (!(bool(_68))) { break; }\n                    _70 = _checked_add__i32(180, _54);\n                    _69 = _29[_checked_index__i32(i32(_70), 205u)];\n                    _71 = 0;\n                    loop {\n                        _72 = (_71 < 12);\n                        if (!(bool(_72))) { break; }\n                        _73 = _checked_mul__i32(_54, 12);\n                        _74 = _checked_add__i32(36, _73);\n                        _75 = _checked_add__i32(_74, _71);\n                        _76 = (_29[_checked_index__i32(i32(_75), 205u)] * _35[i32(_71)]);\n                        _77 = (_69 + _76);\n                        _69 = _77;\n                        _78 = (_71 + 1);\n                        _71 = _78;\n                        continuing {\n                        }\n                    }\n                    _79 = tanh(_69);\n                    _36[_checked_index__i32(i32(_54), 12u)] = _79;\n                    _80 = _checked_add__i32(_54, 1);\n                    _54 = _80;\n                    continuing {\n                    }\n                }\n                _82 = 204;\n                _81 = _29[i32(_82)];\n                _54 = 0;\n                loop {\n                    _83 = (_54 < 12);\n                    if (!(bool(_83))) { break; }\n                    _84 = (192 + _54);\n                    _85 = (_29[i32(_84)] * _36[i32(_54)]);\n                    _86 = (_81 + _85);\n                    _81 = _86;\n                    _87 = (_54 + 1);\n                    _54 = _87;\n                    continuing {\n                    }\n                }\n                _89 = (0.0 - _81);\n                _90 = exp(_89);\n                _91 = (1.0 + _90);\n                _88 = (1.0 / _91);\n                _92 = (_88 - _51);\n                _93 = 204;\n                _94 = (_34[i32(_93)] + _92);\n                _95 = 204;\n                _34[i32(_95)] = _94;\n                _54 = 0;\n                loop {\n                    _96 = (_54 < 12);\n                    if (!(bool(_96))) { break; }\n                    _97 = (192 + _54);\n                    _98 = (_92 * _36[i32(_54)]);\n                    _99 = (_34[i32(_97)] + _98);\n                    _100 = (192 + _54);\n                    _34[i32(_100)] = _99;\n                    _101 = (192 + _54);\n                    _102 = (_92 * _29[i32(_101)]);\n                    _103 = (_36[i32(_54)] * _36[i32(_54)]);\n                    _104 = (1.0 - _103);\n                    _105 = (_102 * _104);\n                    _38[i32(_54)] = _105;\n                    _106 = (_54 + 1);\n                    _54 = _106;\n                    continuing {\n                    }\n                }\n                _54 = 0;\n                loop {\n                    _107 = (_54 < 12);\n                    if (!(bool(_107))) { break; }\n                    _108 = _checked_add__i32(180, _54);\n                    _109 = (_34[_checked_index__i32(i32(_108), 205u)] + _38[_checked_index__i32(i32(_54), 12u)]);\n                    _110 = _checked_add__i32(180, _54);\n                    _34[_checked_index__i32(i32(_110), 205u)] = _109;\n                    _111 = 0;\n                    loop {\n                        _112 = (_111 < 12);\n                        if (!(bool(_112))) { break; }\n                        _113 = _checked_mul__i32(_54, 12);\n                        _114 = _checked_add__i32(36, _113);\n                        _115 = _checked_add__i32(_114, _111);\n                        _116 = (_38[_checked_index__i32(i32(_54), 12u)] * _35[i32(_111)]);\n                        _117 = (_34[_checked_index__i32(i32(_115), 205u)] + _116);\n                        _118 = _checked_mul__i32(_54, 12);\n                        _119 = _checked_add__i32(36, _118);\n                        _120 = _checked_add__i32(_119, _111);\n                        _34[_checked_index__i32(i32(_120), 205u)] = _117;\n                        _121 = (_111 + 1);\n                        _111 = _121;\n                        continuing {\n                        }\n                    }\n                    _122 = _checked_add__i32(_54, 1);\n                    _54 = _122;\n                    continuing {\n                    }\n                }\n                _123 = 0;\n                loop {\n                    _124 = (_123 < 12);\n                    if (!(bool(_124))) { break; }\n                    _125 = 0.0;\n                    _54 = 0;\n                    loop {\n                        _126 = (_54 < 12);\n                        if (!(bool(_126))) { break; }\n                        _127 = (_54 * 12);\n                        _128 = (36 + _127);\n                        _129 = _checked_add__i32(_128, _123);\n                        _130 = (_38[i32(_54)] * _29[_checked_index__i32(i32(_129), 205u)]);\n                        _131 = (_125 + _130);\n                        _125 = _131;\n                        _132 = (_54 + 1);\n                        _54 = _132;\n                        continuing {\n                        }\n                    }\n                    _133 = (_35[_checked_index__i32(i32(_123), 12u)] * _35[_checked_index__i32(i32(_123), 12u)]);\n                    _134 = (1.0 - _133);\n                    _135 = (_125 * _134);\n                    _37[_checked_index__i32(i32(_123), 12u)] = _135;\n                    _136 = _checked_add__i32(_123, 1);\n                    _123 = _136;\n                    continuing {\n                    }\n                }\n                _123 = 0;\n                loop {\n                    _137 = (_123 < 12);\n                    if (!(bool(_137))) { break; }\n                    _138 = (24 + _123);\n                    _139 = (_34[i32(_138)] + _37[i32(_123)]);\n                    _140 = (24 + _123);\n                    _34[i32(_140)] = _139;\n                    _141 = (_123 * 2);\n                    _142 = (0 + _141);\n                    _143 = (_37[i32(_123)] * _46);\n                    _144 = (_34[i32(_142)] + _143);\n                    _145 = (_123 * 2);\n                    _146 = (0 + _145);\n                    _34[i32(_146)] = _144;\n                    _147 = (_123 * 2);\n                    _148 = (0 + _147);\n                    _149 = (_148 + 1);\n                    _150 = (_37[i32(_123)] * _48);\n                    _151 = (_34[i32(_149)] + _150);\n                    _152 = (_123 * 2);\n                    _153 = (0 + _152);\n                    _154 = (_153 + 1);\n                    _34[i32(_154)] = _151;\n                    _155 = (_123 + 1);\n                    _123 = _155;\n                    continuing {\n                    }\n                }\n                _156 = _checked_add__i32(_44, 1);\n                _44 = _156;\n                continuing {\n                }\n            }\n            _158 = f32(100);\n            _157 = (0.25 / _158);\n            _159 = 0;\n            loop {\n                _160 = (_159 < 205);\n                if (!(bool(_160))) { break; }\n                _162 = (0.9 * _30[i32(_159)]);\n                _163 = (_157 * _34[i32(_159)]);\n                _161 = (_162 - _163);\n                _30[i32(_159)] = _161;\n                _164 = (_29[i32(_159)] + _161);\n                _29[i32(_159)] = _164;\n                _165 = (_159 + 1);\n                _159 = _165;\n                continuing {\n                }\n            }\n            _166 = _checked_add__i32(_39, 1);\n            _39 = _166;\n            continuing {\n            }\n        }\n        _167 = (_inputs.f0 - _inputs.f1);\n        _169 = (_167 > 0.0);\n        if (bool(_169)) {\n            _168 = _167;\n        } else {\n            _168 = 0.0;\n        }\n        _171 = bool(_inputs.f9);\n        if (!bool(_171)) {\n            _172 = mode_at(_inputs.f0);\n            _173 = mode_at(_168);\n            _174 = (_172 != _173);\n            _171 = _174;\n        } else {\n            _171 = true;\n        }\n        _170 = _171;\n        _176 = (_inputs.f0 * 97.0);\n        _177 = _checked_cast__f32_i32(_176);\n        _178 = (_177 % 9973);\n        _179 = (_178 * 205);\n        _175 = i32(_179);\n        _180 = 0;\n        loop {\n            _181 = (_180 < 205);\n            if (!(bool(_181))) { break; }\n            if (bool(_170)) {\n                _182 = (_175 + _180);\n                _183 = (_182 + 1);\n                _184 = rand_unit(_183);\n                _185 = (_184 * 2.0);\n                _186 = (_185 - 1.0);\n                _187 = init_scale(_180);\n                _188 = (_186 * _187);\n                w_b[i32(_180)] = _188;\n                v_b[i32(_180)] = 0.0;\n            } else {\n                w_b[i32(_180)] = _29[i32(_180)];\n                v_b[i32(_180)] = _30[i32(_180)];\n            }\n            _189 = (_180 + 1);\n            _180 = _189;\n            continuing {\n            }\n        }\n        if (bool(_170)) {\n            _190 = 0.0;\n        } else {\n            _191 = 205;\n            _190 = w_a[i32(_191)];\n        }\n        _192 = f32(3);\n        _193 = (_190 + _192);\n        _194 = 205;\n        w_b[i32(_194)] = _193;\n    }\n    if (_thread_faults != 0u) { atomicOr(&miri_fault, _thread_faults); }\n}\n\n@group(1) @binding(0) var<storage, read_write> miri_fault: atomic<u32>;\n\nvar<private> _thread_faults: u32;\n\nfn _checked_add__i32(a: i32, b: i32) -> i32 {\n    let r = a + b;\n    if (((a ^ r) & (b ^ r)) < 0) {\n        _thread_faults |= 1u;\n    }\n    return r;\n}\n\nfn _checked_cast__f32_i32(a: f32) -> i32 {\n    let t = trunc(a);\n    let nan = (bitcast<u32>(a) & 2147483647u) > 2139095040u;\n    let low = i32(max(t, -2147483648.0));\n    return select(select(low, 2147483647, t >= 2147483648.0), 0, nan);\n}\n\nfn _checked_div__u32(a: u32, b: u32) -> u32 {\n    let r = a / b;\n    if (b == 0u) {\n        _thread_faults |= 2u;\n    }\n    return r;\n}\n\nfn _checked_index__i32(i: i32, len: u32) -> i32 {\n    let inside = u32(i) < len;\n    if (!inside) {\n        _thread_faults |= 8u;\n    }\n    return select(0, i, inside);\n}\n\nfn _checked_mul__i32(a: i32, b: i32) -> i32 {\n    let r = a * b;\n    if ((a == -2147483648 && b == -1) || (b == -2147483648 && a == -1) || (b != 0 && r / b != a)) {\n        _thread_faults |= 1u;\n    }\n    return r;\n}\n\n",
+      "wgsl": "fn rand_unit(_1: i32) -> f32 {\n    var _0: f32 = 0.0;\n    var _3: u32 = 0u;\n    var _4: u32 = 0u;\n    var _5: f32 = 0.0;\n    var _6: f32 = 0.0;\n    _4 = u32(_1);\n    _3 = m__6system4math_hash_u32(_4);\n    _5 = f32(_3);\n    _6 = f32(4294967300.0);\n    _0 = (_5 / _6);\n    return _0;\n}\n\nfn init_scale(_1: i32) -> f32 {\n    var _0: f32 = 0.0;\n    var _3: bool = false;\n    var _4: bool = false;\n    var _5: bool = false;\n    var _6: bool = false;\n    var _7: bool = false;\n    var _8: bool = false;\n    var _9: bool = false;\n    _3 = (_1 < 24);\n    if (bool(_3)) {\n        _0 = 0.65;\n        return _0;\n    } else {\n        _5 = (_1 >= 36);\n        _4 = _5;\n        if (bool(_4)) {\n            _6 = (_1 < 180);\n            _4 = _6;\n        } else {\n            _4 = false;\n        }\n        if (bool(_4)) {\n            _0 = 0.5;\n            return _0;\n        } else {\n            _8 = (_1 >= 192);\n            _7 = _8;\n            if (bool(_7)) {\n                _9 = (_1 < 204);\n                _7 = _9;\n            } else {\n                _7 = false;\n            }\n            if (bool(_7)) {\n                _0 = 0.68;\n                return _0;\n            } else {\n                _0 = 0.0;\n                return _0;\n            }\n        }\n    }\n}\n\nfn mode_at(_1: f32) -> i32 {\n    var _0: i32 = 0;\n    var _3: f32 = 0.0;\n    var _4: f32 = 0.0;\n    var _5: f32 = 0.0;\n    var _6: i32 = 0;\n    _3 = f32(6);\n    _4 = (_1 / _3);\n    _5 = floor(_4);\n    _6 = _checked_cast__f32_i32(_5);\n    _0 = (_6 % 3);\n    return _0;\n}\n\nfn m__6system4math_hash_u32(_1: u32) -> u32 {\n    var _0: u32 = 0u;\n    var _3: u32 = 0u;\n    var _4: u32 = 0u;\n    var _5: u32 = 0u;\n    var _6: u32 = 0u;\n    var _7: u32 = 0u;\n    var _8: u32 = 0u;\n    var _9: u32 = 0u;\n    var _10: u32 = 0u;\n    var _11: u32 = 0u;\n    var _12: u32 = 0u;\n    var _13: u32 = 0u;\n    var _14: u32 = 0u;\n    var _15: u32 = 0u;\n    var _16: u32 = 0u;\n    var _17: u32 = 0u;\n    _4 = u32(374761393);\n    _3 = (_1 * _4);\n    _5 = u32(65536);\n    _6 = _checked_div__u32(_3, _5);\n    _7 = (_3 ^ _6);\n    _3 = _7;\n    _8 = u32(2246822519);\n    _9 = (_3 * _8);\n    _3 = _9;\n    _10 = u32(8192);\n    _11 = _checked_div__u32(_3, _10);\n    _12 = (_3 ^ _11);\n    _3 = _12;\n    _13 = u32(3266489917);\n    _14 = (_3 * _13);\n    _3 = _14;\n    _15 = u32(65536);\n    _16 = _checked_div__u32(_3, _15);\n    _17 = (_3 ^ _16);\n    _3 = _17;\n    _0 = _3;\n    return _0;\n}\n\nstruct _Inputs {\n  f0: f32,\n  f1: f32,\n  f2: i32,\n  f3: f32,\n  f4: f32,\n  f5: u32,\n  f6: f32,\n  f7: f32,\n  f8: f32,\n  f9: u32,\n  f10: u32,\n  f11: f32,\n  f12: f32,\n  f13: u32,\n}\n\n@group(0) @binding(0) var<storage, read> weights: array<f32>;\n@group(0) @binding(1) var<storage, read> velocity: array<f32>;\n@group(0) @binding(2) var<storage, read> data: array<f32>;\n@group(0) @binding(3) var<storage, read_write> next_weights: array<f32>;\n@group(0) @binding(4) var<storage, read_write> next_velocity: array<f32>;\n@group(0) @binding(5) var<uniform> _inputs: _Inputs;\n\n@compute @workgroup_size(256, 1, 1)\nfn miri_gpu_for_3_0(@builtin(global_invocation_id) _global_id: vec3<u32>, @builtin(local_invocation_id) _local_id: vec3<u32>, @builtin(workgroup_id) _workgroup_id: vec3<u32>, @builtin(num_workgroups) _num_workgroups: vec3<u32>) {\n    var _20: u32 = 0u;\n    var _21: u32 = 0u;\n    var _22: u32 = 0u;\n    var _23: u32 = 0u;\n    var _24: i32 = 0;\n    var _25: i32 = 0;\n    var _26: i32 = 0;\n    var _27: i32 = 0;\n    var _28: bool = false;\n    var<function> _29: array<f32, 205>;\n    var<function> _30: array<f32, 205>;\n    var _31: i32 = 0;\n    var _32: bool = false;\n    var _33: i32 = 0;\n    var<function> _34: array<f32, 205>;\n    var<function> _35: array<f32, 12>;\n    var<function> _36: array<f32, 12>;\n    var<function> _37: array<f32, 12>;\n    var<function> _38: array<f32, 12>;\n    var _39: i32 = 0;\n    var _40: bool = false;\n    var _41: i32 = 0;\n    var _42: bool = false;\n    var _43: i32 = 0;\n    var _44: i32 = 0;\n    var _45: bool = false;\n    var _46: f32 = 0.0;\n    var _47: i32 = 0;\n    var _48: f32 = 0.0;\n    var _49: i32 = 0;\n    var _50: i32 = 0;\n    var _51: f32 = 0.0;\n    var _52: i32 = 0;\n    var _53: i32 = 0;\n    var _54: i32 = 0;\n    var _55: bool = false;\n    var _56: f32 = 0.0;\n    var _57: i32 = 0;\n    var _58: i32 = 0;\n    var _59: f32 = 0.0;\n    var _60: i32 = 0;\n    var _61: i32 = 0;\n    var _62: i32 = 0;\n    var _63: f32 = 0.0;\n    var _64: f32 = 0.0;\n    var _65: i32 = 0;\n    var _66: f32 = 0.0;\n    var _67: i32 = 0;\n    var _68: bool = false;\n    var _69: f32 = 0.0;\n    var _70: i32 = 0;\n    var _71: i32 = 0;\n    var _72: bool = false;\n    var _73: i32 = 0;\n    var _74: i32 = 0;\n    var _75: i32 = 0;\n    var _76: f32 = 0.0;\n    var _77: f32 = 0.0;\n    var _78: i32 = 0;\n    var _79: f32 = 0.0;\n    var _80: i32 = 0;\n    var _81: f32 = 0.0;\n    var _82: i32 = 0;\n    var _83: bool = false;\n    var _84: i32 = 0;\n    var _85: f32 = 0.0;\n    var _86: f32 = 0.0;\n    var _87: i32 = 0;\n    var _88: f32 = 0.0;\n    var _89: f32 = 0.0;\n    var _90: f32 = 0.0;\n    var _91: f32 = 0.0;\n    var _92: f32 = 0.0;\n    var _93: i32 = 0;\n    var _94: f32 = 0.0;\n    var _95: i32 = 0;\n    var _96: bool = false;\n    var _97: i32 = 0;\n    var _98: f32 = 0.0;\n    var _99: f32 = 0.0;\n    var _100: i32 = 0;\n    var _101: i32 = 0;\n    var _102: f32 = 0.0;\n    var _103: f32 = 0.0;\n    var _104: f32 = 0.0;\n    var _105: f32 = 0.0;\n    var _106: i32 = 0;\n    var _107: bool = false;\n    var _108: i32 = 0;\n    var _109: f32 = 0.0;\n    var _110: i32 = 0;\n    var _111: i32 = 0;\n    var _112: bool = false;\n    var _113: i32 = 0;\n    var _114: i32 = 0;\n    var _115: i32 = 0;\n    var _116: f32 = 0.0;\n    var _117: f32 = 0.0;\n    var _118: i32 = 0;\n    var _119: i32 = 0;\n    var _120: i32 = 0;\n    var _121: i32 = 0;\n    var _122: i32 = 0;\n    var _123: i32 = 0;\n    var _124: bool = false;\n    var _125: f32 = 0.0;\n    var _126: bool = false;\n    var _127: i32 = 0;\n    var _128: i32 = 0;\n    var _129: i32 = 0;\n    var _130: f32 = 0.0;\n    var _131: f32 = 0.0;\n    var _132: i32 = 0;\n    var _133: f32 = 0.0;\n    var _134: f32 = 0.0;\n    var _135: f32 = 0.0;\n    var _136: i32 = 0;\n    var _137: bool = false;\n    var _138: i32 = 0;\n    var _139: f32 = 0.0;\n    var _140: i32 = 0;\n    var _141: i32 = 0;\n    var _142: i32 = 0;\n    var _143: f32 = 0.0;\n    var _144: f32 = 0.0;\n    var _145: i32 = 0;\n    var _146: i32 = 0;\n    var _147: i32 = 0;\n    var _148: i32 = 0;\n    var _149: i32 = 0;\n    var _150: f32 = 0.0;\n    var _151: f32 = 0.0;\n    var _152: i32 = 0;\n    var _153: i32 = 0;\n    var _154: i32 = 0;\n    var _155: i32 = 0;\n    var _156: i32 = 0;\n    var _157: f32 = 0.0;\n    var _158: f32 = 0.0;\n    var _159: i32 = 0;\n    var _160: bool = false;\n    var _161: f32 = 0.0;\n    var _162: f32 = 0.0;\n    var _163: f32 = 0.0;\n    var _164: f32 = 0.0;\n    var _165: i32 = 0;\n    var _166: i32 = 0;\n    var _167: f32 = 0.0;\n    var _168: f32 = 0.0;\n    var _169: bool = false;\n    var _170: bool = false;\n    var _171: bool = false;\n    var _172: i32 = 0;\n    var _173: i32 = 0;\n    var _174: bool = false;\n    var _175: i32 = 0;\n    var _176: f32 = 0.0;\n    var _177: i32 = 0;\n    var _178: i32 = 0;\n    var _179: i32 = 0;\n    var _180: i32 = 0;\n    var _181: bool = false;\n    var _182: i32 = 0;\n    var _183: i32 = 0;\n    var _184: f32 = 0.0;\n    var _185: f32 = 0.0;\n    var _186: f32 = 0.0;\n    var _187: f32 = 0.0;\n    var _188: f32 = 0.0;\n    var _189: i32 = 0;\n    var _190: f32 = 0.0;\n    var _191: i32 = 0;\n    var _192: f32 = 0.0;\n    var _193: f32 = 0.0;\n    var _194: i32 = 0;\n    _20 = _local_id.x;\n    _21 = _workgroup_id.x;\n    _22 = 256u;\n    _23 = (_21 * _22);\n    _24 = i32(_20);\n    _25 = i32(_23);\n    _26 = (_24 + _25);\n    _27 = (_26 + 0);\n    _28 = (_27 < 1);\n    if (bool(_28)) {\n        _31 = 0;\n        loop {\n            _32 = (_31 < 205);\n            if (!(bool(_32))) { break; }\n            _29[i32(_31)] = weights[i32(_31)];\n            _30[i32(_31)] = velocity[i32(_31)];\n            _33 = (_31 + 1);\n            _31 = _33;\n            continuing {\n            }\n        }\n        _39 = 0;\n        loop {\n            _40 = (_39 < 3);\n            if (!(bool(_40))) { break; }\n            _41 = 0;\n            loop {\n                _42 = (_41 < 205);\n                if (!(bool(_42))) { break; }\n                _34[i32(_41)] = 0.0;\n                _43 = (_41 + 1);\n                _41 = _43;\n                continuing {\n                }\n            }\n            _44 = 0;\n            loop {\n                _45 = (_44 < 100);\n                if (!(bool(_45))) { break; }\n                _47 = _checked_mul__i32(_44, 3);\n                _46 = data[_checked_index__i32(i32(_47), 300u)];\n                _49 = _checked_mul__i32(_44, 3);\n                _50 = _checked_add__i32(_49, 1);\n                _48 = data[_checked_index__i32(i32(_50), 300u)];\n                _52 = _checked_mul__i32(_44, 3);\n                _53 = _checked_add__i32(_52, 2);\n                _51 = data[_checked_index__i32(i32(_53), 300u)];\n                _54 = 0;\n                loop {\n                    _55 = (_54 < 12);\n                    if (!(bool(_55))) { break; }\n                    _57 = (_54 * 2);\n                    _58 = (0 + _57);\n                    _59 = (_29[i32(_58)] * _46);\n                    _60 = (_54 * 2);\n                    _61 = (0 + _60);\n                    _62 = (_61 + 1);\n                    _63 = (_29[i32(_62)] * _48);\n                    _64 = (_59 + _63);\n                    _65 = (24 + _54);\n                    _56 = (_64 + _29[i32(_65)]);\n                    _66 = tanh(_56);\n                    _35[i32(_54)] = _66;\n                    _67 = (_54 + 1);\n                    _54 = _67;\n                    continuing {\n                    }\n                }\n                _54 = 0;\n                loop {\n                    _68 = (_54 < 12);\n                    if (!(bool(_68))) { break; }\n                    _70 = _checked_add__i32(180, _54);\n                    _69 = _29[_checked_index__i32(i32(_70), 205u)];\n                    _71 = 0;\n                    loop {\n                        _72 = (_71 < 12);\n                        if (!(bool(_72))) { break; }\n                        _73 = _checked_mul__i32(_54, 12);\n                        _74 = _checked_add__i32(36, _73);\n                        _75 = _checked_add__i32(_74, _71);\n                        _76 = (_29[_checked_index__i32(i32(_75), 205u)] * _35[i32(_71)]);\n                        _77 = (_69 + _76);\n                        _69 = _77;\n                        _78 = (_71 + 1);\n                        _71 = _78;\n                        continuing {\n                        }\n                    }\n                    _79 = tanh(_69);\n                    _36[_checked_index__i32(i32(_54), 12u)] = _79;\n                    _80 = _checked_add__i32(_54, 1);\n                    _54 = _80;\n                    continuing {\n                    }\n                }\n                _82 = 204;\n                _81 = _29[i32(_82)];\n                _54 = 0;\n                loop {\n                    _83 = (_54 < 12);\n                    if (!(bool(_83))) { break; }\n                    _84 = (192 + _54);\n                    _85 = (_29[i32(_84)] * _36[i32(_54)]);\n                    _86 = (_81 + _85);\n                    _81 = _86;\n                    _87 = (_54 + 1);\n                    _54 = _87;\n                    continuing {\n                    }\n                }\n                _89 = (0.0 - _81);\n                _90 = exp(_89);\n                _91 = (1.0 + _90);\n                _88 = (1.0 / _91);\n                _92 = (_88 - _51);\n                _93 = 204;\n                _94 = (_34[i32(_93)] + _92);\n                _95 = 204;\n                _34[i32(_95)] = _94;\n                _54 = 0;\n                loop {\n                    _96 = (_54 < 12);\n                    if (!(bool(_96))) { break; }\n                    _97 = (192 + _54);\n                    _98 = (_92 * _36[i32(_54)]);\n                    _99 = (_34[i32(_97)] + _98);\n                    _100 = (192 + _54);\n                    _34[i32(_100)] = _99;\n                    _101 = (192 + _54);\n                    _102 = (_92 * _29[i32(_101)]);\n                    _103 = (_36[i32(_54)] * _36[i32(_54)]);\n                    _104 = (1.0 - _103);\n                    _105 = (_102 * _104);\n                    _38[i32(_54)] = _105;\n                    _106 = (_54 + 1);\n                    _54 = _106;\n                    continuing {\n                    }\n                }\n                _54 = 0;\n                loop {\n                    _107 = (_54 < 12);\n                    if (!(bool(_107))) { break; }\n                    _108 = _checked_add__i32(180, _54);\n                    _109 = (_34[_checked_index__i32(i32(_108), 205u)] + _38[_checked_index__i32(i32(_54), 12u)]);\n                    _110 = _checked_add__i32(180, _54);\n                    _34[_checked_index__i32(i32(_110), 205u)] = _109;\n                    _111 = 0;\n                    loop {\n                        _112 = (_111 < 12);\n                        if (!(bool(_112))) { break; }\n                        _113 = _checked_mul__i32(_54, 12);\n                        _114 = _checked_add__i32(36, _113);\n                        _115 = _checked_add__i32(_114, _111);\n                        _116 = (_38[_checked_index__i32(i32(_54), 12u)] * _35[i32(_111)]);\n                        _117 = (_34[_checked_index__i32(i32(_115), 205u)] + _116);\n                        _118 = _checked_mul__i32(_54, 12);\n                        _119 = _checked_add__i32(36, _118);\n                        _120 = _checked_add__i32(_119, _111);\n                        _34[_checked_index__i32(i32(_120), 205u)] = _117;\n                        _121 = (_111 + 1);\n                        _111 = _121;\n                        continuing {\n                        }\n                    }\n                    _122 = _checked_add__i32(_54, 1);\n                    _54 = _122;\n                    continuing {\n                    }\n                }\n                _123 = 0;\n                loop {\n                    _124 = (_123 < 12);\n                    if (!(bool(_124))) { break; }\n                    _125 = 0.0;\n                    _54 = 0;\n                    loop {\n                        _126 = (_54 < 12);\n                        if (!(bool(_126))) { break; }\n                        _127 = (_54 * 12);\n                        _128 = (36 + _127);\n                        _129 = _checked_add__i32(_128, _123);\n                        _130 = (_38[i32(_54)] * _29[_checked_index__i32(i32(_129), 205u)]);\n                        _131 = (_125 + _130);\n                        _125 = _131;\n                        _132 = (_54 + 1);\n                        _54 = _132;\n                        continuing {\n                        }\n                    }\n                    _133 = (_35[_checked_index__i32(i32(_123), 12u)] * _35[_checked_index__i32(i32(_123), 12u)]);\n                    _134 = (1.0 - _133);\n                    _135 = (_125 * _134);\n                    _37[_checked_index__i32(i32(_123), 12u)] = _135;\n                    _136 = _checked_add__i32(_123, 1);\n                    _123 = _136;\n                    continuing {\n                    }\n                }\n                _123 = 0;\n                loop {\n                    _137 = (_123 < 12);\n                    if (!(bool(_137))) { break; }\n                    _138 = (24 + _123);\n                    _139 = (_34[i32(_138)] + _37[i32(_123)]);\n                    _140 = (24 + _123);\n                    _34[i32(_140)] = _139;\n                    _141 = (_123 * 2);\n                    _142 = (0 + _141);\n                    _143 = (_37[i32(_123)] * _46);\n                    _144 = (_34[i32(_142)] + _143);\n                    _145 = (_123 * 2);\n                    _146 = (0 + _145);\n                    _34[i32(_146)] = _144;\n                    _147 = (_123 * 2);\n                    _148 = (0 + _147);\n                    _149 = (_148 + 1);\n                    _150 = (_37[i32(_123)] * _48);\n                    _151 = (_34[i32(_149)] + _150);\n                    _152 = (_123 * 2);\n                    _153 = (0 + _152);\n                    _154 = (_153 + 1);\n                    _34[i32(_154)] = _151;\n                    _155 = (_123 + 1);\n                    _123 = _155;\n                    continuing {\n                    }\n                }\n                _156 = _checked_add__i32(_44, 1);\n                _44 = _156;\n                continuing {\n                }\n            }\n            _158 = f32(100);\n            _157 = (0.25 / _158);\n            _159 = 0;\n            loop {\n                _160 = (_159 < 205);\n                if (!(bool(_160))) { break; }\n                _162 = (0.9 * _30[i32(_159)]);\n                _163 = (_157 * _34[i32(_159)]);\n                _161 = (_162 - _163);\n                _30[i32(_159)] = _161;\n                _164 = (_29[i32(_159)] + _161);\n                _29[i32(_159)] = _164;\n                _165 = (_159 + 1);\n                _159 = _165;\n                continuing {\n                }\n            }\n            _166 = _checked_add__i32(_39, 1);\n            _39 = _166;\n            continuing {\n            }\n        }\n        _167 = (_inputs.f0 - _inputs.f1);\n        _169 = (_167 > 0.0);\n        if (bool(_169)) {\n            _168 = _167;\n        } else {\n            _168 = 0.0;\n        }\n        _171 = bool(_inputs.f9);\n        if (!bool(_171)) {\n            _172 = mode_at(_inputs.f0);\n            _173 = mode_at(_168);\n            _174 = (_172 != _173);\n            _171 = _174;\n        } else {\n            _171 = true;\n        }\n        _170 = _171;\n        _176 = (_inputs.f0 * 97.0);\n        _177 = _checked_cast__f32_i32(_176);\n        _178 = (_177 % 9973);\n        _179 = (_178 * 205);\n        _175 = i32(_179);\n        _180 = 0;\n        loop {\n            _181 = (_180 < 205);\n            if (!(bool(_181))) { break; }\n            if (bool(_170)) {\n                _182 = (_175 + _180);\n                _183 = (_182 + 1);\n                _184 = rand_unit(_183);\n                _185 = (_184 * 2.0);\n                _186 = (_185 - 1.0);\n                _187 = init_scale(_180);\n                _188 = (_186 * _187);\n                next_weights[i32(_180)] = _188;\n                next_velocity[i32(_180)] = 0.0;\n            } else {\n                next_weights[i32(_180)] = _29[i32(_180)];\n                next_velocity[i32(_180)] = _30[i32(_180)];\n            }\n            _189 = (_180 + 1);\n            _180 = _189;\n            continuing {\n            }\n        }\n        if (bool(_170)) {\n            _190 = 0.0;\n        } else {\n            _191 = 205;\n            _190 = weights[i32(_191)];\n        }\n        _192 = f32(3);\n        _193 = (_190 + _192);\n        _194 = 205;\n        next_weights[i32(_194)] = _193;\n    }\n    if (_thread_faults != 0u) { atomicOr(&miri_fault, _thread_faults); }\n}\n\n@group(1) @binding(0) var<storage, read_write> miri_fault: atomic<u32>;\n\nvar<private> _thread_faults: u32;\n\nfn _checked_add__i32(a: i32, b: i32) -> i32 {\n    let r = a + b;\n    if (((a ^ r) & (b ^ r)) < 0) {\n        _thread_faults |= 1u;\n    }\n    return r;\n}\n\nfn _checked_cast__f32_i32(a: f32) -> i32 {\n    let t = trunc(a);\n    let nan = (bitcast<u32>(a) & 2147483647u) > 2139095040u;\n    let low = i32(max(t, -2147483648.0));\n    return select(select(low, 2147483647, t >= 2147483648.0), 0, nan);\n}\n\nfn _checked_div__u32(a: u32, b: u32) -> u32 {\n    let r = a / b;\n    if (b == 0u) {\n        _thread_faults |= 2u;\n    }\n    return r;\n}\n\nfn _checked_index__i32(i: i32, len: u32) -> i32 {\n    let inside = u32(i) < len;\n    if (!inside) {\n        _thread_faults |= 8u;\n    }\n    return select(0, i, inside);\n}\n\nfn _checked_mul__i32(a: i32, b: i32) -> i32 {\n    let r = a * b;\n    if ((a == -2147483648 && b == -1) || (b == -2147483648 && a == -1) || (b != 0 && r / b != a)) {\n        _thread_faults |= 1u;\n    }\n    return r;\n}\n\n",
       "workgroups": [
         1,
         1,
@@ -864,12 +864,12 @@
       ],
       "bindings": [
         {
-          "name": "w_a",
+          "name": "weights",
           "access": "read",
           "writes": false
         },
         {
-          "name": "v_a",
+          "name": "velocity",
           "access": "read",
           "writes": false
         },
@@ -879,18 +879,18 @@
           "writes": false
         },
         {
-          "name": "w_b",
+          "name": "next_weights",
           "access": "read_write",
           "writes": true
         },
         {
-          "name": "v_b",
+          "name": "next_velocity",
           "access": "read_write",
           "writes": true
         }
       ],
-      "read": "w_a",
-      "write": "w_b",
+      "read": "weights",
+      "write": "next_weights",
       "inputs": [
         {
           "name": "time",
@@ -966,191 +966,191 @@
       "sourceMap": [
         {
           "wgsl": 7,
-          "miri": 70
+          "miri": 72
         },
         {
           "wgsl": 8,
-          "miri": 70
+          "miri": 72
         },
         {
           "wgsl": 9,
-          "miri": 71
+          "miri": 73
         },
         {
           "wgsl": 10,
-          "miri": 71
+          "miri": 73
         },
         {
           "wgsl": 11,
-          "miri": 71
+          "miri": 73
         },
         {
           "wgsl": 12,
-          "miri": 71
+          "miri": 73
         },
         {
           "wgsl": 24,
-          "miri": 76
+          "miri": 78
         },
         {
           "wgsl": 25,
-          "miri": 76
+          "miri": 78
         },
         {
           "wgsl": 26,
-          "miri": 76
+          "miri": 78
         },
         {
           "wgsl": 27,
-          "miri": 76
+          "miri": 78
         },
         {
           "wgsl": 29,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 30,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 31,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 32,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 33,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 34,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 35,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 36,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 37,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 38,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 39,
-          "miri": 77
+          "miri": 79
         },
         {
           "wgsl": 41,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 42,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 43,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 44,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 45,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 46,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 47,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 48,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 49,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 50,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 51,
-          "miri": 78
+          "miri": 80
         },
         {
           "wgsl": 53,
-          "miri": 79
+          "miri": 81
         },
         {
           "wgsl": 54,
-          "miri": 79
+          "miri": 81
         },
         {
           "wgsl": 66,
-          "miri": 83
+          "miri": 85
         },
         {
           "wgsl": 67,
-          "miri": 83
+          "miri": 85
         },
         {
           "wgsl": 68,
-          "miri": 83
+          "miri": 85
         },
         {
           "wgsl": 69,
-          "miri": 83
+          "miri": 85
         },
         {
           "wgsl": 70,
-          "miri": 83
+          "miri": 85
         },
         {
           "wgsl": 71,
-          "miri": 83
+          "miri": 85
         },
         {
           "wgsl": 91,
-          "miri": 81
+          "miri": 79
         },
         {
           "wgsl": 92,
-          "miri": 81
+          "miri": 79
         },
         {
           "wgsl": 93,
-          "miri": 81
+          "miri": 80
         },
         {
           "wgsl": 94,
-          "miri": 81
+          "miri": 80
         },
         {
           "wgsl": 95,
-          "miri": 81
+          "miri": 80
         },
         {
           "wgsl": 96,
-          "miri": 81
+          "miri": 80
         },
         {
           "wgsl": 97,
-          "miri": 82
+          "miri": 83
         },
         {
           "wgsl": 98,
@@ -1178,7 +1178,7 @@
         },
         {
           "wgsl": 104,
-          "miri": 85
+          "miri": 83
         },
         {
           "wgsl": 105,
@@ -1206,1141 +1206,1153 @@
         },
         {
           "wgsl": 111,
-          "miri": 86
+          "miri": 85
         },
         {
           "wgsl": 112,
-          "miri": 86
+          "miri": 85
         },
         {
           "wgsl": 316,
-          "miri": 122
+          "miri": 124
         },
         {
           "wgsl": 317,
-          "miri": 122
+          "miri": 124
         },
         {
           "wgsl": 318,
-          "miri": 122
+          "miri": 124
         },
         {
           "wgsl": 319,
-          "miri": 122
+          "miri": 124
         },
         {
           "wgsl": 320,
-          "miri": 122
+          "miri": 124
         },
         {
           "wgsl": 321,
-          "miri": 122
+          "miri": 124
         },
         {
           "wgsl": 322,
-          "miri": 122
+          "miri": 124
         },
         {
           "wgsl": 323,
-          "miri": 122
+          "miri": 124
         },
         {
           "wgsl": 324,
-          "miri": 122
+          "miri": 124
         },
         {
           "wgsl": 325,
-          "miri": 122
+          "miri": 124
         },
         {
           "wgsl": 326,
-          "miri": 130
+          "miri": 131
         },
         {
           "wgsl": 327,
-          "miri": 131
-        },
-        {
-          "wgsl": 328,
-          "miri": 131
-        },
-        {
-          "wgsl": 329,
-          "miri": 131
-        },
-        {
-          "wgsl": 330,
           "miri": 132
         },
         {
-          "wgsl": 331,
+          "wgsl": 328,
+          "miri": 132
+        },
+        {
+          "wgsl": 329,
+          "miri": 132
+        },
+        {
+          "wgsl": 330,
           "miri": 133
         },
         {
-          "wgsl": 332,
+          "wgsl": 331,
           "miri": 134
+        },
+        {
+          "wgsl": 332,
+          "miri": 135
         },
         {
           "wgsl": 333,
-          "miri": 134
+          "miri": 135
         },
         {
           "wgsl": 334,
-          "miri": 131
+          "miri": 132
         },
         {
           "wgsl": 337,
-          "miri": 142
+          "miri": 143
         },
         {
           "wgsl": 338,
-          "miri": 143
+          "miri": 144
         },
         {
           "wgsl": 339,
-          "miri": 143
+          "miri": 144
         },
         {
           "wgsl": 340,
-          "miri": 143
+          "miri": 144
         },
         {
           "wgsl": 341,
-          "miri": 146
+          "miri": 147
         },
         {
           "wgsl": 342,
-          "miri": 147
-        },
-        {
-          "wgsl": 343,
-          "miri": 147
-        },
-        {
-          "wgsl": 344,
-          "miri": 147
-        },
-        {
-          "wgsl": 345,
           "miri": 148
         },
         {
+          "wgsl": 343,
+          "miri": 148
+        },
+        {
+          "wgsl": 344,
+          "miri": 148
+        },
+        {
+          "wgsl": 345,
+          "miri": 149
+        },
+        {
           "wgsl": 346,
-          "miri": 149
-        },
-        {
-          "wgsl": 347,
-          "miri": 149
-        },
-        {
-          "wgsl": 348,
-          "miri": 147
-        },
-        {
-          "wgsl": 351,
           "miri": 150
         },
         {
-          "wgsl": 352,
+          "wgsl": 347,
+          "miri": 150
+        },
+        {
+          "wgsl": 348,
+          "miri": 148
+        },
+        {
+          "wgsl": 351,
           "miri": 151
+        },
+        {
+          "wgsl": 352,
+          "miri": 152
         },
         {
           "wgsl": 353,
-          "miri": 151
+          "miri": 152
         },
         {
           "wgsl": 354,
-          "miri": 151
+          "miri": 152
         },
         {
           "wgsl": 355,
-          "miri": 152
+          "miri": 153
         },
         {
           "wgsl": 356,
-          "miri": 152
+          "miri": 153
         },
         {
           "wgsl": 357,
-          "miri": 153
+          "miri": 154
         },
         {
           "wgsl": 358,
-          "miri": 153
+          "miri": 154
         },
         {
           "wgsl": 359,
-          "miri": 153
+          "miri": 154
         },
         {
           "wgsl": 360,
-          "miri": 154
+          "miri": 155
         },
         {
           "wgsl": 361,
-          "miri": 154
+          "miri": 155
         },
         {
           "wgsl": 362,
-          "miri": 154
+          "miri": 155
         },
         {
           "wgsl": 363,
-          "miri": 157
+          "miri": 158
         },
         {
           "wgsl": 364,
-          "miri": 158
+          "miri": 159
         },
         {
           "wgsl": 365,
-          "miri": 158
+          "miri": 159
         },
         {
           "wgsl": 366,
-          "miri": 158
+          "miri": 159
         },
         {
           "wgsl": 367,
-          "miri": 159
+          "miri": 160
         },
         {
           "wgsl": 368,
-          "miri": 159
+          "miri": 160
         },
         {
           "wgsl": 369,
-          "miri": 159
+          "miri": 160
         },
         {
           "wgsl": 370,
-          "miri": 159
+          "miri": 160
         },
         {
           "wgsl": 371,
-          "miri": 159
+          "miri": 160
         },
         {
           "wgsl": 372,
-          "miri": 159
+          "miri": 160
         },
         {
           "wgsl": 373,
-          "miri": 159
+          "miri": 160
         },
         {
           "wgsl": 374,
-          "miri": 159
+          "miri": 160
         },
         {
           "wgsl": 375,
-          "miri": 159
+          "miri": 160
         },
         {
           "wgsl": 376,
-          "miri": 159
+          "miri": 160
         },
         {
           "wgsl": 377,
-          "miri": 160
+          "miri": 161
         },
         {
           "wgsl": 378,
-          "miri": 160
+          "miri": 161
         },
         {
           "wgsl": 379,
-          "miri": 161
-        },
-        {
-          "wgsl": 380,
-          "miri": 161
-        },
-        {
-          "wgsl": 381,
-          "miri": 158
-        },
-        {
-          "wgsl": 384,
           "miri": 162
         },
         {
-          "wgsl": 385,
+          "wgsl": 380,
+          "miri": 162
+        },
+        {
+          "wgsl": 381,
+          "miri": 159
+        },
+        {
+          "wgsl": 384,
           "miri": 163
+        },
+        {
+          "wgsl": 385,
+          "miri": 164
         },
         {
           "wgsl": 386,
-          "miri": 163
+          "miri": 164
         },
         {
           "wgsl": 387,
-          "miri": 163
+          "miri": 164
         },
         {
           "wgsl": 388,
-          "miri": 164
-        },
-        {
-          "wgsl": 389,
-          "miri": 164
-        },
-        {
-          "wgsl": 390,
           "miri": 165
         },
         {
-          "wgsl": 391,
+          "wgsl": 389,
+          "miri": 165
+        },
+        {
+          "wgsl": 390,
           "miri": 166
+        },
+        {
+          "wgsl": 391,
+          "miri": 167
         },
         {
           "wgsl": 392,
-          "miri": 166
+          "miri": 167
         },
         {
           "wgsl": 393,
-          "miri": 166
+          "miri": 167
         },
         {
           "wgsl": 394,
-          "miri": 167
+          "miri": 168
         },
         {
           "wgsl": 395,
-          "miri": 167
+          "miri": 168
         },
         {
           "wgsl": 396,
-          "miri": 167
+          "miri": 168
         },
         {
           "wgsl": 397,
-          "miri": 167
+          "miri": 168
         },
         {
           "wgsl": 398,
-          "miri": 167
+          "miri": 168
         },
         {
           "wgsl": 399,
-          "miri": 167
+          "miri": 168
         },
         {
           "wgsl": 400,
-          "miri": 168
+          "miri": 169
         },
         {
           "wgsl": 401,
-          "miri": 168
+          "miri": 169
         },
         {
           "wgsl": 402,
-          "miri": 166
+          "miri": 167
         },
         {
           "wgsl": 405,
-          "miri": 169
+          "miri": 170
         },
         {
           "wgsl": 406,
-          "miri": 169
+          "miri": 170
         },
         {
           "wgsl": 407,
-          "miri": 170
+          "miri": 171
         },
         {
           "wgsl": 408,
-          "miri": 170
+          "miri": 171
         },
         {
           "wgsl": 409,
-          "miri": 163
+          "miri": 164
         },
         {
           "wgsl": 412,
-          "miri": 171
-        },
-        {
-          "wgsl": 413,
-          "miri": 171
-        },
-        {
-          "wgsl": 414,
           "miri": 172
         },
         {
-          "wgsl": 415,
+          "wgsl": 413,
+          "miri": 172
+        },
+        {
+          "wgsl": 414,
           "miri": 173
+        },
+        {
+          "wgsl": 415,
+          "miri": 174
         },
         {
           "wgsl": 416,
-          "miri": 173
+          "miri": 174
         },
         {
           "wgsl": 417,
-          "miri": 173
+          "miri": 174
         },
         {
           "wgsl": 418,
-          "miri": 174
+          "miri": 175
         },
         {
           "wgsl": 419,
-          "miri": 174
+          "miri": 175
         },
         {
           "wgsl": 420,
-          "miri": 174
+          "miri": 175
         },
         {
           "wgsl": 421,
-          "miri": 174
+          "miri": 175
         },
         {
           "wgsl": 422,
-          "miri": 175
+          "miri": 176
         },
         {
           "wgsl": 423,
-          "miri": 175
+          "miri": 176
         },
         {
           "wgsl": 424,
-          "miri": 173
+          "miri": 174
         },
         {
           "wgsl": 427,
-          "miri": 176
+          "miri": 177
         },
         {
           "wgsl": 428,
-          "miri": 176
+          "miri": 177
         },
         {
           "wgsl": 429,
-          "miri": 176
+          "miri": 177
         },
         {
           "wgsl": 430,
-          "miri": 176
+          "miri": 177
         },
         {
           "wgsl": 431,
-          "miri": 179
+          "miri": 180
         },
         {
           "wgsl": 432,
-          "miri": 180
-        },
-        {
-          "wgsl": 433,
-          "miri": 180
-        },
-        {
-          "wgsl": 434,
-          "miri": 180
-        },
-        {
-          "wgsl": 435,
-          "miri": 180
-        },
-        {
-          "wgsl": 436,
           "miri": 181
         },
         {
-          "wgsl": 437,
+          "wgsl": 433,
+          "miri": 181
+        },
+        {
+          "wgsl": 434,
+          "miri": 181
+        },
+        {
+          "wgsl": 435,
+          "miri": 181
+        },
+        {
+          "wgsl": 436,
           "miri": 182
+        },
+        {
+          "wgsl": 437,
+          "miri": 183
         },
         {
           "wgsl": 438,
-          "miri": 182
+          "miri": 183
         },
         {
           "wgsl": 439,
-          "miri": 182
+          "miri": 183
         },
         {
           "wgsl": 440,
-          "miri": 183
+          "miri": 184
         },
         {
           "wgsl": 441,
-          "miri": 183
+          "miri": 184
         },
         {
           "wgsl": 442,
-          "miri": 183
+          "miri": 184
         },
         {
           "wgsl": 443,
-          "miri": 183
+          "miri": 184
         },
         {
           "wgsl": 444,
-          "miri": 183
+          "miri": 184
         },
         {
           "wgsl": 445,
-          "miri": 184
+          "miri": 185
         },
         {
           "wgsl": 446,
-          "miri": 184
+          "miri": 185
         },
         {
           "wgsl": 447,
-          "miri": 184
+          "miri": 185
         },
         {
           "wgsl": 448,
-          "miri": 184
+          "miri": 185
         },
         {
           "wgsl": 449,
-          "miri": 184
+          "miri": 185
         },
         {
           "wgsl": 450,
-          "miri": 184
+          "miri": 185
         },
         {
           "wgsl": 451,
-          "miri": 185
-        },
-        {
-          "wgsl": 452,
-          "miri": 185
-        },
-        {
-          "wgsl": 453,
-          "miri": 182
-        },
-        {
-          "wgsl": 456,
           "miri": 186
         },
         {
-          "wgsl": 457,
+          "wgsl": 452,
+          "miri": 186
+        },
+        {
+          "wgsl": 453,
+          "miri": 183
+        },
+        {
+          "wgsl": 456,
           "miri": 187
+        },
+        {
+          "wgsl": 457,
+          "miri": 188
         },
         {
           "wgsl": 458,
-          "miri": 187
+          "miri": 188
         },
         {
           "wgsl": 459,
-          "miri": 187
+          "miri": 188
         },
         {
           "wgsl": 460,
-          "miri": 188
-        },
-        {
-          "wgsl": 461,
-          "miri": 188
-        },
-        {
-          "wgsl": 462,
-          "miri": 188
-        },
-        {
-          "wgsl": 463,
-          "miri": 188
-        },
-        {
-          "wgsl": 464,
           "miri": 189
         },
         {
-          "wgsl": 465,
+          "wgsl": 461,
+          "miri": 189
+        },
+        {
+          "wgsl": 462,
+          "miri": 189
+        },
+        {
+          "wgsl": 463,
+          "miri": 189
+        },
+        {
+          "wgsl": 464,
           "miri": 190
+        },
+        {
+          "wgsl": 465,
+          "miri": 191
         },
         {
           "wgsl": 466,
-          "miri": 190
+          "miri": 191
         },
         {
           "wgsl": 467,
-          "miri": 190
+          "miri": 191
         },
         {
           "wgsl": 468,
-          "miri": 191
+          "miri": 192
         },
         {
           "wgsl": 469,
-          "miri": 191
+          "miri": 192
         },
         {
           "wgsl": 470,
-          "miri": 191
+          "miri": 192
         },
         {
           "wgsl": 471,
-          "miri": 191
+          "miri": 192
         },
         {
           "wgsl": 472,
-          "miri": 191
+          "miri": 192
         },
         {
           "wgsl": 473,
-          "miri": 191
+          "miri": 192
         },
         {
           "wgsl": 474,
-          "miri": 191
+          "miri": 192
         },
         {
           "wgsl": 475,
-          "miri": 191
+          "miri": 192
         },
         {
           "wgsl": 476,
-          "miri": 191
+          "miri": 192
         },
         {
           "wgsl": 477,
-          "miri": 192
+          "miri": 193
         },
         {
           "wgsl": 478,
-          "miri": 192
+          "miri": 193
         },
         {
           "wgsl": 479,
-          "miri": 190
+          "miri": 191
         },
         {
           "wgsl": 482,
-          "miri": 193
-        },
-        {
-          "wgsl": 483,
-          "miri": 193
-        },
-        {
-          "wgsl": 484,
-          "miri": 187
-        },
-        {
-          "wgsl": 487,
           "miri": 194
         },
         {
+          "wgsl": 483,
+          "miri": 194
+        },
+        {
+          "wgsl": 484,
+          "miri": 188
+        },
+        {
+          "wgsl": 487,
+          "miri": 195
+        },
+        {
           "wgsl": 488,
-          "miri": 195
-        },
-        {
-          "wgsl": 489,
-          "miri": 195
-        },
-        {
-          "wgsl": 490,
-          "miri": 195
-        },
-        {
-          "wgsl": 491,
           "miri": 196
         },
         {
-          "wgsl": 492,
+          "wgsl": 489,
+          "miri": 196
+        },
+        {
+          "wgsl": 490,
+          "miri": 196
+        },
+        {
+          "wgsl": 491,
           "miri": 197
         },
         {
-          "wgsl": 493,
+          "wgsl": 492,
           "miri": 198
+        },
+        {
+          "wgsl": 493,
+          "miri": 199
         },
         {
           "wgsl": 494,
-          "miri": 198
+          "miri": 199
         },
         {
           "wgsl": 495,
-          "miri": 198
+          "miri": 199
         },
         {
           "wgsl": 496,
-          "miri": 199
+          "miri": 200
         },
         {
           "wgsl": 497,
-          "miri": 199
+          "miri": 200
         },
         {
           "wgsl": 498,
-          "miri": 199
+          "miri": 200
         },
         {
           "wgsl": 499,
-          "miri": 199
+          "miri": 200
         },
         {
           "wgsl": 500,
-          "miri": 199
+          "miri": 200
         },
         {
           "wgsl": 501,
-          "miri": 199
+          "miri": 200
         },
         {
           "wgsl": 502,
-          "miri": 200
+          "miri": 201
         },
         {
           "wgsl": 503,
-          "miri": 200
+          "miri": 201
         },
         {
           "wgsl": 504,
-          "miri": 198
+          "miri": 199
         },
         {
           "wgsl": 507,
-          "miri": 201
+          "miri": 202
         },
         {
           "wgsl": 508,
-          "miri": 201
+          "miri": 202
         },
         {
           "wgsl": 509,
-          "miri": 201
+          "miri": 202
         },
         {
           "wgsl": 510,
-          "miri": 201
+          "miri": 202
         },
         {
           "wgsl": 511,
-          "miri": 202
-        },
-        {
-          "wgsl": 512,
-          "miri": 202
-        },
-        {
-          "wgsl": 513,
-          "miri": 195
-        },
-        {
-          "wgsl": 516,
           "miri": 203
         },
         {
-          "wgsl": 517,
+          "wgsl": 512,
+          "miri": 203
+        },
+        {
+          "wgsl": 513,
+          "miri": 196
+        },
+        {
+          "wgsl": 516,
           "miri": 204
+        },
+        {
+          "wgsl": 517,
+          "miri": 205
         },
         {
           "wgsl": 518,
-          "miri": 204
+          "miri": 205
         },
         {
           "wgsl": 519,
-          "miri": 204
+          "miri": 205
         },
         {
           "wgsl": 520,
-          "miri": 205
+          "miri": 206
         },
         {
           "wgsl": 521,
-          "miri": 205
+          "miri": 206
         },
         {
           "wgsl": 522,
-          "miri": 205
+          "miri": 206
         },
         {
           "wgsl": 523,
-          "miri": 205
+          "miri": 206
         },
         {
           "wgsl": 524,
-          "miri": 206
+          "miri": 207
         },
         {
           "wgsl": 525,
-          "miri": 206
+          "miri": 207
         },
         {
           "wgsl": 526,
-          "miri": 206
+          "miri": 207
         },
         {
           "wgsl": 527,
-          "miri": 206
+          "miri": 207
         },
         {
           "wgsl": 528,
-          "miri": 206
+          "miri": 207
         },
         {
           "wgsl": 529,
-          "miri": 206
+          "miri": 207
         },
         {
           "wgsl": 530,
-          "miri": 206
+          "miri": 207
         },
         {
           "wgsl": 531,
-          "miri": 207
+          "miri": 208
         },
         {
           "wgsl": 532,
-          "miri": 207
+          "miri": 208
         },
         {
           "wgsl": 533,
-          "miri": 207
+          "miri": 208
         },
         {
           "wgsl": 534,
-          "miri": 207
+          "miri": 208
         },
         {
           "wgsl": 535,
-          "miri": 207
+          "miri": 208
         },
         {
           "wgsl": 536,
-          "miri": 207
+          "miri": 208
         },
         {
           "wgsl": 537,
-          "miri": 207
+          "miri": 208
         },
         {
           "wgsl": 538,
-          "miri": 207
+          "miri": 208
         },
         {
           "wgsl": 539,
-          "miri": 207
+          "miri": 208
         },
         {
           "wgsl": 540,
-          "miri": 208
+          "miri": 209
         },
         {
           "wgsl": 541,
-          "miri": 208
+          "miri": 209
         },
         {
           "wgsl": 542,
-          "miri": 204
+          "miri": 205
         },
         {
           "wgsl": 545,
-          "miri": 209
+          "miri": 210
         },
         {
           "wgsl": 546,
-          "miri": 209
+          "miri": 210
         },
         {
           "wgsl": 547,
-          "miri": 151
+          "miri": 152
         },
         {
           "wgsl": 550,
-          "miri": 214
-        },
-        {
-          "wgsl": 551,
-          "miri": 214
-        },
-        {
-          "wgsl": 552,
           "miri": 215
         },
         {
-          "wgsl": 553,
+          "wgsl": 551,
+          "miri": 215
+        },
+        {
+          "wgsl": 552,
           "miri": 216
+        },
+        {
+          "wgsl": 553,
+          "miri": 217
         },
         {
           "wgsl": 554,
-          "miri": 216
+          "miri": 217
         },
         {
           "wgsl": 555,
-          "miri": 216
+          "miri": 217
         },
         {
           "wgsl": 556,
-          "miri": 217
-        },
-        {
-          "wgsl": 557,
-          "miri": 217
-        },
-        {
-          "wgsl": 558,
-          "miri": 217
-        },
-        {
-          "wgsl": 559,
           "miri": 218
         },
         {
-          "wgsl": 560,
+          "wgsl": 557,
+          "miri": 218
+        },
+        {
+          "wgsl": 558,
+          "miri": 218
+        },
+        {
+          "wgsl": 559,
           "miri": 219
+        },
+        {
+          "wgsl": 560,
+          "miri": 220
         },
         {
           "wgsl": 561,
-          "miri": 219
+          "miri": 220
         },
         {
           "wgsl": 562,
-          "miri": 220
+          "miri": 221
         },
         {
           "wgsl": 563,
-          "miri": 220
+          "miri": 221
         },
         {
           "wgsl": 564,
-          "miri": 216
+          "miri": 217
         },
         {
           "wgsl": 567,
-          "miri": 221
+          "miri": 222
         },
         {
           "wgsl": 568,
-          "miri": 221
+          "miri": 222
         },
         {
           "wgsl": 569,
-          "miri": 143
+          "miri": 144
         },
         {
           "wgsl": 572,
-          "miri": 230
+          "miri": 231
         },
         {
           "wgsl": 573,
-          "miri": 231
+          "miri": 232
         },
         {
           "wgsl": 574,
-          "miri": 231
+          "miri": 232
         },
         {
           "wgsl": 575,
-          "miri": 231
+          "miri": 232
         },
         {
           "wgsl": 576,
-          "miri": 231
+          "miri": 232
         },
         {
           "wgsl": 577,
-          "miri": 231
+          "miri": 232
         },
         {
           "wgsl": 578,
-          "miri": 231
+          "miri": 232
         },
         {
           "wgsl": 579,
-          "miri": 232
+          "miri": 233
         },
         {
           "wgsl": 580,
-          "miri": 232
+          "miri": 233
         },
         {
           "wgsl": 581,
-          "miri": 232
+          "miri": 233
         },
         {
           "wgsl": 582,
-          "miri": 232
+          "miri": 233
         },
         {
           "wgsl": 583,
-          "miri": 232
+          "miri": 233
         },
         {
           "wgsl": 584,
-          "miri": 232
+          "miri": 233
         },
         {
           "wgsl": 585,
-          "miri": 232
+          "miri": 233
         },
         {
           "wgsl": 586,
-          "miri": 232
+          "miri": 233
         },
         {
           "wgsl": 587,
-          "miri": 232
+          "miri": 233
         },
         {
           "wgsl": 588,
-          "miri": 232
+          "miri": 233
         },
         {
           "wgsl": 589,
-          "miri": 233
-        },
-        {
-          "wgsl": 590,
-          "miri": 233
-        },
-        {
-          "wgsl": 591,
-          "miri": 233
-        },
-        {
-          "wgsl": 592,
-          "miri": 233
-        },
-        {
-          "wgsl": 593,
-          "miri": 233
-        },
-        {
-          "wgsl": 594,
           "miri": 234
         },
         {
-          "wgsl": 595,
+          "wgsl": 590,
+          "miri": 234
+        },
+        {
+          "wgsl": 591,
+          "miri": 234
+        },
+        {
+          "wgsl": 592,
+          "miri": 234
+        },
+        {
+          "wgsl": 593,
+          "miri": 234
+        },
+        {
+          "wgsl": 594,
           "miri": 235
+        },
+        {
+          "wgsl": 595,
+          "miri": 236
         },
         {
           "wgsl": 596,
-          "miri": 235
+          "miri": 236
         },
         {
           "wgsl": 597,
-          "miri": 235
+          "miri": 236
         },
         {
           "wgsl": 598,
-          "miri": 236
+          "miri": 237
         },
         {
           "wgsl": 599,
-          "miri": 237
-        },
-        {
-          "wgsl": 600,
-          "miri": 237
-        },
-        {
-          "wgsl": 601,
-          "miri": 237
-        },
-        {
-          "wgsl": 602,
-          "miri": 237
-        },
-        {
-          "wgsl": 603,
-          "miri": 237
-        },
-        {
-          "wgsl": 604,
-          "miri": 237
-        },
-        {
-          "wgsl": 605,
-          "miri": 237
-        },
-        {
-          "wgsl": 606,
-          "miri": 237
-        },
-        {
-          "wgsl": 607,
           "miri": 238
         },
         {
+          "wgsl": 600,
+          "miri": 238
+        },
+        {
+          "wgsl": 601,
+          "miri": 238
+        },
+        {
+          "wgsl": 602,
+          "miri": 238
+        },
+        {
+          "wgsl": 603,
+          "miri": 238
+        },
+        {
+          "wgsl": 604,
+          "miri": 238
+        },
+        {
+          "wgsl": 605,
+          "miri": 238
+        },
+        {
+          "wgsl": 606,
+          "miri": 238
+        },
+        {
+          "wgsl": 607,
+          "miri": 239
+        },
+        {
           "wgsl": 608,
-          "miri": 236
+          "miri": 237
         },
         {
           "wgsl": 609,
-          "miri": 240
-        },
-        {
-          "wgsl": 610,
           "miri": 241
         },
         {
+          "wgsl": 610,
+          "miri": 242
+        },
+        {
           "wgsl": 611,
-          "miri": 236
+          "miri": 237
         },
         {
           "wgsl": 612,
-          "miri": 242
+          "miri": 243
         },
         {
           "wgsl": 613,
-          "miri": 242
+          "miri": 243
         },
         {
           "wgsl": 614,
-          "miri": 235
+          "miri": 236
         },
         {
           "wgsl": 617,
-          "miri": 247
+          "miri": 248
         },
         {
           "wgsl": 618,
-          "miri": 247
+          "miri": 248
         },
         {
           "wgsl": 619,
-          "miri": 247
+          "miri": 248
         },
         {
           "wgsl": 620,
-          "miri": 247
+          "miri": 248
         },
         {
           "wgsl": 621,
-          "miri": 247
+          "miri": 248
         },
         {
           "wgsl": 622,
-          "miri": 247
+          "miri": 248
         },
         {
           "wgsl": 623,
-          "miri": 248
+          "miri": 249
         },
         {
           "wgsl": 624,
-          "miri": 248
+          "miri": 249
         },
         {
           "wgsl": 625,
-          "miri": 248
+          "miri": 249
         },
         {
           "wgsl": 626,
-          "miri": 248
+          "miri": 249
         },
         {
           "wgsl": 627,
-          "miri": 122
+          "miri": 124
         },
         {
           "wgsl": 629,
-          "miri": 122
+          "miri": 124
         }
       ]
     },
     {
+      "swap": [
+        "weights",
+        "next_weights"
+      ]
+    },
+    {
+      "swap": [
+        "velocity",
+        "next_velocity"
+      ]
+    },
+    {
       "entryPoint": "miri_gpu_for_4_1",
-      "wgsl": "@group(0) @binding(0) var<storage, read> data: array<f32>;\n@group(0) @binding(1) var<storage, read> w_b: array<f32>;\n@group(0) @binding(2) var<storage, read_write> stats: array<f32>;\n\n@compute @workgroup_size(256, 1, 1)\nfn miri_gpu_for_4_1(@builtin(global_invocation_id) _global_id: vec3<u32>, @builtin(local_invocation_id) _local_id: vec3<u32>, @builtin(workgroup_id) _workgroup_id: vec3<u32>, @builtin(num_workgroups) _num_workgroups: vec3<u32>) {\n    var _4: u32 = 0u;\n    var _5: u32 = 0u;\n    var _6: u32 = 0u;\n    var _7: u32 = 0u;\n    var _8: i32 = 0;\n    var _9: i32 = 0;\n    var _10: i32 = 0;\n    var _11: i32 = 0;\n    var _12: bool = false;\n    var<function> _13: array<f32, 12>;\n    var<function> _14: array<f32, 12>;\n    var _15: f32 = 0.0;\n    var _16: f32 = 0.0;\n    var _17: i32 = 0;\n    var _18: bool = false;\n    var _19: f32 = 0.0;\n    var _20: i32 = 0;\n    var _21: f32 = 0.0;\n    var _22: i32 = 0;\n    var _23: i32 = 0;\n    var _24: f32 = 0.0;\n    var _25: i32 = 0;\n    var _26: i32 = 0;\n    var _27: i32 = 0;\n    var _28: bool = false;\n    var _29: f32 = 0.0;\n    var _30: i32 = 0;\n    var _31: i32 = 0;\n    var _32: f32 = 0.0;\n    var _33: i32 = 0;\n    var _34: i32 = 0;\n    var _35: i32 = 0;\n    var _36: f32 = 0.0;\n    var _37: f32 = 0.0;\n    var _38: i32 = 0;\n    var _39: f32 = 0.0;\n    var _40: i32 = 0;\n    var _41: bool = false;\n    var _42: f32 = 0.0;\n    var _43: i32 = 0;\n    var _44: i32 = 0;\n    var _45: bool = false;\n    var _46: i32 = 0;\n    var _47: i32 = 0;\n    var _48: i32 = 0;\n    var _49: f32 = 0.0;\n    var _50: f32 = 0.0;\n    var _51: i32 = 0;\n    var _52: f32 = 0.0;\n    var _53: i32 = 0;\n    var _54: f32 = 0.0;\n    var _55: i32 = 0;\n    var _56: bool = false;\n    var _57: i32 = 0;\n    var _58: f32 = 0.0;\n    var _59: f32 = 0.0;\n    var _60: i32 = 0;\n    var _61: f32 = 0.0;\n    var _62: f32 = 0.0;\n    var _63: f32 = 0.0;\n    var _64: f32 = 0.0;\n    var _65: f32 = 0.0;\n    var _66: f32 = 0.0;\n    var _67: f32 = 0.0;\n    var _68: f32 = 0.0;\n    var _69: f32 = 0.0;\n    var _70: f32 = 0.0;\n    var _71: f32 = 0.0;\n    var _72: f32 = 0.0;\n    var _73: f32 = 0.0;\n    var _74: f32 = 0.0;\n    var _75: f32 = 0.0;\n    var _76: f32 = 0.0;\n    var _77: f32 = 0.0;\n    var _78: bool = false;\n    var _79: f32 = 0.0;\n    var _80: i32 = 0;\n    var _81: f32 = 0.0;\n    var _82: f32 = 0.0;\n    var _83: i32 = 0;\n    var _84: f32 = 0.0;\n    var _85: f32 = 0.0;\n    var _86: i32 = 0;\n    var _87: i32 = 0;\n    var _88: i32 = 0;\n    _4 = _local_id.x;\n    _5 = _workgroup_id.x;\n    _6 = 256u;\n    _7 = (_5 * _6);\n    _8 = i32(_4);\n    _9 = i32(_7);\n    _10 = (_8 + _9);\n    _11 = (_10 + 0);\n    _12 = (_11 < 1);\n    if (bool(_12)) {\n        _15 = 0.0;\n        _16 = 0.0;\n        _17 = 0;\n        loop {\n            _18 = (_17 < 100);\n            if (!(bool(_18))) { break; }\n            _20 = _checked_mul__i32(_17, 3);\n            _19 = data[_checked_index__i32(i32(_20), 300u)];\n            _22 = _checked_mul__i32(_17, 3);\n            _23 = _checked_add__i32(_22, 1);\n            _21 = data[_checked_index__i32(i32(_23), 300u)];\n            _25 = _checked_mul__i32(_17, 3);\n            _26 = _checked_add__i32(_25, 2);\n            _24 = data[_checked_index__i32(i32(_26), 300u)];\n            _27 = 0;\n            loop {\n                _28 = (_27 < 12);\n                if (!(bool(_28))) { break; }\n                _30 = (_27 * 2);\n                _31 = (0 + _30);\n                _32 = (w_b[i32(_31)] * _19);\n                _33 = (_27 * 2);\n                _34 = (0 + _33);\n                _35 = (_34 + 1);\n                _36 = (w_b[i32(_35)] * _21);\n                _37 = (_32 + _36);\n                _38 = (24 + _27);\n                _29 = (_37 + w_b[i32(_38)]);\n                _39 = tanh(_29);\n                _13[i32(_27)] = _39;\n                _40 = (_27 + 1);\n                _27 = _40;\n                continuing {\n                }\n            }\n            _27 = 0;\n            loop {\n                _41 = (_27 < 12);\n                if (!(bool(_41))) { break; }\n                _43 = _checked_add__i32(180, _27);\n                _42 = w_b[_checked_index__i32(i32(_43), 206u)];\n                _44 = 0;\n                loop {\n                    _45 = (_44 < 12);\n                    if (!(bool(_45))) { break; }\n                    _46 = _checked_mul__i32(_27, 12);\n                    _47 = _checked_add__i32(36, _46);\n                    _48 = _checked_add__i32(_47, _44);\n                    _49 = (w_b[_checked_index__i32(i32(_48), 206u)] * _13[i32(_44)]);\n                    _50 = (_42 + _49);\n                    _42 = _50;\n                    _51 = (_44 + 1);\n                    _44 = _51;\n                    continuing {\n                    }\n                }\n                _52 = tanh(_42);\n                _14[_checked_index__i32(i32(_27), 12u)] = _52;\n                _53 = _checked_add__i32(_27, 1);\n                _27 = _53;\n                continuing {\n                }\n            }\n            _55 = 204;\n            _54 = w_b[i32(_55)];\n            _27 = 0;\n            loop {\n                _56 = (_27 < 12);\n                if (!(bool(_56))) { break; }\n                _57 = (192 + _27);\n                _58 = (w_b[i32(_57)] * _14[i32(_27)]);\n                _59 = (_54 + _58);\n                _54 = _59;\n                _60 = (_27 + 1);\n                _27 = _60;\n                continuing {\n                }\n            }\n            _62 = (0.0 - _54);\n            _63 = exp(_62);\n            _64 = (1.0 + _63);\n            _65 = (1.0 / _64);\n            _61 = clamp(_65, 1e-6, 0.999999);\n            _66 = log(_61);\n            _67 = (_24 * _66);\n            _68 = (1.0 - _24);\n            _69 = (1.0 - _61);\n            _70 = log(_69);\n            _71 = (_68 * _70);\n            _72 = (_67 + _71);\n            _73 = (_15 - _72);\n            _15 = _73;\n            _75 = (_61 - 0.5);\n            _76 = (_24 - 0.5);\n            _77 = (_75 * _76);\n            _78 = (_77 > 0.0);\n            if (bool(_78)) {\n                _74 = 1.0;\n            } else {\n                _74 = 0.0;\n            }\n            _79 = (_16 + _74);\n            _16 = _79;\n            _80 = _checked_add__i32(_17, 1);\n            _17 = _80;\n            continuing {\n            }\n        }\n        _81 = f32(100);\n        _82 = (_15 / _81);\n        _83 = 0;\n        stats[i32(_83)] = _82;\n        _84 = f32(100);\n        _85 = (_16 / _84);\n        _86 = 1;\n        stats[i32(_86)] = _85;\n        _87 = 205;\n        _88 = 2;\n        stats[i32(_88)] = w_b[i32(_87)];\n    }\n    if (_thread_faults != 0u) { atomicOr(&miri_fault, _thread_faults); }\n}\n\n@group(1) @binding(0) var<storage, read_write> miri_fault: atomic<u32>;\n\nvar<private> _thread_faults: u32;\n\nfn _checked_add__i32(a: i32, b: i32) -> i32 {\n    let r = a + b;\n    if (((a ^ r) & (b ^ r)) < 0) {\n        _thread_faults |= 1u;\n    }\n    return r;\n}\n\nfn _checked_index__i32(i: i32, len: u32) -> i32 {\n    let inside = u32(i) < len;\n    if (!inside) {\n        _thread_faults |= 8u;\n    }\n    return select(0, i, inside);\n}\n\nfn _checked_mul__i32(a: i32, b: i32) -> i32 {\n    let r = a * b;\n    if ((a == -2147483648 && b == -1) || (b == -2147483648 && a == -1) || (b != 0 && r / b != a)) {\n        _thread_faults |= 1u;\n    }\n    return r;\n}\n\n",
+      "wgsl": "@group(0) @binding(0) var<storage, read> data: array<f32>;\n@group(0) @binding(1) var<storage, read> weights: array<f32>;\n@group(0) @binding(2) var<storage, read_write> stats: array<f32>;\n\n@compute @workgroup_size(256, 1, 1)\nfn miri_gpu_for_4_1(@builtin(global_invocation_id) _global_id: vec3<u32>, @builtin(local_invocation_id) _local_id: vec3<u32>, @builtin(workgroup_id) _workgroup_id: vec3<u32>, @builtin(num_workgroups) _num_workgroups: vec3<u32>) {\n    var _4: u32 = 0u;\n    var _5: u32 = 0u;\n    var _6: u32 = 0u;\n    var _7: u32 = 0u;\n    var _8: i32 = 0;\n    var _9: i32 = 0;\n    var _10: i32 = 0;\n    var _11: i32 = 0;\n    var _12: bool = false;\n    var<function> _13: array<f32, 12>;\n    var<function> _14: array<f32, 12>;\n    var _15: f32 = 0.0;\n    var _16: f32 = 0.0;\n    var _17: i32 = 0;\n    var _18: bool = false;\n    var _19: f32 = 0.0;\n    var _20: i32 = 0;\n    var _21: f32 = 0.0;\n    var _22: i32 = 0;\n    var _23: i32 = 0;\n    var _24: f32 = 0.0;\n    var _25: i32 = 0;\n    var _26: i32 = 0;\n    var _27: i32 = 0;\n    var _28: bool = false;\n    var _29: f32 = 0.0;\n    var _30: i32 = 0;\n    var _31: i32 = 0;\n    var _32: f32 = 0.0;\n    var _33: i32 = 0;\n    var _34: i32 = 0;\n    var _35: i32 = 0;\n    var _36: f32 = 0.0;\n    var _37: f32 = 0.0;\n    var _38: i32 = 0;\n    var _39: f32 = 0.0;\n    var _40: i32 = 0;\n    var _41: bool = false;\n    var _42: f32 = 0.0;\n    var _43: i32 = 0;\n    var _44: i32 = 0;\n    var _45: bool = false;\n    var _46: i32 = 0;\n    var _47: i32 = 0;\n    var _48: i32 = 0;\n    var _49: f32 = 0.0;\n    var _50: f32 = 0.0;\n    var _51: i32 = 0;\n    var _52: f32 = 0.0;\n    var _53: i32 = 0;\n    var _54: f32 = 0.0;\n    var _55: i32 = 0;\n    var _56: bool = false;\n    var _57: i32 = 0;\n    var _58: f32 = 0.0;\n    var _59: f32 = 0.0;\n    var _60: i32 = 0;\n    var _61: f32 = 0.0;\n    var _62: f32 = 0.0;\n    var _63: f32 = 0.0;\n    var _64: f32 = 0.0;\n    var _65: f32 = 0.0;\n    var _66: f32 = 0.0;\n    var _67: f32 = 0.0;\n    var _68: f32 = 0.0;\n    var _69: f32 = 0.0;\n    var _70: f32 = 0.0;\n    var _71: f32 = 0.0;\n    var _72: f32 = 0.0;\n    var _73: f32 = 0.0;\n    var _74: f32 = 0.0;\n    var _75: f32 = 0.0;\n    var _76: f32 = 0.0;\n    var _77: f32 = 0.0;\n    var _78: bool = false;\n    var _79: f32 = 0.0;\n    var _80: i32 = 0;\n    var _81: f32 = 0.0;\n    var _82: f32 = 0.0;\n    var _83: i32 = 0;\n    var _84: f32 = 0.0;\n    var _85: f32 = 0.0;\n    var _86: i32 = 0;\n    var _87: i32 = 0;\n    var _88: i32 = 0;\n    _4 = _local_id.x;\n    _5 = _workgroup_id.x;\n    _6 = 256u;\n    _7 = (_5 * _6);\n    _8 = i32(_4);\n    _9 = i32(_7);\n    _10 = (_8 + _9);\n    _11 = (_10 + 0);\n    _12 = (_11 < 1);\n    if (bool(_12)) {\n        _15 = 0.0;\n        _16 = 0.0;\n        _17 = 0;\n        loop {\n            _18 = (_17 < 100);\n            if (!(bool(_18))) { break; }\n            _20 = _checked_mul__i32(_17, 3);\n            _19 = data[_checked_index__i32(i32(_20), 300u)];\n            _22 = _checked_mul__i32(_17, 3);\n            _23 = _checked_add__i32(_22, 1);\n            _21 = data[_checked_index__i32(i32(_23), 300u)];\n            _25 = _checked_mul__i32(_17, 3);\n            _26 = _checked_add__i32(_25, 2);\n            _24 = data[_checked_index__i32(i32(_26), 300u)];\n            _27 = 0;\n            loop {\n                _28 = (_27 < 12);\n                if (!(bool(_28))) { break; }\n                _30 = (_27 * 2);\n                _31 = (0 + _30);\n                _32 = (weights[i32(_31)] * _19);\n                _33 = (_27 * 2);\n                _34 = (0 + _33);\n                _35 = (_34 + 1);\n                _36 = (weights[i32(_35)] * _21);\n                _37 = (_32 + _36);\n                _38 = (24 + _27);\n                _29 = (_37 + weights[i32(_38)]);\n                _39 = tanh(_29);\n                _13[i32(_27)] = _39;\n                _40 = (_27 + 1);\n                _27 = _40;\n                continuing {\n                }\n            }\n            _27 = 0;\n            loop {\n                _41 = (_27 < 12);\n                if (!(bool(_41))) { break; }\n                _43 = _checked_add__i32(180, _27);\n                _42 = weights[_checked_index__i32(i32(_43), 206u)];\n                _44 = 0;\n                loop {\n                    _45 = (_44 < 12);\n                    if (!(bool(_45))) { break; }\n                    _46 = _checked_mul__i32(_27, 12);\n                    _47 = _checked_add__i32(36, _46);\n                    _48 = _checked_add__i32(_47, _44);\n                    _49 = (weights[_checked_index__i32(i32(_48), 206u)] * _13[i32(_44)]);\n                    _50 = (_42 + _49);\n                    _42 = _50;\n                    _51 = (_44 + 1);\n                    _44 = _51;\n                    continuing {\n                    }\n                }\n                _52 = tanh(_42);\n                _14[_checked_index__i32(i32(_27), 12u)] = _52;\n                _53 = _checked_add__i32(_27, 1);\n                _27 = _53;\n                continuing {\n                }\n            }\n            _55 = 204;\n            _54 = weights[i32(_55)];\n            _27 = 0;\n            loop {\n                _56 = (_27 < 12);\n                if (!(bool(_56))) { break; }\n                _57 = (192 + _27);\n                _58 = (weights[i32(_57)] * _14[i32(_27)]);\n                _59 = (_54 + _58);\n                _54 = _59;\n                _60 = (_27 + 1);\n                _27 = _60;\n                continuing {\n                }\n            }\n            _62 = (0.0 - _54);\n            _63 = exp(_62);\n            _64 = (1.0 + _63);\n            _65 = (1.0 / _64);\n            _61 = clamp(_65, 1e-6, 0.999999);\n            _66 = log(_61);\n            _67 = (_24 * _66);\n            _68 = (1.0 - _24);\n            _69 = (1.0 - _61);\n            _70 = log(_69);\n            _71 = (_68 * _70);\n            _72 = (_67 + _71);\n            _73 = (_15 - _72);\n            _15 = _73;\n            _75 = (_61 - 0.5);\n            _76 = (_24 - 0.5);\n            _77 = (_75 * _76);\n            _78 = (_77 > 0.0);\n            if (bool(_78)) {\n                _74 = 1.0;\n            } else {\n                _74 = 0.0;\n            }\n            _79 = (_16 + _74);\n            _16 = _79;\n            _80 = _checked_add__i32(_17, 1);\n            _17 = _80;\n            continuing {\n            }\n        }\n        _81 = f32(100);\n        _82 = (_15 / _81);\n        _83 = 0;\n        stats[i32(_83)] = _82;\n        _84 = f32(100);\n        _85 = (_16 / _84);\n        _86 = 1;\n        stats[i32(_86)] = _85;\n        _87 = 205;\n        _88 = 2;\n        stats[i32(_88)] = weights[i32(_87)];\n    }\n    if (_thread_faults != 0u) { atomicOr(&miri_fault, _thread_faults); }\n}\n\n@group(1) @binding(0) var<storage, read_write> miri_fault: atomic<u32>;\n\nvar<private> _thread_faults: u32;\n\nfn _checked_add__i32(a: i32, b: i32) -> i32 {\n    let r = a + b;\n    if (((a ^ r) & (b ^ r)) < 0) {\n        _thread_faults |= 1u;\n    }\n    return r;\n}\n\nfn _checked_index__i32(i: i32, len: u32) -> i32 {\n    let inside = u32(i) < len;\n    if (!inside) {\n        _thread_faults |= 8u;\n    }\n    return select(0, i, inside);\n}\n\nfn _checked_mul__i32(a: i32, b: i32) -> i32 {\n    let r = a * b;\n    if ((a == -2147483648 && b == -1) || (b == -2147483648 && a == -1) || (b != 0 && r / b != a)) {\n        _thread_faults |= 1u;\n    }\n    return r;\n}\n\n",
       "workgroups": [
         1,
         1,
@@ -2353,7 +2365,7 @@
           "writes": false
         },
         {
-          "name": "w_b",
+          "name": "weights",
           "access": "read",
           "writes": false
         },
@@ -2440,487 +2452,487 @@
       "sourceMap": [
         {
           "wgsl": 92,
-          "miri": 252
-        },
-        {
-          "wgsl": 93,
-          "miri": 252
-        },
-        {
-          "wgsl": 94,
-          "miri": 252
-        },
-        {
-          "wgsl": 95,
-          "miri": 252
-        },
-        {
-          "wgsl": 96,
-          "miri": 252
-        },
-        {
-          "wgsl": 97,
-          "miri": 252
-        },
-        {
-          "wgsl": 98,
-          "miri": 252
-        },
-        {
-          "wgsl": 99,
-          "miri": 252
-        },
-        {
-          "wgsl": 100,
-          "miri": 252
-        },
-        {
-          "wgsl": 101,
-          "miri": 252
-        },
-        {
-          "wgsl": 102,
-          "miri": 255
-        },
-        {
-          "wgsl": 103,
           "miri": 256
         },
         {
+          "wgsl": 93,
+          "miri": 256
+        },
+        {
+          "wgsl": 94,
+          "miri": 256
+        },
+        {
+          "wgsl": 95,
+          "miri": 256
+        },
+        {
+          "wgsl": 96,
+          "miri": 256
+        },
+        {
+          "wgsl": 97,
+          "miri": 256
+        },
+        {
+          "wgsl": 98,
+          "miri": 256
+        },
+        {
+          "wgsl": 99,
+          "miri": 256
+        },
+        {
+          "wgsl": 100,
+          "miri": 256
+        },
+        {
+          "wgsl": 101,
+          "miri": 256
+        },
+        {
+          "wgsl": 102,
+          "miri": 259
+        },
+        {
+          "wgsl": 103,
+          "miri": 260
+        },
+        {
           "wgsl": 104,
-          "miri": 257
+          "miri": 261
         },
         {
           "wgsl": 105,
-          "miri": 258
-        },
-        {
-          "wgsl": 106,
-          "miri": 258
-        },
-        {
-          "wgsl": 107,
-          "miri": 258
-        },
-        {
-          "wgsl": 108,
-          "miri": 259
-        },
-        {
-          "wgsl": 109,
-          "miri": 259
-        },
-        {
-          "wgsl": 110,
-          "miri": 260
-        },
-        {
-          "wgsl": 111,
-          "miri": 260
-        },
-        {
-          "wgsl": 112,
-          "miri": 260
-        },
-        {
-          "wgsl": 113,
-          "miri": 261
-        },
-        {
-          "wgsl": 114,
-          "miri": 261
-        },
-        {
-          "wgsl": 115,
-          "miri": 261
-        },
-        {
-          "wgsl": 116,
           "miri": 262
         },
         {
+          "wgsl": 106,
+          "miri": 262
+        },
+        {
+          "wgsl": 107,
+          "miri": 262
+        },
+        {
+          "wgsl": 108,
+          "miri": 263
+        },
+        {
+          "wgsl": 109,
+          "miri": 263
+        },
+        {
+          "wgsl": 110,
+          "miri": 264
+        },
+        {
+          "wgsl": 111,
+          "miri": 264
+        },
+        {
+          "wgsl": 112,
+          "miri": 264
+        },
+        {
+          "wgsl": 113,
+          "miri": 265
+        },
+        {
+          "wgsl": 114,
+          "miri": 265
+        },
+        {
+          "wgsl": 115,
+          "miri": 265
+        },
+        {
+          "wgsl": 116,
+          "miri": 266
+        },
+        {
           "wgsl": 117,
-          "miri": 263
-        },
-        {
-          "wgsl": 118,
-          "miri": 263
-        },
-        {
-          "wgsl": 119,
-          "miri": 263
-        },
-        {
-          "wgsl": 120,
-          "miri": 264
-        },
-        {
-          "wgsl": 121,
-          "miri": 264
-        },
-        {
-          "wgsl": 122,
-          "miri": 264
-        },
-        {
-          "wgsl": 123,
-          "miri": 264
-        },
-        {
-          "wgsl": 124,
-          "miri": 264
-        },
-        {
-          "wgsl": 125,
-          "miri": 264
-        },
-        {
-          "wgsl": 126,
-          "miri": 264
-        },
-        {
-          "wgsl": 127,
-          "miri": 264
-        },
-        {
-          "wgsl": 128,
-          "miri": 264
-        },
-        {
-          "wgsl": 129,
-          "miri": 264
-        },
-        {
-          "wgsl": 130,
-          "miri": 265
-        },
-        {
-          "wgsl": 131,
-          "miri": 265
-        },
-        {
-          "wgsl": 132,
-          "miri": 266
-        },
-        {
-          "wgsl": 133,
-          "miri": 266
-        },
-        {
-          "wgsl": 134,
-          "miri": 263
-        },
-        {
-          "wgsl": 137,
           "miri": 267
         },
         {
-          "wgsl": 138,
+          "wgsl": 118,
+          "miri": 267
+        },
+        {
+          "wgsl": 119,
+          "miri": 267
+        },
+        {
+          "wgsl": 120,
           "miri": 268
         },
         {
-          "wgsl": 139,
+          "wgsl": 121,
           "miri": 268
         },
         {
-          "wgsl": 140,
+          "wgsl": 122,
           "miri": 268
         },
         {
-          "wgsl": 141,
+          "wgsl": 123,
+          "miri": 268
+        },
+        {
+          "wgsl": 124,
+          "miri": 268
+        },
+        {
+          "wgsl": 125,
+          "miri": 268
+        },
+        {
+          "wgsl": 126,
+          "miri": 268
+        },
+        {
+          "wgsl": 127,
+          "miri": 268
+        },
+        {
+          "wgsl": 128,
+          "miri": 268
+        },
+        {
+          "wgsl": 129,
+          "miri": 268
+        },
+        {
+          "wgsl": 130,
           "miri": 269
         },
         {
-          "wgsl": 142,
+          "wgsl": 131,
           "miri": 269
         },
         {
-          "wgsl": 143,
+          "wgsl": 132,
           "miri": 270
         },
         {
-          "wgsl": 144,
+          "wgsl": 133,
+          "miri": 270
+        },
+        {
+          "wgsl": 134,
+          "miri": 267
+        },
+        {
+          "wgsl": 137,
           "miri": 271
+        },
+        {
+          "wgsl": 138,
+          "miri": 272
+        },
+        {
+          "wgsl": 139,
+          "miri": 272
+        },
+        {
+          "wgsl": 140,
+          "miri": 272
+        },
+        {
+          "wgsl": 141,
+          "miri": 273
+        },
+        {
+          "wgsl": 142,
+          "miri": 273
+        },
+        {
+          "wgsl": 143,
+          "miri": 274
+        },
+        {
+          "wgsl": 144,
+          "miri": 275
         },
         {
           "wgsl": 145,
-          "miri": 271
+          "miri": 275
         },
         {
           "wgsl": 146,
-          "miri": 271
+          "miri": 275
         },
         {
           "wgsl": 147,
-          "miri": 272
+          "miri": 276
         },
         {
           "wgsl": 148,
-          "miri": 272
+          "miri": 276
         },
         {
           "wgsl": 149,
-          "miri": 272
+          "miri": 276
         },
         {
           "wgsl": 150,
-          "miri": 272
+          "miri": 276
         },
         {
           "wgsl": 151,
-          "miri": 272
+          "miri": 276
         },
         {
           "wgsl": 152,
-          "miri": 272
+          "miri": 276
         },
         {
           "wgsl": 153,
-          "miri": 273
-        },
-        {
-          "wgsl": 154,
-          "miri": 273
-        },
-        {
-          "wgsl": 155,
-          "miri": 271
-        },
-        {
-          "wgsl": 158,
-          "miri": 274
-        },
-        {
-          "wgsl": 159,
-          "miri": 274
-        },
-        {
-          "wgsl": 160,
-          "miri": 275
-        },
-        {
-          "wgsl": 161,
-          "miri": 275
-        },
-        {
-          "wgsl": 162,
-          "miri": 268
-        },
-        {
-          "wgsl": 165,
-          "miri": 276
-        },
-        {
-          "wgsl": 166,
-          "miri": 276
-        },
-        {
-          "wgsl": 167,
           "miri": 277
         },
         {
-          "wgsl": 168,
+          "wgsl": 154,
+          "miri": 277
+        },
+        {
+          "wgsl": 155,
+          "miri": 275
+        },
+        {
+          "wgsl": 158,
           "miri": 278
+        },
+        {
+          "wgsl": 159,
+          "miri": 278
+        },
+        {
+          "wgsl": 160,
+          "miri": 279
+        },
+        {
+          "wgsl": 161,
+          "miri": 279
+        },
+        {
+          "wgsl": 162,
+          "miri": 272
+        },
+        {
+          "wgsl": 165,
+          "miri": 280
+        },
+        {
+          "wgsl": 166,
+          "miri": 280
+        },
+        {
+          "wgsl": 167,
+          "miri": 281
+        },
+        {
+          "wgsl": 168,
+          "miri": 282
         },
         {
           "wgsl": 169,
-          "miri": 278
+          "miri": 282
         },
         {
           "wgsl": 170,
-          "miri": 278
+          "miri": 282
         },
         {
           "wgsl": 171,
-          "miri": 279
+          "miri": 283
         },
         {
           "wgsl": 172,
-          "miri": 279
+          "miri": 283
         },
         {
           "wgsl": 173,
-          "miri": 279
+          "miri": 283
         },
         {
           "wgsl": 174,
-          "miri": 279
+          "miri": 283
         },
         {
           "wgsl": 175,
-          "miri": 280
+          "miri": 284
         },
         {
           "wgsl": 176,
-          "miri": 280
+          "miri": 284
         },
         {
           "wgsl": 177,
-          "miri": 278
+          "miri": 282
         },
         {
           "wgsl": 180,
-          "miri": 281
+          "miri": 285
         },
         {
           "wgsl": 181,
-          "miri": 281
+          "miri": 285
         },
         {
           "wgsl": 182,
-          "miri": 281
+          "miri": 285
         },
         {
           "wgsl": 183,
-          "miri": 281
+          "miri": 285
         },
         {
           "wgsl": 184,
-          "miri": 281
+          "miri": 285
         },
         {
           "wgsl": 185,
-          "miri": 282
+          "miri": 286
         },
         {
           "wgsl": 186,
-          "miri": 282
+          "miri": 286
         },
         {
           "wgsl": 187,
-          "miri": 282
+          "miri": 286
         },
         {
           "wgsl": 188,
-          "miri": 282
+          "miri": 286
         },
         {
           "wgsl": 189,
-          "miri": 282
+          "miri": 286
         },
         {
           "wgsl": 190,
-          "miri": 282
+          "miri": 286
         },
         {
           "wgsl": 191,
-          "miri": 282
+          "miri": 286
         },
         {
           "wgsl": 192,
-          "miri": 282
+          "miri": 286
         },
         {
           "wgsl": 193,
-          "miri": 282
+          "miri": 286
         },
         {
           "wgsl": 194,
-          "miri": 283
+          "miri": 287
         },
         {
           "wgsl": 195,
-          "miri": 283
+          "miri": 287
         },
         {
           "wgsl": 196,
-          "miri": 283
+          "miri": 287
         },
         {
           "wgsl": 197,
-          "miri": 283
+          "miri": 287
         },
         {
           "wgsl": 198,
-          "miri": 283
+          "miri": 287
         },
         {
           "wgsl": 199,
-          "miri": 283
+          "miri": 287
         },
         {
           "wgsl": 200,
-          "miri": 283
+          "miri": 287
         },
         {
           "wgsl": 201,
-          "miri": 283
+          "miri": 287
         },
         {
           "wgsl": 202,
-          "miri": 283
+          "miri": 287
         },
         {
           "wgsl": 203,
-          "miri": 284
+          "miri": 288
         },
         {
           "wgsl": 204,
-          "miri": 284
+          "miri": 288
         },
         {
           "wgsl": 205,
-          "miri": 285
+          "miri": 289
         },
         {
           "wgsl": 206,
-          "miri": 285
+          "miri": 289
         },
         {
           "wgsl": 207,
-          "miri": 258
+          "miri": 262
         },
         {
           "wgsl": 210,
-          "miri": 286
+          "miri": 290
         },
         {
           "wgsl": 211,
-          "miri": 286
+          "miri": 290
         },
         {
           "wgsl": 212,
-          "miri": 286
+          "miri": 290
         },
         {
           "wgsl": 213,
-          "miri": 286
+          "miri": 290
         },
         {
           "wgsl": 214,
-          "miri": 287
+          "miri": 291
         },
         {
           "wgsl": 215,
-          "miri": 287
+          "miri": 291
         },
         {
           "wgsl": 216,
-          "miri": 287
+          "miri": 291
         },
         {
           "wgsl": 217,
-          "miri": 287
+          "miri": 291
         },
         {
           "wgsl": 218,
-          "miri": 288
+          "miri": 292
         },
         {
           "wgsl": 219,
-          "miri": 288
+          "miri": 292
         },
         {
           "wgsl": 220,
-          "miri": 288
+          "miri": 292
         },
         {
           "wgsl": 221,
-          "miri": 252
+          "miri": 256
         },
         {
           "wgsl": 223,
-          "miri": 252
+          "miri": 256
         }
       ]
     },
@@ -3015,79 +3027,79 @@
       "sourceMap": [
         {
           "wgsl": 7,
-          "miri": 70
+          "miri": 72
         },
         {
           "wgsl": 8,
-          "miri": 70
+          "miri": 72
         },
         {
           "wgsl": 9,
-          "miri": 71
+          "miri": 73
         },
         {
           "wgsl": 10,
-          "miri": 71
+          "miri": 73
         },
         {
           "wgsl": 11,
-          "miri": 71
+          "miri": 73
         },
         {
           "wgsl": 12,
-          "miri": 71
+          "miri": 73
         },
         {
           "wgsl": 21,
-          "miri": 83
+          "miri": 85
         },
         {
           "wgsl": 22,
-          "miri": 83
+          "miri": 85
         },
         {
           "wgsl": 23,
-          "miri": 83
+          "miri": 85
         },
         {
           "wgsl": 24,
-          "miri": 83
+          "miri": 85
         },
         {
           "wgsl": 25,
-          "miri": 83
+          "miri": 85
         },
         {
           "wgsl": 26,
-          "miri": 83
+          "miri": 85
         },
         {
           "wgsl": 46,
-          "miri": 81
+          "miri": 79
         },
         {
           "wgsl": 47,
-          "miri": 81
+          "miri": 79
         },
         {
           "wgsl": 48,
-          "miri": 81
+          "miri": 80
         },
         {
           "wgsl": 49,
-          "miri": 81
+          "miri": 80
         },
         {
           "wgsl": 50,
-          "miri": 81
+          "miri": 80
         },
         {
           "wgsl": 51,
-          "miri": 81
+          "miri": 80
         },
         {
           "wgsl": 52,
-          "miri": 82
+          "miri": 83
         },
         {
           "wgsl": 53,
@@ -3115,7 +3127,7 @@
         },
         {
           "wgsl": 59,
-          "miri": 85
+          "miri": 83
         },
         {
           "wgsl": 60,
@@ -3143,537 +3155,537 @@
         },
         {
           "wgsl": 66,
-          "miri": 86
+          "miri": 85
         },
         {
           "wgsl": 67,
-          "miri": 86
+          "miri": 85
         },
         {
           "wgsl": 186,
-          "miri": 297
-        },
-        {
-          "wgsl": 187,
-          "miri": 297
-        },
-        {
-          "wgsl": 188,
-          "miri": 297
-        },
-        {
-          "wgsl": 189,
-          "miri": 297
-        },
-        {
-          "wgsl": 190,
-          "miri": 297
-        },
-        {
-          "wgsl": 191,
-          "miri": 297
-        },
-        {
-          "wgsl": 192,
-          "miri": 297
-        },
-        {
-          "wgsl": 193,
-          "miri": 297
-        },
-        {
-          "wgsl": 194,
-          "miri": 297
-        },
-        {
-          "wgsl": 195,
-          "miri": 297
-        },
-        {
-          "wgsl": 196,
-          "miri": 298
-        },
-        {
-          "wgsl": 197,
-          "miri": 299
-        },
-        {
-          "wgsl": 198,
-          "miri": 300
-        },
-        {
-          "wgsl": 199,
           "miri": 301
         },
         {
-          "wgsl": 200,
+          "wgsl": 187,
+          "miri": 301
+        },
+        {
+          "wgsl": 188,
+          "miri": 301
+        },
+        {
+          "wgsl": 189,
+          "miri": 301
+        },
+        {
+          "wgsl": 190,
+          "miri": 301
+        },
+        {
+          "wgsl": 191,
+          "miri": 301
+        },
+        {
+          "wgsl": 192,
+          "miri": 301
+        },
+        {
+          "wgsl": 193,
+          "miri": 301
+        },
+        {
+          "wgsl": 194,
+          "miri": 301
+        },
+        {
+          "wgsl": 195,
+          "miri": 301
+        },
+        {
+          "wgsl": 196,
           "miri": 302
         },
         {
-          "wgsl": 201,
-          "miri": 302
+          "wgsl": 197,
+          "miri": 303
         },
         {
-          "wgsl": 202,
+          "wgsl": 198,
           "miri": 304
         },
         {
-          "wgsl": 203,
+          "wgsl": 199,
           "miri": 305
+        },
+        {
+          "wgsl": 200,
+          "miri": 306
+        },
+        {
+          "wgsl": 201,
+          "miri": 306
+        },
+        {
+          "wgsl": 202,
+          "miri": 308
+        },
+        {
+          "wgsl": 203,
+          "miri": 309
         },
         {
           "wgsl": 204,
-          "miri": 305
+          "miri": 309
         },
         {
           "wgsl": 205,
-          "miri": 306
+          "miri": 310
         },
         {
           "wgsl": 206,
-          "miri": 306
+          "miri": 310
         },
         {
           "wgsl": 207,
-          "miri": 306
+          "miri": 310
         },
         {
           "wgsl": 208,
-          "miri": 307
+          "miri": 311
         },
         {
           "wgsl": 209,
-          "miri": 307
+          "miri": 311
         },
         {
           "wgsl": 210,
-          "miri": 308
+          "miri": 312
         },
         {
           "wgsl": 211,
-          "miri": 308
+          "miri": 312
         },
         {
           "wgsl": 212,
-          "miri": 308
+          "miri": 312
         },
         {
           "wgsl": 213,
-          "miri": 308
+          "miri": 312
         },
         {
           "wgsl": 214,
-          "miri": 308
+          "miri": 312
         },
         {
           "wgsl": 215,
-          "miri": 309
+          "miri": 313
         },
         {
           "wgsl": 216,
-          "miri": 309
+          "miri": 313
         },
         {
           "wgsl": 217,
-          "miri": 309
+          "miri": 313
         },
         {
           "wgsl": 218,
-          "miri": 309
+          "miri": 313
         },
         {
           "wgsl": 219,
-          "miri": 309
+          "miri": 313
         },
         {
           "wgsl": 220,
-          "miri": 309
+          "miri": 313
         },
         {
           "wgsl": 221,
-          "miri": 309
+          "miri": 313
         },
         {
           "wgsl": 222,
-          "miri": 309
+          "miri": 313
         },
         {
           "wgsl": 223,
-          "miri": 309
+          "miri": 313
         },
         {
           "wgsl": 224,
-          "miri": 310
+          "miri": 314
         },
         {
           "wgsl": 225,
-          "miri": 310
+          "miri": 314
         },
         {
           "wgsl": 226,
-          "miri": 310
+          "miri": 314
         },
         {
           "wgsl": 227,
-          "miri": 310
+          "miri": 314
         },
         {
           "wgsl": 228,
-          "miri": 310
+          "miri": 314
         },
         {
           "wgsl": 229,
-          "miri": 310
+          "miri": 314
         },
         {
           "wgsl": 230,
-          "miri": 310
+          "miri": 314
         },
         {
           "wgsl": 231,
-          "miri": 310
+          "miri": 314
         },
         {
           "wgsl": 232,
-          "miri": 310
+          "miri": 314
         },
         {
           "wgsl": 233,
-          "miri": 311
+          "miri": 315
         },
         {
           "wgsl": 234,
-          "miri": 311
+          "miri": 315
         },
         {
           "wgsl": 235,
-          "miri": 302
+          "miri": 306
         },
         {
           "wgsl": 236,
-          "miri": 302
+          "miri": 306
         },
         {
           "wgsl": 237,
-          "miri": 312
+          "miri": 316
         },
         {
           "wgsl": 238,
-          "miri": 312
+          "miri": 316
         },
         {
           "wgsl": 239,
-          "miri": 315
+          "miri": 319
         },
         {
           "wgsl": 240,
-          "miri": 315
+          "miri": 319
         },
         {
           "wgsl": 241,
-          "miri": 316
+          "miri": 320
         },
         {
           "wgsl": 242,
-          "miri": 316
+          "miri": 320
         },
         {
           "wgsl": 243,
-          "miri": 316
+          "miri": 320
         },
         {
           "wgsl": 244,
-          "miri": 316
+          "miri": 320
         },
         {
           "wgsl": 245,
-          "miri": 316
+          "miri": 320
         },
         {
           "wgsl": 246,
-          "miri": 316
+          "miri": 320
         },
         {
           "wgsl": 247,
-          "miri": 316
+          "miri": 320
         },
         {
           "wgsl": 248,
-          "miri": 316
+          "miri": 320
         },
         {
           "wgsl": 249,
-          "miri": 316
+          "miri": 320
         },
         {
           "wgsl": 250,
-          "miri": 316
+          "miri": 320
         },
         {
           "wgsl": 251,
-          "miri": 316
+          "miri": 320
         },
         {
           "wgsl": 252,
-          "miri": 316
+          "miri": 320
         },
         {
           "wgsl": 253,
-          "miri": 316
+          "miri": 320
         },
         {
           "wgsl": 254,
-          "miri": 316
+          "miri": 320
         },
         {
           "wgsl": 255,
-          "miri": 316
+          "miri": 320
         },
         {
           "wgsl": 256,
-          "miri": 316
+          "miri": 320
         },
         {
           "wgsl": 257,
-          "miri": 316
+          "miri": 320
         },
         {
           "wgsl": 258,
-          "miri": 317
+          "miri": 321
         },
         {
           "wgsl": 259,
-          "miri": 317
+          "miri": 321
         },
         {
           "wgsl": 260,
-          "miri": 317
+          "miri": 321
         },
         {
           "wgsl": 261,
-          "miri": 317
+          "miri": 321
         },
         {
           "wgsl": 262,
-          "miri": 317
+          "miri": 321
         },
         {
           "wgsl": 263,
-          "miri": 317
+          "miri": 321
         },
         {
           "wgsl": 264,
-          "miri": 318
+          "miri": 322
         },
         {
           "wgsl": 265,
-          "miri": 318
+          "miri": 322
         },
         {
           "wgsl": 266,
-          "miri": 318
+          "miri": 322
         },
         {
           "wgsl": 267,
-          "miri": 319
+          "miri": 323
         },
         {
           "wgsl": 268,
-          "miri": 319
+          "miri": 323
         },
         {
           "wgsl": 269,
-          "miri": 319
+          "miri": 323
         },
         {
           "wgsl": 270,
-          "miri": 320
+          "miri": 324
         },
         {
           "wgsl": 271,
-          "miri": 320
+          "miri": 324
         },
         {
           "wgsl": 272,
-          "miri": 320
+          "miri": 324
         },
         {
           "wgsl": 273,
-          "miri": 320
+          "miri": 324
         },
         {
           "wgsl": 274,
-          "miri": 320
+          "miri": 324
         },
         {
           "wgsl": 275,
-          "miri": 320
+          "miri": 324
         },
         {
           "wgsl": 276,
-          "miri": 312
+          "miri": 316
         },
         {
           "wgsl": 277,
-          "miri": 312
+          "miri": 316
         },
         {
           "wgsl": 278,
-          "miri": 321
-        },
-        {
-          "wgsl": 279,
-          "miri": 321
-        },
-        {
-          "wgsl": 280,
-          "miri": 323
-        },
-        {
-          "wgsl": 281,
-          "miri": 323
-        },
-        {
-          "wgsl": 282,
-          "miri": 323
-        },
-        {
-          "wgsl": 283,
-          "miri": 323
-        },
-        {
-          "wgsl": 284,
-          "miri": 323
-        },
-        {
-          "wgsl": 285,
-          "miri": 323
-        },
-        {
-          "wgsl": 286,
-          "miri": 323
-        },
-        {
-          "wgsl": 287,
-          "miri": 324
-        },
-        {
-          "wgsl": 288,
-          "miri": 324
-        },
-        {
-          "wgsl": 289,
-          "miri": 324
-        },
-        {
-          "wgsl": 290,
-          "miri": 324
-        },
-        {
-          "wgsl": 291,
-          "miri": 324
-        },
-        {
-          "wgsl": 292,
-          "miri": 324
-        },
-        {
-          "wgsl": 293,
-          "miri": 324
-        },
-        {
-          "wgsl": 294,
           "miri": 325
         },
         {
+          "wgsl": 279,
+          "miri": 325
+        },
+        {
+          "wgsl": 280,
+          "miri": 327
+        },
+        {
+          "wgsl": 281,
+          "miri": 327
+        },
+        {
+          "wgsl": 282,
+          "miri": 327
+        },
+        {
+          "wgsl": 283,
+          "miri": 327
+        },
+        {
+          "wgsl": 284,
+          "miri": 327
+        },
+        {
+          "wgsl": 285,
+          "miri": 327
+        },
+        {
+          "wgsl": 286,
+          "miri": 327
+        },
+        {
+          "wgsl": 287,
+          "miri": 328
+        },
+        {
+          "wgsl": 288,
+          "miri": 328
+        },
+        {
+          "wgsl": 289,
+          "miri": 328
+        },
+        {
+          "wgsl": 290,
+          "miri": 328
+        },
+        {
+          "wgsl": 291,
+          "miri": 328
+        },
+        {
+          "wgsl": 292,
+          "miri": 328
+        },
+        {
+          "wgsl": 293,
+          "miri": 328
+        },
+        {
+          "wgsl": 294,
+          "miri": 329
+        },
+        {
           "wgsl": 295,
-          "miri": 326
+          "miri": 330
         },
         {
           "wgsl": 296,
-          "miri": 327
+          "miri": 331
         },
         {
           "wgsl": 297,
-          "miri": 327
+          "miri": 331
         },
         {
           "wgsl": 298,
-          "miri": 327
+          "miri": 331
         },
         {
           "wgsl": 299,
-          "miri": 327
+          "miri": 331
         },
         {
           "wgsl": 300,
-          "miri": 327
+          "miri": 331
         },
         {
           "wgsl": 301,
-          "miri": 327
+          "miri": 331
         },
         {
           "wgsl": 302,
-          "miri": 327
+          "miri": 331
         },
         {
           "wgsl": 303,
-          "miri": 327
+          "miri": 331
         },
         {
           "wgsl": 304,
-          "miri": 321
+          "miri": 325
         },
         {
           "wgsl": 305,
-          "miri": 321
+          "miri": 325
         },
         {
           "wgsl": 306,
-          "miri": 328
+          "miri": 332
         },
         {
           "wgsl": 307,
-          "miri": 328
+          "miri": 332
         },
         {
           "wgsl": 308,
-          "miri": 329
+          "miri": 333
         },
         {
           "wgsl": 309,
-          "miri": 329
+          "miri": 333
         },
         {
           "wgsl": 310,
-          "miri": 329
+          "miri": 333
         },
         {
           "wgsl": 311,
-          "miri": 330
+          "miri": 334
         },
         {
           "wgsl": 312,
-          "miri": 330
+          "miri": 334
         },
         {
           "wgsl": 313,
-          "miri": 330
+          "miri": 334
         },
         {
           "wgsl": 314,
-          "miri": 297
+          "miri": 301
         },
         {
           "wgsl": 316,
-          "miri": 297
+          "miri": 301
         }
       ]
     },
     {
       "entryPoint": "miri_gpu_for_6_3",
-      "wgsl": "struct _Inputs {\n  f0: f32,\n  f1: f32,\n  f2: i32,\n  f3: f32,\n  f4: f32,\n  f5: u32,\n  f6: f32,\n  f7: f32,\n  f8: f32,\n  f9: u32,\n  f10: u32,\n  f11: f32,\n  f12: f32,\n  f13: u32,\n}\n\n@group(0) @binding(0) var<storage, read> w_b: array<f32>;\n@group(0) @binding(1) var<storage, read> data: array<f32>;\n@group(0) @binding(2) var<storage, read_write> paint: array<f32>;\n@group(0) @binding(3) var<uniform> _inputs: _Inputs;\n\n@compute @workgroup_size(256, 1, 1)\nfn miri_gpu_for_6_3(@builtin(global_invocation_id) _global_id: vec3<u32>, @builtin(local_invocation_id) _local_id: vec3<u32>, @builtin(workgroup_id) _workgroup_id: vec3<u32>, @builtin(num_workgroups) _num_workgroups: vec3<u32>) {\n    var _18: u32 = 0u;\n    var _19: u32 = 0u;\n    var _20: u32 = 0u;\n    var _21: u32 = 0u;\n    var _22: i32 = 0;\n    var _23: i32 = 0;\n    var _24: i32 = 0;\n    var _25: i32 = 0;\n    var _26: bool = false;\n    var _27: i32 = 0;\n    var _28: i32 = 0;\n    var _29: f32 = 0.0;\n    var _30: f32 = 0.0;\n    var _31: f32 = 0.0;\n    var _32: f32 = 0.0;\n    var _33: f32 = 0.0;\n    var _34: f32 = 0.0;\n    var _35: f32 = 0.0;\n    var _36: f32 = 0.0;\n    var _37: f32 = 0.0;\n    var _38: f32 = 0.0;\n    var _39: f32 = 0.0;\n    var _40: f32 = 0.0;\n    var _41: f32 = 0.0;\n    var _42: f32 = 0.0;\n    var _43: f32 = 0.0;\n    var _44: f32 = 0.0;\n    var _45: f32 = 0.0;\n    var<function> _46: array<f32, 12>;\n    var<function> _47: array<f32, 12>;\n    var _48: i32 = 0;\n    var _49: bool = false;\n    var _50: f32 = 0.0;\n    var _51: i32 = 0;\n    var _52: i32 = 0;\n    var _53: f32 = 0.0;\n    var _54: i32 = 0;\n    var _55: i32 = 0;\n    var _56: i32 = 0;\n    var _57: f32 = 0.0;\n    var _58: f32 = 0.0;\n    var _59: i32 = 0;\n    var _60: f32 = 0.0;\n    var _61: i32 = 0;\n    var _62: bool = false;\n    var _63: f32 = 0.0;\n    var _64: i32 = 0;\n    var _65: i32 = 0;\n    var _66: bool = false;\n    var _67: i32 = 0;\n    var _68: i32 = 0;\n    var _69: i32 = 0;\n    var _70: f32 = 0.0;\n    var _71: f32 = 0.0;\n    var _72: i32 = 0;\n    var _73: f32 = 0.0;\n    var _74: i32 = 0;\n    var _75: f32 = 0.0;\n    var _76: i32 = 0;\n    var _77: bool = false;\n    var _78: i32 = 0;\n    var _79: f32 = 0.0;\n    var _80: f32 = 0.0;\n    var _81: i32 = 0;\n    var _82: f32 = 0.0;\n    var _83: f32 = 0.0;\n    var _84: f32 = 0.0;\n    var _85: f32 = 0.0;\n    var _86: f32 = 0.0;\n    var _87: f32 = 0.0;\n    var _88: f32 = 0.0;\n    var _89: f32 = 0.0;\n    var _90: bool = false;\n    var _91: f32 = 0.0;\n    var _92: bool = false;\n    var _93: f32 = 0.0;\n    var _94: bool = false;\n    var _95: f32 = 0.0;\n    var _96: f32 = 0.0;\n    var _97: f32 = 0.0;\n    var _98: f32 = 0.0;\n    var _99: f32 = 0.0;\n    var _100: f32 = 0.0;\n    var _101: f32 = 0.0;\n    var _102: f32 = 0.0;\n    var _103: f32 = 0.0;\n    var _104: f32 = 0.0;\n    var _105: f32 = 0.0;\n    var _106: f32 = 0.0;\n    var _107: f32 = 0.0;\n    var _108: f32 = 0.0;\n    var _109: f32 = 0.0;\n    var _110: f32 = 0.0;\n    var _111: f32 = 0.0;\n    var _112: f32 = 0.0;\n    var _113: f32 = 0.0;\n    var _114: f32 = 0.0;\n    var _115: f32 = 0.0;\n    var _116: f32 = 0.0;\n    var _117: f32 = 0.0;\n    var _118: f32 = 0.0;\n    var _119: f32 = 0.0;\n    var _120: f32 = 0.0;\n    var _121: f32 = 0.0;\n    var _122: f32 = 0.0;\n    var _123: f32 = 0.0;\n    var _124: f32 = 0.0;\n    var _125: f32 = 0.0;\n    var _126: f32 = 0.0;\n    var _127: f32 = 0.0;\n    var _128: f32 = 0.0;\n    var _129: f32 = 0.0;\n    var _130: f32 = 0.0;\n    var _131: f32 = 0.0;\n    var _132: f32 = 0.0;\n    var _133: f32 = 0.0;\n    var _134: f32 = 0.0;\n    var _135: f32 = 0.0;\n    var _136: f32 = 0.0;\n    var _137: f32 = 0.0;\n    var _138: f32 = 0.0;\n    var _139: f32 = 0.0;\n    var _140: i32 = 0;\n    var _141: bool = false;\n    var _142: f32 = 0.0;\n    var _143: i32 = 0;\n    var _144: f32 = 0.0;\n    var _145: bool = false;\n    var _146: f32 = 0.0;\n    var _147: i32 = 0;\n    var _148: i32 = 0;\n    var _149: f32 = 0.0;\n    var _150: f32 = 0.0;\n    var _151: f32 = 0.0;\n    var _152: bool = false;\n    var _153: f32 = 0.0;\n    var _154: f32 = 0.0;\n    var _155: i32 = 0;\n    var _156: i32 = 0;\n    var _157: f32 = 0.0;\n    var _158: bool = false;\n    var _159: f32 = 0.0;\n    var _160: bool = false;\n    var _161: f32 = 0.0;\n    var _162: bool = false;\n    var _163: f32 = 0.0;\n    var _164: f32 = 0.0;\n    var _165: f32 = 0.0;\n    var _166: f32 = 0.0;\n    var _167: f32 = 0.0;\n    var _168: f32 = 0.0;\n    var _169: f32 = 0.0;\n    var _170: f32 = 0.0;\n    var _171: f32 = 0.0;\n    var _172: f32 = 0.0;\n    var _173: f32 = 0.0;\n    var _174: f32 = 0.0;\n    var _175: f32 = 0.0;\n    var _176: f32 = 0.0;\n    var _177: f32 = 0.0;\n    var _178: f32 = 0.0;\n    var _179: f32 = 0.0;\n    var _180: f32 = 0.0;\n    var _181: f32 = 0.0;\n    var _182: f32 = 0.0;\n    var _183: f32 = 0.0;\n    var _184: f32 = 0.0;\n    var _185: i32 = 0;\n    var _186: i32 = 0;\n    var _187: i32 = 0;\n    var _188: i32 = 0;\n    var _189: i32 = 0;\n    _18 = _local_id.x;\n    _19 = _workgroup_id.x;\n    _20 = 256u;\n    _21 = (_19 * _20);\n    _22 = i32(_18);\n    _23 = i32(_21);\n    _24 = (_22 + _23);\n    _25 = (_24 + 0);\n    _26 = (_25 < 518400);\n    if (bool(_26)) {\n        _27 = (_25 % 960);\n        _28 = (_25 / 960);\n        _30 = f32(_27);\n        _31 = (_30 + 0.5);\n        _32 = f32(960);\n        _33 = (_31 / _32);\n        _34 = (_33 - 0.5);\n        _35 = (_34 * 2.0);\n        _36 = f32(960);\n        _37 = f32(540);\n        _38 = (_36 / _37);\n        _29 = (_35 * _38);\n        _40 = f32(_28);\n        _41 = (_40 + 0.5);\n        _42 = f32(540);\n        _43 = (_41 / _42);\n        _44 = (0.5 - _43);\n        _45 = f32(2.0);\n        _39 = (_44 * _45);\n        _48 = 0;\n        loop {\n            _49 = (_48 < 12);\n            if (!(bool(_49))) { break; }\n            _51 = (_48 * 2);\n            _52 = (0 + _51);\n            _53 = (w_b[i32(_52)] * _29);\n            _54 = (_48 * 2);\n            _55 = (0 + _54);\n            _56 = (_55 + 1);\n            _57 = (w_b[i32(_56)] * _39);\n            _58 = (_53 + _57);\n            _59 = (24 + _48);\n            _50 = (_58 + w_b[i32(_59)]);\n            _60 = tanh(_50);\n            _46[i32(_48)] = _60;\n            _61 = (_48 + 1);\n            _48 = _61;\n            continuing {\n            }\n        }\n        _48 = 0;\n        loop {\n            _62 = (_48 < 12);\n            if (!(bool(_62))) { break; }\n            _64 = _checked_add__i32(180, _48);\n            _63 = w_b[_checked_index__i32(i32(_64), 206u)];\n            _65 = 0;\n            loop {\n                _66 = (_65 < 12);\n                if (!(bool(_66))) { break; }\n                _67 = _checked_mul__i32(_48, 12);\n                _68 = _checked_add__i32(36, _67);\n                _69 = _checked_add__i32(_68, _65);\n                _70 = (w_b[_checked_index__i32(i32(_69), 206u)] * _46[i32(_65)]);\n                _71 = (_63 + _70);\n                _63 = _71;\n                _72 = (_65 + 1);\n                _65 = _72;\n                continuing {\n                }\n            }\n            _73 = tanh(_63);\n            _47[_checked_index__i32(i32(_48), 12u)] = _73;\n            _74 = _checked_add__i32(_48, 1);\n            _48 = _74;\n            continuing {\n            }\n        }\n        _76 = 204;\n        _75 = w_b[i32(_76)];\n        _48 = 0;\n        loop {\n            _77 = (_48 < 12);\n            if (!(bool(_77))) { break; }\n            _78 = (192 + _48);\n            _79 = (w_b[i32(_78)] * _47[i32(_48)]);\n            _80 = (_75 + _79);\n            _75 = _80;\n            _81 = (_48 + 1);\n            _48 = _81;\n            continuing {\n            }\n        }\n        _83 = (0.0 - _75);\n        _84 = exp(_83);\n        _85 = (1.0 + _84);\n        _82 = (1.0 / _85);\n        _87 = (_82 - 0.5);\n        _88 = abs(_87);\n        _86 = (_88 * 2.0);\n        _90 = (_82 < 0.5);\n        if (bool(_90)) {\n            _89 = 0.16;\n        } else {\n            _89 = 1.0;\n        }\n        _92 = (_82 < 0.5);\n        if (bool(_92)) {\n            _91 = 0.31;\n        } else {\n            _91 = 0.84;\n        }\n        _94 = (_82 < 0.5);\n        if (bool(_94)) {\n            _93 = 0.82;\n        } else {\n            _93 = 0.24;\n        }\n        _96 = (0.6 * _86);\n        _97 = (_96 * _86);\n        _95 = (0.1 + _97);\n        _99 = (_89 * _95);\n        _98 = (0.012 + _99);\n        _101 = (_91 * _95);\n        _100 = (0.02 + _101);\n        _103 = (_93 * _95);\n        _102 = (0.046 + _103);\n        _105 = (_82 * 9.0);\n        _106 = (_inputs.f0 * 0.25);\n        _107 = (_105 - _106);\n        _108 = fract(_107);\n        _109 = (_108 - 0.5);\n        _104 = abs(_109);\n        _111 = smoothstep(0.44, 0.5, _104);\n        _110 = (_111 * 0.1);\n        _112 = (_89 * _110);\n        _113 = (_98 + _112);\n        _98 = _113;\n        _114 = (_91 * _110);\n        _115 = (_100 + _114);\n        _100 = _115;\n        _116 = (_93 * _110);\n        _117 = (_102 + _116);\n        _102 = _117;\n        _119 = (_82 - 0.5);\n        _120 = abs(_119);\n        _118 = (_120 / 0.035);\n        _122 = (_118 * _118);\n        _123 = (0.0 - _122);\n        _121 = exp(_123);\n        _125 = (_inputs.f0 * 2.4);\n        _126 = sin(_125);\n        _127 = (0.28 * _126);\n        _124 = (0.72 + _127);\n        _128 = (0.9 * _121);\n        _129 = (_128 * 0.55);\n        _130 = (_129 * _124);\n        _131 = (_98 + _130);\n        _98 = _131;\n        _132 = (0.95 * _121);\n        _133 = (_132 * 0.55);\n        _134 = (_133 * _124);\n        _135 = (_100 + _134);\n        _100 = _135;\n        _136 = (1.0 * _121);\n        _137 = (_136 * 0.55);\n        _138 = (_137 * _124);\n        _139 = (_102 + _138);\n        _102 = _139;\n        _140 = 0;\n        loop {\n            _141 = (_140 < 100);\n            if (!(bool(_141))) { break; }\n            _143 = (_140 * 3);\n            _142 = (_29 - data[i32(_143)]);\n            _144 = (_142 * _142);\n            _145 = (_144 < 0.00032);\n            if (bool(_145)) {\n                _147 = (_140 * 3);\n                _148 = (_147 + 1);\n                _146 = (_39 - data[i32(_148)]);\n                _150 = (_142 * _142);\n                _151 = (_146 * _146);\n                _149 = (_150 + _151);\n                _152 = (_149 < 0.00032);\n                if (bool(_152)) {\n                    _153 = sqrt(_149);\n                    _155 = (_140 * 3);\n                    _156 = (_155 + 2);\n                    _154 = data[i32(_156)];\n                    _158 = (_154 < 0.5);\n                    if (bool(_158)) {\n                        _157 = 0.45;\n                    } else {\n                        _157 = 1.0;\n                    }\n                    _160 = (_154 < 0.5);\n                    if (bool(_160)) {\n                        _159 = 0.62;\n                    } else {\n                        _159 = 0.88;\n                    }\n                    _162 = (_154 < 0.5);\n                    if (bool(_162)) {\n                        _161 = 1.0;\n                    } else {\n                        _161 = 0.4;\n                    }\n                    _164 = smoothstep(0.0155, 0.0178, _153);\n                    _163 = (1.0 - _164);\n                    _165 = (0.01 - _98);\n                    _166 = (_165 * _163);\n                    _167 = (_98 + _166);\n                    _98 = _167;\n                    _168 = (0.02 - _100);\n                    _169 = (_168 * _163);\n                    _170 = (_100 + _169);\n                    _100 = _170;\n                    _171 = (0.05 - _102);\n                    _172 = (_171 * _163);\n                    _173 = (_102 + _172);\n                    _102 = _173;\n                    _175 = smoothstep(0.01, 0.0148, _153);\n                    _174 = (1.0 - _175);\n                    _176 = (_157 - _98);\n                    _177 = (_176 * _174);\n                    _178 = (_98 + _177);\n                    _98 = _178;\n                    _179 = (_159 - _100);\n                    _180 = (_179 * _174);\n                    _181 = (_100 + _180);\n                    _100 = _181;\n                    _182 = (_161 - _102);\n                    _183 = (_182 * _174);\n                    _184 = (_102 + _183);\n                    _102 = _184;\n                } else {\n                }\n            } else {\n            }\n            _185 = (_140 + 1);\n            _140 = _185;\n            continuing {\n            }\n        }\n        _186 = (_25 * 4);\n        paint[i32(_186)] = _98;\n        _187 = (_186 + 1);\n        paint[i32(_187)] = _100;\n        _188 = (_186 + 2);\n        paint[i32(_188)] = _102;\n        _189 = (_186 + 3);\n        paint[i32(_189)] = 1.0;\n    }\n    if (_thread_faults != 0u) { atomicOr(&miri_fault, _thread_faults); }\n}\n\n@group(1) @binding(0) var<storage, read_write> miri_fault: atomic<u32>;\n\nvar<private> _thread_faults: u32;\n\nfn _checked_add__i32(a: i32, b: i32) -> i32 {\n    let r = a + b;\n    if (((a ^ r) & (b ^ r)) < 0) {\n        _thread_faults |= 1u;\n    }\n    return r;\n}\n\nfn _checked_index__i32(i: i32, len: u32) -> i32 {\n    let inside = u32(i) < len;\n    if (!inside) {\n        _thread_faults |= 8u;\n    }\n    return select(0, i, inside);\n}\n\nfn _checked_mul__i32(a: i32, b: i32) -> i32 {\n    let r = a * b;\n    if ((a == -2147483648 && b == -1) || (b == -2147483648 && a == -1) || (b != 0 && r / b != a)) {\n        _thread_faults |= 1u;\n    }\n    return r;\n}\n\n",
+      "wgsl": "struct _Inputs {\n  f0: f32,\n  f1: f32,\n  f2: i32,\n  f3: f32,\n  f4: f32,\n  f5: u32,\n  f6: f32,\n  f7: f32,\n  f8: f32,\n  f9: u32,\n  f10: u32,\n  f11: f32,\n  f12: f32,\n  f13: u32,\n}\n\n@group(0) @binding(0) var<storage, read> weights: array<f32>;\n@group(0) @binding(1) var<storage, read> data: array<f32>;\n@group(0) @binding(2) var<storage, read_write> paint: array<f32>;\n@group(0) @binding(3) var<uniform> _inputs: _Inputs;\n\n@compute @workgroup_size(256, 1, 1)\nfn miri_gpu_for_6_3(@builtin(global_invocation_id) _global_id: vec3<u32>, @builtin(local_invocation_id) _local_id: vec3<u32>, @builtin(workgroup_id) _workgroup_id: vec3<u32>, @builtin(num_workgroups) _num_workgroups: vec3<u32>) {\n    var _18: u32 = 0u;\n    var _19: u32 = 0u;\n    var _20: u32 = 0u;\n    var _21: u32 = 0u;\n    var _22: i32 = 0;\n    var _23: i32 = 0;\n    var _24: i32 = 0;\n    var _25: i32 = 0;\n    var _26: bool = false;\n    var _27: i32 = 0;\n    var _28: i32 = 0;\n    var _29: f32 = 0.0;\n    var _30: f32 = 0.0;\n    var _31: f32 = 0.0;\n    var _32: f32 = 0.0;\n    var _33: f32 = 0.0;\n    var _34: f32 = 0.0;\n    var _35: f32 = 0.0;\n    var _36: f32 = 0.0;\n    var _37: f32 = 0.0;\n    var _38: f32 = 0.0;\n    var _39: f32 = 0.0;\n    var _40: f32 = 0.0;\n    var _41: f32 = 0.0;\n    var _42: f32 = 0.0;\n    var _43: f32 = 0.0;\n    var _44: f32 = 0.0;\n    var _45: f32 = 0.0;\n    var<function> _46: array<f32, 12>;\n    var<function> _47: array<f32, 12>;\n    var _48: i32 = 0;\n    var _49: bool = false;\n    var _50: f32 = 0.0;\n    var _51: i32 = 0;\n    var _52: i32 = 0;\n    var _53: f32 = 0.0;\n    var _54: i32 = 0;\n    var _55: i32 = 0;\n    var _56: i32 = 0;\n    var _57: f32 = 0.0;\n    var _58: f32 = 0.0;\n    var _59: i32 = 0;\n    var _60: f32 = 0.0;\n    var _61: i32 = 0;\n    var _62: bool = false;\n    var _63: f32 = 0.0;\n    var _64: i32 = 0;\n    var _65: i32 = 0;\n    var _66: bool = false;\n    var _67: i32 = 0;\n    var _68: i32 = 0;\n    var _69: i32 = 0;\n    var _70: f32 = 0.0;\n    var _71: f32 = 0.0;\n    var _72: i32 = 0;\n    var _73: f32 = 0.0;\n    var _74: i32 = 0;\n    var _75: f32 = 0.0;\n    var _76: i32 = 0;\n    var _77: bool = false;\n    var _78: i32 = 0;\n    var _79: f32 = 0.0;\n    var _80: f32 = 0.0;\n    var _81: i32 = 0;\n    var _82: f32 = 0.0;\n    var _83: f32 = 0.0;\n    var _84: f32 = 0.0;\n    var _85: f32 = 0.0;\n    var _86: f32 = 0.0;\n    var _87: f32 = 0.0;\n    var _88: f32 = 0.0;\n    var _89: f32 = 0.0;\n    var _90: bool = false;\n    var _91: f32 = 0.0;\n    var _92: bool = false;\n    var _93: f32 = 0.0;\n    var _94: bool = false;\n    var _95: f32 = 0.0;\n    var _96: f32 = 0.0;\n    var _97: f32 = 0.0;\n    var _98: f32 = 0.0;\n    var _99: f32 = 0.0;\n    var _100: f32 = 0.0;\n    var _101: f32 = 0.0;\n    var _102: f32 = 0.0;\n    var _103: f32 = 0.0;\n    var _104: f32 = 0.0;\n    var _105: f32 = 0.0;\n    var _106: f32 = 0.0;\n    var _107: f32 = 0.0;\n    var _108: f32 = 0.0;\n    var _109: f32 = 0.0;\n    var _110: f32 = 0.0;\n    var _111: f32 = 0.0;\n    var _112: f32 = 0.0;\n    var _113: f32 = 0.0;\n    var _114: f32 = 0.0;\n    var _115: f32 = 0.0;\n    var _116: f32 = 0.0;\n    var _117: f32 = 0.0;\n    var _118: f32 = 0.0;\n    var _119: f32 = 0.0;\n    var _120: f32 = 0.0;\n    var _121: f32 = 0.0;\n    var _122: f32 = 0.0;\n    var _123: f32 = 0.0;\n    var _124: f32 = 0.0;\n    var _125: f32 = 0.0;\n    var _126: f32 = 0.0;\n    var _127: f32 = 0.0;\n    var _128: f32 = 0.0;\n    var _129: f32 = 0.0;\n    var _130: f32 = 0.0;\n    var _131: f32 = 0.0;\n    var _132: f32 = 0.0;\n    var _133: f32 = 0.0;\n    var _134: f32 = 0.0;\n    var _135: f32 = 0.0;\n    var _136: f32 = 0.0;\n    var _137: f32 = 0.0;\n    var _138: f32 = 0.0;\n    var _139: f32 = 0.0;\n    var _140: i32 = 0;\n    var _141: bool = false;\n    var _142: f32 = 0.0;\n    var _143: i32 = 0;\n    var _144: f32 = 0.0;\n    var _145: bool = false;\n    var _146: f32 = 0.0;\n    var _147: i32 = 0;\n    var _148: i32 = 0;\n    var _149: f32 = 0.0;\n    var _150: f32 = 0.0;\n    var _151: f32 = 0.0;\n    var _152: bool = false;\n    var _153: f32 = 0.0;\n    var _154: f32 = 0.0;\n    var _155: i32 = 0;\n    var _156: i32 = 0;\n    var _157: f32 = 0.0;\n    var _158: bool = false;\n    var _159: f32 = 0.0;\n    var _160: bool = false;\n    var _161: f32 = 0.0;\n    var _162: bool = false;\n    var _163: f32 = 0.0;\n    var _164: f32 = 0.0;\n    var _165: f32 = 0.0;\n    var _166: f32 = 0.0;\n    var _167: f32 = 0.0;\n    var _168: f32 = 0.0;\n    var _169: f32 = 0.0;\n    var _170: f32 = 0.0;\n    var _171: f32 = 0.0;\n    var _172: f32 = 0.0;\n    var _173: f32 = 0.0;\n    var _174: f32 = 0.0;\n    var _175: f32 = 0.0;\n    var _176: f32 = 0.0;\n    var _177: f32 = 0.0;\n    var _178: f32 = 0.0;\n    var _179: f32 = 0.0;\n    var _180: f32 = 0.0;\n    var _181: f32 = 0.0;\n    var _182: f32 = 0.0;\n    var _183: f32 = 0.0;\n    var _184: f32 = 0.0;\n    var _185: i32 = 0;\n    var _186: i32 = 0;\n    var _187: i32 = 0;\n    var _188: i32 = 0;\n    var _189: i32 = 0;\n    _18 = _local_id.x;\n    _19 = _workgroup_id.x;\n    _20 = 256u;\n    _21 = (_19 * _20);\n    _22 = i32(_18);\n    _23 = i32(_21);\n    _24 = (_22 + _23);\n    _25 = (_24 + 0);\n    _26 = (_25 < 518400);\n    if (bool(_26)) {\n        _27 = (_25 % 960);\n        _28 = (_25 / 960);\n        _30 = f32(_27);\n        _31 = (_30 + 0.5);\n        _32 = f32(960);\n        _33 = (_31 / _32);\n        _34 = (_33 - 0.5);\n        _35 = (_34 * 2.0);\n        _36 = f32(960);\n        _37 = f32(540);\n        _38 = (_36 / _37);\n        _29 = (_35 * _38);\n        _40 = f32(_28);\n        _41 = (_40 + 0.5);\n        _42 = f32(540);\n        _43 = (_41 / _42);\n        _44 = (0.5 - _43);\n        _45 = f32(2.0);\n        _39 = (_44 * _45);\n        _48 = 0;\n        loop {\n            _49 = (_48 < 12);\n            if (!(bool(_49))) { break; }\n            _51 = (_48 * 2);\n            _52 = (0 + _51);\n            _53 = (weights[i32(_52)] * _29);\n            _54 = (_48 * 2);\n            _55 = (0 + _54);\n            _56 = (_55 + 1);\n            _57 = (weights[i32(_56)] * _39);\n            _58 = (_53 + _57);\n            _59 = (24 + _48);\n            _50 = (_58 + weights[i32(_59)]);\n            _60 = tanh(_50);\n            _46[i32(_48)] = _60;\n            _61 = (_48 + 1);\n            _48 = _61;\n            continuing {\n            }\n        }\n        _48 = 0;\n        loop {\n            _62 = (_48 < 12);\n            if (!(bool(_62))) { break; }\n            _64 = _checked_add__i32(180, _48);\n            _63 = weights[_checked_index__i32(i32(_64), 206u)];\n            _65 = 0;\n            loop {\n                _66 = (_65 < 12);\n                if (!(bool(_66))) { break; }\n                _67 = _checked_mul__i32(_48, 12);\n                _68 = _checked_add__i32(36, _67);\n                _69 = _checked_add__i32(_68, _65);\n                _70 = (weights[_checked_index__i32(i32(_69), 206u)] * _46[i32(_65)]);\n                _71 = (_63 + _70);\n                _63 = _71;\n                _72 = (_65 + 1);\n                _65 = _72;\n                continuing {\n                }\n            }\n            _73 = tanh(_63);\n            _47[_checked_index__i32(i32(_48), 12u)] = _73;\n            _74 = _checked_add__i32(_48, 1);\n            _48 = _74;\n            continuing {\n            }\n        }\n        _76 = 204;\n        _75 = weights[i32(_76)];\n        _48 = 0;\n        loop {\n            _77 = (_48 < 12);\n            if (!(bool(_77))) { break; }\n            _78 = (192 + _48);\n            _79 = (weights[i32(_78)] * _47[i32(_48)]);\n            _80 = (_75 + _79);\n            _75 = _80;\n            _81 = (_48 + 1);\n            _48 = _81;\n            continuing {\n            }\n        }\n        _83 = (0.0 - _75);\n        _84 = exp(_83);\n        _85 = (1.0 + _84);\n        _82 = (1.0 / _85);\n        _87 = (_82 - 0.5);\n        _88 = abs(_87);\n        _86 = (_88 * 2.0);\n        _90 = (_82 < 0.5);\n        if (bool(_90)) {\n            _89 = 0.16;\n        } else {\n            _89 = 1.0;\n        }\n        _92 = (_82 < 0.5);\n        if (bool(_92)) {\n            _91 = 0.31;\n        } else {\n            _91 = 0.84;\n        }\n        _94 = (_82 < 0.5);\n        if (bool(_94)) {\n            _93 = 0.82;\n        } else {\n            _93 = 0.24;\n        }\n        _96 = (0.6 * _86);\n        _97 = (_96 * _86);\n        _95 = (0.1 + _97);\n        _99 = (_89 * _95);\n        _98 = (0.012 + _99);\n        _101 = (_91 * _95);\n        _100 = (0.02 + _101);\n        _103 = (_93 * _95);\n        _102 = (0.046 + _103);\n        _105 = (_82 * 9.0);\n        _106 = (_inputs.f0 * 0.25);\n        _107 = (_105 - _106);\n        _108 = fract(_107);\n        _109 = (_108 - 0.5);\n        _104 = abs(_109);\n        _111 = smoothstep(0.44, 0.5, _104);\n        _110 = (_111 * 0.1);\n        _112 = (_89 * _110);\n        _113 = (_98 + _112);\n        _98 = _113;\n        _114 = (_91 * _110);\n        _115 = (_100 + _114);\n        _100 = _115;\n        _116 = (_93 * _110);\n        _117 = (_102 + _116);\n        _102 = _117;\n        _119 = (_82 - 0.5);\n        _120 = abs(_119);\n        _118 = (_120 / 0.035);\n        _122 = (_118 * _118);\n        _123 = (0.0 - _122);\n        _121 = exp(_123);\n        _125 = (_inputs.f0 * 2.4);\n        _126 = sin(_125);\n        _127 = (0.28 * _126);\n        _124 = (0.72 + _127);\n        _128 = (0.9 * _121);\n        _129 = (_128 * 0.55);\n        _130 = (_129 * _124);\n        _131 = (_98 + _130);\n        _98 = _131;\n        _132 = (0.95 * _121);\n        _133 = (_132 * 0.55);\n        _134 = (_133 * _124);\n        _135 = (_100 + _134);\n        _100 = _135;\n        _136 = (1.0 * _121);\n        _137 = (_136 * 0.55);\n        _138 = (_137 * _124);\n        _139 = (_102 + _138);\n        _102 = _139;\n        _140 = 0;\n        loop {\n            _141 = (_140 < 100);\n            if (!(bool(_141))) { break; }\n            _143 = (_140 * 3);\n            _142 = (_29 - data[i32(_143)]);\n            _144 = (_142 * _142);\n            _145 = (_144 < 0.00032);\n            if (bool(_145)) {\n                _147 = (_140 * 3);\n                _148 = (_147 + 1);\n                _146 = (_39 - data[i32(_148)]);\n                _150 = (_142 * _142);\n                _151 = (_146 * _146);\n                _149 = (_150 + _151);\n                _152 = (_149 < 0.00032);\n                if (bool(_152)) {\n                    _153 = sqrt(_149);\n                    _155 = (_140 * 3);\n                    _156 = (_155 + 2);\n                    _154 = data[i32(_156)];\n                    _158 = (_154 < 0.5);\n                    if (bool(_158)) {\n                        _157 = 0.45;\n                    } else {\n                        _157 = 1.0;\n                    }\n                    _160 = (_154 < 0.5);\n                    if (bool(_160)) {\n                        _159 = 0.62;\n                    } else {\n                        _159 = 0.88;\n                    }\n                    _162 = (_154 < 0.5);\n                    if (bool(_162)) {\n                        _161 = 1.0;\n                    } else {\n                        _161 = 0.4;\n                    }\n                    _164 = smoothstep(0.0155, 0.0178, _153);\n                    _163 = (1.0 - _164);\n                    _165 = (0.01 - _98);\n                    _166 = (_165 * _163);\n                    _167 = (_98 + _166);\n                    _98 = _167;\n                    _168 = (0.02 - _100);\n                    _169 = (_168 * _163);\n                    _170 = (_100 + _169);\n                    _100 = _170;\n                    _171 = (0.05 - _102);\n                    _172 = (_171 * _163);\n                    _173 = (_102 + _172);\n                    _102 = _173;\n                    _175 = smoothstep(0.01, 0.0148, _153);\n                    _174 = (1.0 - _175);\n                    _176 = (_157 - _98);\n                    _177 = (_176 * _174);\n                    _178 = (_98 + _177);\n                    _98 = _178;\n                    _179 = (_159 - _100);\n                    _180 = (_179 * _174);\n                    _181 = (_100 + _180);\n                    _100 = _181;\n                    _182 = (_161 - _102);\n                    _183 = (_182 * _174);\n                    _184 = (_102 + _183);\n                    _102 = _184;\n                } else {\n                }\n            } else {\n            }\n            _185 = (_140 + 1);\n            _140 = _185;\n            continuing {\n            }\n        }\n        _186 = (_25 * 4);\n        paint[i32(_186)] = _98;\n        _187 = (_186 + 1);\n        paint[i32(_187)] = _100;\n        _188 = (_186 + 2);\n        paint[i32(_188)] = _102;\n        _189 = (_186 + 3);\n        paint[i32(_189)] = 1.0;\n    }\n    if (_thread_faults != 0u) { atomicOr(&miri_fault, _thread_faults); }\n}\n\n@group(1) @binding(0) var<storage, read_write> miri_fault: atomic<u32>;\n\nvar<private> _thread_faults: u32;\n\nfn _checked_add__i32(a: i32, b: i32) -> i32 {\n    let r = a + b;\n    if (((a ^ r) & (b ^ r)) < 0) {\n        _thread_faults |= 1u;\n    }\n    return r;\n}\n\nfn _checked_index__i32(i: i32, len: u32) -> i32 {\n    let inside = u32(i) < len;\n    if (!inside) {\n        _thread_faults |= 8u;\n    }\n    return select(0, i, inside);\n}\n\nfn _checked_mul__i32(a: i32, b: i32) -> i32 {\n    let r = a * b;\n    if ((a == -2147483648 && b == -1) || (b == -2147483648 && a == -1) || (b != 0 && r / b != a)) {\n        _thread_faults |= 1u;\n    }\n    return r;\n}\n\n",
       "workgroups": [
         2025,
         1,
@@ -3681,7 +3693,7 @@
       ],
       "bindings": [
         {
-          "name": "w_b",
+          "name": "weights",
           "access": "read",
           "writes": false
         },
@@ -3696,7 +3708,7 @@
           "writes": true
         }
       ],
-      "read": "w_b",
+      "read": "weights",
       "write": "paint",
       "inputs": [
         {
@@ -3773,983 +3785,983 @@
       "sourceMap": [
         {
           "wgsl": 197,
-          "miri": 334
+          "miri": 338
         },
         {
           "wgsl": 198,
-          "miri": 334
+          "miri": 338
         },
         {
           "wgsl": 199,
-          "miri": 334
+          "miri": 338
         },
         {
           "wgsl": 200,
-          "miri": 334
+          "miri": 338
         },
         {
           "wgsl": 201,
-          "miri": 334
+          "miri": 338
         },
         {
           "wgsl": 202,
-          "miri": 334
+          "miri": 338
         },
         {
           "wgsl": 203,
-          "miri": 334
+          "miri": 338
         },
         {
           "wgsl": 204,
-          "miri": 334
+          "miri": 338
         },
         {
           "wgsl": 205,
-          "miri": 334
+          "miri": 338
         },
         {
           "wgsl": 206,
-          "miri": 334
+          "miri": 338
         },
         {
           "wgsl": 207,
-          "miri": 335
+          "miri": 339
         },
         {
           "wgsl": 208,
-          "miri": 336
+          "miri": 340
         },
         {
           "wgsl": 209,
-          "miri": 338
+          "miri": 342
         },
         {
           "wgsl": 210,
-          "miri": 338
+          "miri": 342
         },
         {
           "wgsl": 211,
-          "miri": 338
+          "miri": 342
         },
         {
           "wgsl": 212,
-          "miri": 338
+          "miri": 342
         },
         {
           "wgsl": 213,
-          "miri": 338
+          "miri": 342
         },
         {
           "wgsl": 214,
-          "miri": 338
+          "miri": 342
         },
         {
           "wgsl": 215,
-          "miri": 338
+          "miri": 342
         },
         {
           "wgsl": 216,
-          "miri": 338
+          "miri": 342
         },
         {
           "wgsl": 217,
-          "miri": 338
+          "miri": 342
         },
         {
           "wgsl": 218,
-          "miri": 338
+          "miri": 342
         },
         {
           "wgsl": 219,
-          "miri": 339
-        },
-        {
-          "wgsl": 220,
-          "miri": 339
-        },
-        {
-          "wgsl": 221,
-          "miri": 339
-        },
-        {
-          "wgsl": 222,
-          "miri": 339
-        },
-        {
-          "wgsl": 223,
-          "miri": 339
-        },
-        {
-          "wgsl": 224,
-          "miri": 339
-        },
-        {
-          "wgsl": 225,
-          "miri": 339
-        },
-        {
-          "wgsl": 226,
           "miri": 343
         },
         {
+          "wgsl": 220,
+          "miri": 343
+        },
+        {
+          "wgsl": 221,
+          "miri": 343
+        },
+        {
+          "wgsl": 222,
+          "miri": 343
+        },
+        {
+          "wgsl": 223,
+          "miri": 343
+        },
+        {
+          "wgsl": 224,
+          "miri": 343
+        },
+        {
+          "wgsl": 225,
+          "miri": 343
+        },
+        {
+          "wgsl": 226,
+          "miri": 347
+        },
+        {
           "wgsl": 227,
-          "miri": 344
-        },
-        {
-          "wgsl": 228,
-          "miri": 344
-        },
-        {
-          "wgsl": 229,
-          "miri": 344
-        },
-        {
-          "wgsl": 230,
-          "miri": 345
-        },
-        {
-          "wgsl": 231,
-          "miri": 345
-        },
-        {
-          "wgsl": 232,
-          "miri": 345
-        },
-        {
-          "wgsl": 233,
-          "miri": 345
-        },
-        {
-          "wgsl": 234,
-          "miri": 345
-        },
-        {
-          "wgsl": 235,
-          "miri": 345
-        },
-        {
-          "wgsl": 236,
-          "miri": 345
-        },
-        {
-          "wgsl": 237,
-          "miri": 345
-        },
-        {
-          "wgsl": 238,
-          "miri": 345
-        },
-        {
-          "wgsl": 239,
-          "miri": 345
-        },
-        {
-          "wgsl": 240,
-          "miri": 346
-        },
-        {
-          "wgsl": 241,
-          "miri": 346
-        },
-        {
-          "wgsl": 242,
-          "miri": 347
-        },
-        {
-          "wgsl": 243,
-          "miri": 347
-        },
-        {
-          "wgsl": 244,
-          "miri": 344
-        },
-        {
-          "wgsl": 247,
           "miri": 348
         },
         {
-          "wgsl": 248,
+          "wgsl": 228,
+          "miri": 348
+        },
+        {
+          "wgsl": 229,
+          "miri": 348
+        },
+        {
+          "wgsl": 230,
           "miri": 349
         },
         {
-          "wgsl": 249,
+          "wgsl": 231,
           "miri": 349
         },
         {
-          "wgsl": 250,
+          "wgsl": 232,
           "miri": 349
         },
         {
-          "wgsl": 251,
+          "wgsl": 233,
+          "miri": 349
+        },
+        {
+          "wgsl": 234,
+          "miri": 349
+        },
+        {
+          "wgsl": 235,
+          "miri": 349
+        },
+        {
+          "wgsl": 236,
+          "miri": 349
+        },
+        {
+          "wgsl": 237,
+          "miri": 349
+        },
+        {
+          "wgsl": 238,
+          "miri": 349
+        },
+        {
+          "wgsl": 239,
+          "miri": 349
+        },
+        {
+          "wgsl": 240,
           "miri": 350
         },
         {
-          "wgsl": 252,
+          "wgsl": 241,
           "miri": 350
         },
         {
-          "wgsl": 253,
+          "wgsl": 242,
           "miri": 351
         },
         {
-          "wgsl": 254,
+          "wgsl": 243,
+          "miri": 351
+        },
+        {
+          "wgsl": 244,
+          "miri": 348
+        },
+        {
+          "wgsl": 247,
           "miri": 352
+        },
+        {
+          "wgsl": 248,
+          "miri": 353
+        },
+        {
+          "wgsl": 249,
+          "miri": 353
+        },
+        {
+          "wgsl": 250,
+          "miri": 353
+        },
+        {
+          "wgsl": 251,
+          "miri": 354
+        },
+        {
+          "wgsl": 252,
+          "miri": 354
+        },
+        {
+          "wgsl": 253,
+          "miri": 355
+        },
+        {
+          "wgsl": 254,
+          "miri": 356
         },
         {
           "wgsl": 255,
-          "miri": 352
+          "miri": 356
         },
         {
           "wgsl": 256,
-          "miri": 352
+          "miri": 356
         },
         {
           "wgsl": 257,
-          "miri": 353
+          "miri": 357
         },
         {
           "wgsl": 258,
-          "miri": 353
+          "miri": 357
         },
         {
           "wgsl": 259,
-          "miri": 353
+          "miri": 357
         },
         {
           "wgsl": 260,
-          "miri": 353
+          "miri": 357
         },
         {
           "wgsl": 261,
-          "miri": 353
+          "miri": 357
         },
         {
           "wgsl": 262,
-          "miri": 353
+          "miri": 357
         },
         {
           "wgsl": 263,
-          "miri": 354
-        },
-        {
-          "wgsl": 264,
-          "miri": 354
-        },
-        {
-          "wgsl": 265,
-          "miri": 352
-        },
-        {
-          "wgsl": 268,
-          "miri": 355
-        },
-        {
-          "wgsl": 269,
-          "miri": 355
-        },
-        {
-          "wgsl": 270,
-          "miri": 356
-        },
-        {
-          "wgsl": 271,
-          "miri": 356
-        },
-        {
-          "wgsl": 272,
-          "miri": 349
-        },
-        {
-          "wgsl": 275,
-          "miri": 357
-        },
-        {
-          "wgsl": 276,
-          "miri": 357
-        },
-        {
-          "wgsl": 277,
           "miri": 358
         },
         {
-          "wgsl": 278,
+          "wgsl": 264,
+          "miri": 358
+        },
+        {
+          "wgsl": 265,
+          "miri": 356
+        },
+        {
+          "wgsl": 268,
           "miri": 359
+        },
+        {
+          "wgsl": 269,
+          "miri": 359
+        },
+        {
+          "wgsl": 270,
+          "miri": 360
+        },
+        {
+          "wgsl": 271,
+          "miri": 360
+        },
+        {
+          "wgsl": 272,
+          "miri": 353
+        },
+        {
+          "wgsl": 275,
+          "miri": 361
+        },
+        {
+          "wgsl": 276,
+          "miri": 361
+        },
+        {
+          "wgsl": 277,
+          "miri": 362
+        },
+        {
+          "wgsl": 278,
+          "miri": 363
         },
         {
           "wgsl": 279,
-          "miri": 359
+          "miri": 363
         },
         {
           "wgsl": 280,
-          "miri": 359
+          "miri": 363
         },
         {
           "wgsl": 281,
-          "miri": 360
+          "miri": 364
         },
         {
           "wgsl": 282,
-          "miri": 360
+          "miri": 364
         },
         {
           "wgsl": 283,
-          "miri": 360
+          "miri": 364
         },
         {
           "wgsl": 284,
-          "miri": 360
+          "miri": 364
         },
         {
           "wgsl": 285,
-          "miri": 361
+          "miri": 365
         },
         {
           "wgsl": 286,
-          "miri": 361
+          "miri": 365
         },
         {
           "wgsl": 287,
-          "miri": 359
+          "miri": 363
         },
         {
           "wgsl": 290,
-          "miri": 362
+          "miri": 366
         },
         {
           "wgsl": 291,
-          "miri": 362
+          "miri": 366
         },
         {
           "wgsl": 292,
-          "miri": 362
+          "miri": 366
         },
         {
           "wgsl": 293,
-          "miri": 362
+          "miri": 366
         },
         {
           "wgsl": 294,
-          "miri": 367
+          "miri": 371
         },
         {
           "wgsl": 295,
-          "miri": 367
+          "miri": 371
         },
         {
           "wgsl": 296,
-          "miri": 367
+          "miri": 371
         },
         {
           "wgsl": 297,
-          "miri": 368
+          "miri": 372
         },
         {
           "wgsl": 298,
-          "miri": 368
+          "miri": 372
         },
         {
           "wgsl": 299,
-          "miri": 368
+          "miri": 372
         },
         {
           "wgsl": 300,
-          "miri": 368
+          "miri": 372
         },
         {
           "wgsl": 301,
-          "miri": 368
+          "miri": 372
         },
         {
           "wgsl": 302,
-          "miri": 368
+          "miri": 372
         },
         {
           "wgsl": 303,
-          "miri": 369
+          "miri": 373
         },
         {
           "wgsl": 304,
-          "miri": 369
+          "miri": 373
         },
         {
           "wgsl": 305,
-          "miri": 369
+          "miri": 373
         },
         {
           "wgsl": 306,
-          "miri": 369
+          "miri": 373
         },
         {
           "wgsl": 307,
-          "miri": 369
+          "miri": 373
         },
         {
           "wgsl": 308,
-          "miri": 369
+          "miri": 373
         },
         {
           "wgsl": 309,
-          "miri": 370
+          "miri": 374
         },
         {
           "wgsl": 310,
-          "miri": 370
+          "miri": 374
         },
         {
           "wgsl": 311,
-          "miri": 370
+          "miri": 374
         },
         {
           "wgsl": 312,
-          "miri": 370
+          "miri": 374
         },
         {
           "wgsl": 313,
-          "miri": 370
+          "miri": 374
         },
         {
           "wgsl": 314,
-          "miri": 370
+          "miri": 374
         },
         {
           "wgsl": 315,
-          "miri": 371
+          "miri": 375
         },
         {
           "wgsl": 316,
-          "miri": 371
+          "miri": 375
         },
         {
           "wgsl": 317,
-          "miri": 371
+          "miri": 375
         },
         {
           "wgsl": 318,
-          "miri": 372
+          "miri": 376
         },
         {
           "wgsl": 319,
-          "miri": 372
+          "miri": 376
         },
         {
           "wgsl": 320,
-          "miri": 373
+          "miri": 377
         },
         {
           "wgsl": 321,
-          "miri": 373
+          "miri": 377
         },
         {
           "wgsl": 322,
-          "miri": 374
+          "miri": 378
         },
         {
           "wgsl": 323,
-          "miri": 374
+          "miri": 378
         },
         {
           "wgsl": 324,
-          "miri": 378
+          "miri": 382
         },
         {
           "wgsl": 325,
-          "miri": 378
+          "miri": 382
         },
         {
           "wgsl": 326,
-          "miri": 378
+          "miri": 382
         },
         {
           "wgsl": 327,
-          "miri": 378
+          "miri": 382
         },
         {
           "wgsl": 328,
-          "miri": 378
+          "miri": 382
         },
         {
           "wgsl": 329,
-          "miri": 378
+          "miri": 382
         },
         {
           "wgsl": 330,
-          "miri": 379
+          "miri": 383
         },
         {
           "wgsl": 331,
-          "miri": 379
+          "miri": 383
         },
         {
           "wgsl": 332,
-          "miri": 380
+          "miri": 384
         },
         {
           "wgsl": 333,
-          "miri": 380
+          "miri": 384
         },
         {
           "wgsl": 334,
-          "miri": 380
+          "miri": 384
         },
         {
           "wgsl": 335,
-          "miri": 381
+          "miri": 385
         },
         {
           "wgsl": 336,
-          "miri": 381
+          "miri": 385
         },
         {
           "wgsl": 337,
-          "miri": 381
+          "miri": 385
         },
         {
           "wgsl": 338,
-          "miri": 382
+          "miri": 386
         },
         {
           "wgsl": 339,
-          "miri": 382
+          "miri": 386
         },
         {
           "wgsl": 340,
-          "miri": 382
+          "miri": 386
         },
         {
           "wgsl": 341,
-          "miri": 385
+          "miri": 389
         },
         {
           "wgsl": 342,
-          "miri": 385
+          "miri": 389
         },
         {
           "wgsl": 343,
-          "miri": 385
+          "miri": 389
         },
         {
           "wgsl": 344,
-          "miri": 386
+          "miri": 390
         },
         {
           "wgsl": 345,
-          "miri": 386
+          "miri": 390
         },
         {
           "wgsl": 346,
-          "miri": 386
+          "miri": 390
         },
         {
           "wgsl": 347,
-          "miri": 387
+          "miri": 391
         },
         {
           "wgsl": 348,
-          "miri": 387
+          "miri": 391
         },
         {
           "wgsl": 349,
-          "miri": 387
+          "miri": 391
         },
         {
           "wgsl": 350,
-          "miri": 387
+          "miri": 391
         },
         {
           "wgsl": 351,
-          "miri": 388
+          "miri": 392
         },
         {
           "wgsl": 352,
-          "miri": 388
+          "miri": 392
         },
         {
           "wgsl": 353,
-          "miri": 388
+          "miri": 392
         },
         {
           "wgsl": 354,
-          "miri": 388
+          "miri": 392
         },
         {
           "wgsl": 355,
-          "miri": 388
+          "miri": 392
         },
         {
           "wgsl": 356,
-          "miri": 389
+          "miri": 393
         },
         {
           "wgsl": 357,
-          "miri": 389
+          "miri": 393
         },
         {
           "wgsl": 358,
-          "miri": 389
+          "miri": 393
         },
         {
           "wgsl": 359,
-          "miri": 389
+          "miri": 393
         },
         {
           "wgsl": 360,
-          "miri": 389
+          "miri": 393
         },
         {
           "wgsl": 361,
-          "miri": 390
+          "miri": 394
         },
         {
           "wgsl": 362,
-          "miri": 390
+          "miri": 394
         },
         {
           "wgsl": 363,
-          "miri": 390
+          "miri": 394
         },
         {
           "wgsl": 364,
-          "miri": 390
+          "miri": 394
         },
         {
           "wgsl": 365,
-          "miri": 390
+          "miri": 394
         },
         {
           "wgsl": 366,
-          "miri": 395
+          "miri": 399
         },
         {
           "wgsl": 367,
-          "miri": 396
+          "miri": 400
         },
         {
           "wgsl": 368,
-          "miri": 396
+          "miri": 400
         },
         {
           "wgsl": 369,
-          "miri": 396
+          "miri": 400
         },
         {
           "wgsl": 370,
-          "miri": 397
+          "miri": 401
         },
         {
           "wgsl": 371,
-          "miri": 397
+          "miri": 401
         },
         {
           "wgsl": 372,
-          "miri": 398
-        },
-        {
-          "wgsl": 373,
-          "miri": 398
-        },
-        {
-          "wgsl": 374,
-          "miri": 398
-        },
-        {
-          "wgsl": 375,
-          "miri": 399
-        },
-        {
-          "wgsl": 376,
-          "miri": 399
-        },
-        {
-          "wgsl": 377,
-          "miri": 399
-        },
-        {
-          "wgsl": 378,
-          "miri": 400
-        },
-        {
-          "wgsl": 379,
-          "miri": 400
-        },
-        {
-          "wgsl": 380,
-          "miri": 400
-        },
-        {
-          "wgsl": 381,
-          "miri": 401
-        },
-        {
-          "wgsl": 382,
-          "miri": 401
-        },
-        {
-          "wgsl": 383,
           "miri": 402
         },
         {
-          "wgsl": 384,
+          "wgsl": 373,
+          "miri": 402
+        },
+        {
+          "wgsl": 374,
+          "miri": 402
+        },
+        {
+          "wgsl": 375,
           "miri": 403
+        },
+        {
+          "wgsl": 376,
+          "miri": 403
+        },
+        {
+          "wgsl": 377,
+          "miri": 403
+        },
+        {
+          "wgsl": 378,
+          "miri": 404
+        },
+        {
+          "wgsl": 379,
+          "miri": 404
+        },
+        {
+          "wgsl": 380,
+          "miri": 404
+        },
+        {
+          "wgsl": 381,
+          "miri": 405
+        },
+        {
+          "wgsl": 382,
+          "miri": 405
+        },
+        {
+          "wgsl": 383,
+          "miri": 406
+        },
+        {
+          "wgsl": 384,
+          "miri": 407
         },
         {
           "wgsl": 385,
-          "miri": 403
+          "miri": 407
         },
         {
           "wgsl": 386,
-          "miri": 403
+          "miri": 407
         },
         {
           "wgsl": 387,
-          "miri": 404
+          "miri": 408
         },
         {
           "wgsl": 388,
-          "miri": 404
+          "miri": 408
         },
         {
           "wgsl": 389,
-          "miri": 404
+          "miri": 408
         },
         {
           "wgsl": 390,
-          "miri": 404
+          "miri": 408
         },
         {
           "wgsl": 391,
-          "miri": 404
+          "miri": 408
         },
         {
           "wgsl": 392,
-          "miri": 404
+          "miri": 408
         },
         {
           "wgsl": 393,
-          "miri": 405
+          "miri": 409
         },
         {
           "wgsl": 394,
-          "miri": 405
+          "miri": 409
         },
         {
           "wgsl": 395,
-          "miri": 405
+          "miri": 409
         },
         {
           "wgsl": 396,
-          "miri": 405
+          "miri": 409
         },
         {
           "wgsl": 397,
-          "miri": 405
+          "miri": 409
         },
         {
           "wgsl": 398,
-          "miri": 405
+          "miri": 409
         },
         {
           "wgsl": 399,
-          "miri": 406
+          "miri": 410
         },
         {
           "wgsl": 400,
-          "miri": 406
+          "miri": 410
         },
         {
           "wgsl": 401,
-          "miri": 406
+          "miri": 410
         },
         {
           "wgsl": 402,
-          "miri": 406
+          "miri": 410
         },
         {
           "wgsl": 403,
-          "miri": 406
+          "miri": 410
         },
         {
           "wgsl": 404,
-          "miri": 406
+          "miri": 410
         },
         {
           "wgsl": 405,
-          "miri": 407
+          "miri": 411
         },
         {
           "wgsl": 406,
-          "miri": 407
+          "miri": 411
         },
         {
           "wgsl": 407,
-          "miri": 408
+          "miri": 412
         },
         {
           "wgsl": 408,
-          "miri": 408
+          "miri": 412
         },
         {
           "wgsl": 409,
-          "miri": 408
+          "miri": 412
         },
         {
           "wgsl": 410,
-          "miri": 408
+          "miri": 412
         },
         {
           "wgsl": 411,
-          "miri": 409
+          "miri": 413
         },
         {
           "wgsl": 412,
-          "miri": 409
+          "miri": 413
         },
         {
           "wgsl": 413,
-          "miri": 409
+          "miri": 413
         },
         {
           "wgsl": 414,
-          "miri": 409
+          "miri": 413
         },
         {
           "wgsl": 415,
-          "miri": 410
+          "miri": 414
         },
         {
           "wgsl": 416,
-          "miri": 410
+          "miri": 414
         },
         {
           "wgsl": 417,
-          "miri": 410
+          "miri": 414
         },
         {
           "wgsl": 418,
-          "miri": 410
+          "miri": 414
         },
         {
           "wgsl": 419,
-          "miri": 411
+          "miri": 415
         },
         {
           "wgsl": 420,
-          "miri": 411
+          "miri": 415
         },
         {
           "wgsl": 421,
-          "miri": 412
+          "miri": 416
         },
         {
           "wgsl": 422,
-          "miri": 412
+          "miri": 416
         },
         {
           "wgsl": 423,
-          "miri": 412
+          "miri": 416
         },
         {
           "wgsl": 424,
-          "miri": 412
+          "miri": 416
         },
         {
           "wgsl": 425,
-          "miri": 413
-        },
-        {
-          "wgsl": 426,
-          "miri": 413
-        },
-        {
-          "wgsl": 427,
-          "miri": 413
-        },
-        {
-          "wgsl": 428,
-          "miri": 413
-        },
-        {
-          "wgsl": 429,
-          "miri": 414
-        },
-        {
-          "wgsl": 430,
-          "miri": 414
-        },
-        {
-          "wgsl": 431,
-          "miri": 414
-        },
-        {
-          "wgsl": 432,
-          "miri": 414
-        },
-        {
-          "wgsl": 433,
-          "miri": 401
-        },
-        {
-          "wgsl": 434,
-          "miri": 401
-        },
-        {
-          "wgsl": 435,
-          "miri": 398
-        },
-        {
-          "wgsl": 436,
-          "miri": 398
-        },
-        {
-          "wgsl": 437,
-          "miri": 415
-        },
-        {
-          "wgsl": 438,
-          "miri": 415
-        },
-        {
-          "wgsl": 439,
-          "miri": 396
-        },
-        {
-          "wgsl": 442,
           "miri": 417
         },
         {
-          "wgsl": 443,
+          "wgsl": 426,
+          "miri": 417
+        },
+        {
+          "wgsl": 427,
+          "miri": 417
+        },
+        {
+          "wgsl": 428,
+          "miri": 417
+        },
+        {
+          "wgsl": 429,
           "miri": 418
         },
         {
-          "wgsl": 444,
+          "wgsl": 430,
+          "miri": 418
+        },
+        {
+          "wgsl": 431,
+          "miri": 418
+        },
+        {
+          "wgsl": 432,
+          "miri": 418
+        },
+        {
+          "wgsl": 433,
+          "miri": 405
+        },
+        {
+          "wgsl": 434,
+          "miri": 405
+        },
+        {
+          "wgsl": 435,
+          "miri": 402
+        },
+        {
+          "wgsl": 436,
+          "miri": 402
+        },
+        {
+          "wgsl": 437,
           "miri": 419
+        },
+        {
+          "wgsl": 438,
+          "miri": 419
+        },
+        {
+          "wgsl": 439,
+          "miri": 400
+        },
+        {
+          "wgsl": 442,
+          "miri": 421
+        },
+        {
+          "wgsl": 443,
+          "miri": 422
+        },
+        {
+          "wgsl": 444,
+          "miri": 423
         },
         {
           "wgsl": 445,
-          "miri": 419
+          "miri": 423
         },
         {
           "wgsl": 446,
-          "miri": 420
+          "miri": 424
         },
         {
           "wgsl": 447,
-          "miri": 420
+          "miri": 424
         },
         {
           "wgsl": 448,
-          "miri": 421
+          "miri": 425
         },
         {
           "wgsl": 449,
-          "miri": 421
+          "miri": 425
         },
         {
           "wgsl": 450,
-          "miri": 334
+          "miri": 338
         },
         {
           "wgsl": 452,
-          "miri": 334
+          "miri": 338
         }
       ]
     }

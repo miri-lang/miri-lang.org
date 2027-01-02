@@ -38,6 +38,10 @@ demos: true
 <pre><code class="language-miri">gpu var drones_a = Array&lt;Drone, DRONES&gt;()
 gpu var drones_b = Array&lt;Drone, DRONES&gt;()</code></pre>
 
+<p>They trade places after each picture too, so the program ends with one more line:</p>
+
+<pre><code class="language-miri">swap(out drones_a, out drones_b)</code></pre>
+
 <p>Before the first picture each drone gets a place somewhere on the floor. <code>i</code> is the number of the drone:</p>
 
 <pre><code class="language-miri">forall i in 0..DRONES
@@ -155,7 +159,7 @@ drones_b[i] = drone</code></pre>
 <pre><code class="language-miri">if atomic_add(dots, pixel, 0) == 1: colour += Vec3(0.12, 0.62, 0.68)</code></pre>
 
 <h3 id="swarm-type">If you type it yourself</h3>
-<p>Atomic numbers need one more line beside the other three at the very top, <code>use system.gpu.atomic</code>. These are the new names and numbers:</p>
+<p>Atomic numbers need one more line beside the other four at the very top, <code>use system.gpu.atomic</code>. These are the new names and numbers:</p>
 
 <pre><code class="language-miri">const DRONES = 12000
 const DOT = 9

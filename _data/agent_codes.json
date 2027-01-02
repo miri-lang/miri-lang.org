@@ -2131,6 +2131,17 @@
       ]
     },
     {
+      "code": "MER_TAR_012",
+      "title": "Unswapped Frame Buffers",
+      "severity": "warning",
+      "area": "TAR",
+      "retired": false,
+      "fixSafety": "target-changing",
+      "repairs": [
+        "swap-frame-buffers"
+      ]
+    },
+    {
       "code": "MER_BLD_001",
       "title": "Unknown Diagnostic Code",
       "severity": "error",

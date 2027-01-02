@@ -1,5 +1,6 @@
 use system.collections.array
 use system.math
+use system.memory
 use system.io
 
 // Canvas: 1280×720 pixels (16:9, matching the frame it is drawn in, so the set
@@ -10,9 +11,9 @@ const CH = 720
 const PIXELS = CW * CH
 const PAINT = PIXELS * 4
 
-// View state: [center_x, center_y, scale, _pad] — ping-ponged across frames.
-gpu var view_a = Array<f32, 4>()
-gpu var view_b = Array<f32, 4>()
+// View state: [center_x, center_y, scale, _pad] — the current one and the next.
+gpu var view = Array<f32, 4>()
+gpu var next_view = Array<f32, 4>()
 
 // Paint output (RGBA: 4 floats per pixel).
 gpu var paint = Array<f32, PAINT>()
@@ -39,10 +40,10 @@ fn pal_b(t f32) f32
 
 // Seed: initial viewport centred near the main cardioid at full extent.
 forall i in 0..1
-    view_a[0] = -0.6
-    view_a[1] = 0.0
-    view_a[2] = 3.0
-    view_a[3] = 0.0
+    view[0] = -0.6
+    view[1] = 0.0
+    view[2] = 3.0
+    view[3] = 0.0
 
 // Clear the canvas to the interior colour. This 2-D pass over the exact display
 // extent also tells the web-gpu backend the canvas is 1280×720; a flat paint
@@ -57,9 +58,9 @@ forall px, py in 0..CW, 0..CH
 gpu frame
     // Pass 1: integrate pan/zoom from pointer state into the next view.
     forall i in 0..1
-        let cx = view_a[0]
-        let cy = view_a[1]
-        let scale = view_a[2]
+        let cx = view[0]
+        let cy = view[1]
+        let scale = view[2]
 
         // Drag pans the view under the pointer. The delta arrives in canvas
         // CSS pixels, so dividing by the canvas height turns it into a fraction
@@ -81,18 +82,18 @@ gpu frame
         let ux = (frame.mouse_x - 0.5) * (CW as f32) / (CH as f32)
         let uy = 0.5 - frame.mouse_y
 
-        view_b[0] = pan_x + ux * scale * anchor
-        view_b[1] = pan_y + uy * scale * anchor
-        view_b[2] = next_scale
-        view_b[3] = 0.0
+        next_view[0] = pan_x + ux * scale * anchor
+        next_view[1] = pan_y + uy * scale * anchor
+        next_view[2] = next_scale
+        next_view[3] = 0.0
 
     // Pass 2: render the fractal with smooth escape coloring.
     forall idx in 0..PIXELS
         let px = idx % CW
         let py = idx / CW
-        let cx = view_b[0]
-        let cy = view_b[1]
-        let scale = view_b[2]
+        let cx = next_view[0]
+        let cy = next_view[1]
+        let scale = next_view[2]
 
         // Map pixel to the complex plane around the current center. `scale` is
         // the vertical span, so the horizontal one is widened by the aspect
@@ -142,3 +143,5 @@ gpu frame
             paint[base + 1] = pal_g(t) * bright
             paint[base + 2] = pal_b(t) * bright
             paint[base + 3] = 1.0
+
+    swap(out view, out next_view)

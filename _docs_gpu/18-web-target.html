@@ -25,7 +25,7 @@ pager_next:
 <p>The bundle contains:</p>
 <ul>
   <li><code>&lt;name&gt;.json</code> — the manifest: compiled WGSL kernels, buffer layouts and seed passes,
-    frame passes, the paint buffer, canvas size, and WGSL↔Miri source maps.</li>
+    the steps of a frame (its passes and swaps), the paint buffer, canvas size, and WGSL↔Miri source maps.</li>
   <li><code>miri-gpu.js</code> — the embeddable runtime. <code>mount(canvas, manifest)</code> boots the program
     on any WebGPU-capable browser, wiring <code>frame.*</code> inputs to real pointer events and presenting the
     paint buffer without a CPU round-trip.</li>

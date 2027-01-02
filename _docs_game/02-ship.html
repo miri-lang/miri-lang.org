@@ -45,9 +45,16 @@ gpu var ship_b = Array&lt;Ship, 1&gt;()</code></pre>
 
 <p>Why twice? Imagine a group of people who all read from one sheet of paper and write on it at the same time. Nobody
   knows which numbers are old and which are new. With two sheets it is simple: everybody reads the old one and writes on
-  the new one. Here <code>ship_a</code> is the old sheet and <code>ship_b</code> the new one. After each picture the two trade
-  places. Miri does that by itself when two names end in <code>_a</code> and <code>_b</code>. And if one
+  the new one. Here <code>ship_a</code> is the old sheet and <code>ship_b</code> the new one. And if one
   thread reads a number while another may be writing it, Miri refuses to build the program and tells you where.</p>
+
+<p>When a picture is finished, the two sheets trade places. The last line of the program says so:</p>
+
+<pre><code class="language-miri">swap(out ship_a, out ship_b)</code></pre>
+
+<p>Nothing is copied. Each name now stands for the other sheet, so the next picture reads what this one wrote. Without this
+  line every picture would begin with the same old sheet, and the ship would never get away from its first place. The word
+  <code>out</code> marks what a command is allowed to change.</p>
 
 <p>The ship starts in the middle. This loop is above <code>gpu frame</code>, so it runs once, before the first picture.
   There is only one ship, so one thread is enough. The <code>_</code> means that the loop has no use for its number:</p>
@@ -108,7 +115,9 @@ if away &lt; SHIP_SIZE: colour = Vec3(1.0, 0.85, 0.35)</code></pre>
   change on the way, so <code>let colour</code> becomes <code>var colour</code>.</p>
 
 <h3 id="ship-type">If you type it yourself</h3>
-<p>These lines at the top are new too: <code>const SHIP_SPEED = 420.0</code>, in pixels a second, and
-  <code>const SHIP_SIZE = 9.0</code>, in pixels.</p>
+<p>These lines at the top are new too: <code>use system.memory</code>, which fetches <code>swap</code>,
+  <code>const SHIP_SPEED = 420.0</code>, in pixels a second, and <code>const SHIP_SIZE = 9.0</code>, in pixels. The line
+  with <code>swap</code> comes last, after the loop for the pixels, and is indented as far as the word
+  <code>forall</code> of that loop.</p>
 
 <!-- Step 3 -->

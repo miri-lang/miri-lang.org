@@ -118,7 +118,12 @@ def compile_demo(name: str, workdir: pathlib.Path) -> bytes:
         raise GenerationError(f"{name}: no manifest emitted (bundle contains: {emitted})")
     data = manifest.read_bytes()
     parsed = json.loads(data)
-    kernels = list(parsed.get("seed") or []) + list(parsed.get("framePasses") or [])
+    frame = list(parsed.get("framePasses") or [])
+    # A frame step is a kernel or `{"swap": [name, name]}`, an exchange of two buffers.
+    buffers = {b["name"] for b in parsed["buffers"]}
+    if any(not buffers.issuperset(step.get("swap") or []) for step in frame):
+        raise GenerationError(f"{name}: a swap names a buffer the manifest does not declare")
+    kernels = list(parsed.get("seed") or []) + [step for step in frame if "swap" not in step]
     if not kernels:
         raise GenerationError(f"{name}: manifest declares no kernels")
     if any(not k.get("wgsl") for k in kernels):
