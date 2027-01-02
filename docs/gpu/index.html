@@ -493,11 +493,23 @@ println(f"{t.size()}")       // 6</code></pre>
 <pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
 
 <p>A frame kernel reads immutable buffers (<code>gpu let</code>) and writes mutable ones
-  (<code>gpu var</code>, at least one) — writing a <code>gpu let</code> is a compile error, and reading and
-  writing the same buffer is a compile-time data-race error. Multi-pass frame graphs nest ordered
-  <code>gpu forall</code> passes inside a <code>gpu frame</code> block. The passes run in
-  order, and a later one may read what an earlier one wrote. State that lives on from frame to frame
-  ping-pongs between two buffers (Game of Life's <code>state_a</code> / <code>state_b</code>). The
+  (<code>gpu var</code>, at least one) — writing a <code>gpu let</code> is a compile error. A
+  <code>gpu var</code> keeps its contents from frame to frame, and a thread may update its own elements in
+  place. Reading an element that another thread writes is a compile-time data-race error. Multi-pass frame
+  graphs nest ordered <code>gpu forall</code> passes inside a <code>gpu frame</code> block. The passes run in
+  order, and a later one may read what an earlier one wrote.</p>
+
+<p>So a pass whose threads read their neighbours needs two buffers. It reads one, writes the other, and
+  <code>swap</code> from <code>system.memory</code> exchanges the two:</p>
+
+{% capture ex_src %}{% include examples/gpu-frame-swap.mi %}{% endcapture %}
+<pre><code class="language-miri">{{ ex_src | strip | escape }}</code></pre>
+
+<p><code>swap</code> is a step of the frame. It takes effect where it stands, after any pass or inside a
+  <code>for _ in 0..k</code> repeat of passes: the passes after it, and the next frame, read what was just
+  written. No element is copied. Both sides are <code>gpu var</code> arrays of one type and size. Nothing else
+  exchanges two buffers, whatever their names are, so without the <code>swap</code> every frame would read the
+  same old values again. The
   <a href="{{ '/gpu-demos/life/' | relative_url }}">Game of Life</a> (4 passes) and
   <a href="{{ '/gpu-demos/fluid/' | relative_url }}">Fluid</a> (pressure-solve chain) demos are the reference
   frame graphs.</p>
@@ -529,7 +541,7 @@ println(f"{t.size()}")       // 6</code></pre>
 <p>The bundle contains:</p>
 <ul>
   <li><code>&lt;name&gt;.json</code> — the manifest: compiled WGSL kernels, buffer layouts and seed passes,
-    frame passes, the paint buffer, canvas size, and WGSL↔Miri source maps.</li>
+    the steps of a frame (its passes and swaps), the paint buffer, canvas size, and WGSL↔Miri source maps.</li>
   <li><code>miri-gpu.js</code> — the embeddable runtime. <code>mount(canvas, manifest)</code> boots the program
     on any WebGPU-capable browser, wiring <code>frame.*</code> inputs to real pointer events and presenting the
     paint buffer without a CPU round-trip.</li>
@@ -619,6 +631,11 @@ println(f"{t.size()}")       // 6</code></pre>
   <code>gpu forall</code> forces the device. Bounds may be literals, <code>const</code>s, or runtime values,
   including a runtime start. The body may capture device buffers and host scalars, index buffers, call scalar
   functions, and use arithmetic, <code>if</code>, and <code>while</code>.</p>
+
+<h3 id="api-swap"><code>swap(out a, out b)</code> — <code>system.memory</code></h3>
+<p>Handed two <code>gpu var</code> arrays of one type and size, it exchanges which buffer each name denotes. No
+  element is copied and no kernel is launched. It works in host code and as a step between the passes of a
+  <code>gpu frame</code>. A browser bundle runs no host code, so there it belongs in the frame.</p>
 
 <h3 id="api-gpu-fn"><code>gpu fn</code> + <code>.launch(grid, block)</code></h3>
 <p>A named kernel with explicit dispatch. Parameters are device buffers (gpu-resident at the launch site.

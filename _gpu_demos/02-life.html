@@ -11,7 +11,7 @@ og_image: /assets/og/gpu-demos-life.jpg
 og_image_alt: "Conway's Game of Life running on the GPU by a Miri program."
 title: "Conway's Game of Life on WebGPU — written in Miri"
 short_title: "Game of Life"
-description: "Conway's Game of Life stepped entirely in device memory: one gpu frame chains five passes over ping-ponged grids — a real Miri program compiled to WebGPU."
+description: "Conway's Game of Life stepped entirely in device memory: one gpu frame chains five passes over two grids and swaps them — a real Miri program compiled to WebGPU."
 docs_links:
   - id: gpu-frame
     text: "the gpu frame that chains five passes in order"
@@ -20,7 +20,7 @@ docs_links:
 ---
 
 <div class="pg-demo-head"><span class="pg-num">02</span><h1>Game of Life</h1></div>
-    <p class="pg-demo-desc">Conway's B3/S23 automaton, stepped entirely in device memory. One <code>gpu frame</code> chains five passes — the CA step, a decaying trail, a pointer splat, a double-click reseed, and the RGBA paint — over ping-ponged grids. Every cell reads its eight neighbours and decides its fate in parallel.</p>
+    <p class="pg-demo-desc">Conway's B3/S23 automaton, stepped entirely in device memory. One <code>gpu frame</code> chains five passes — the CA step, a decaying trail, a pointer splat, a double-click reseed, and the RGBA paint — and ends by swapping its two grids, so the next frame reads the generation this one wrote. Every cell reads its eight neighbours and decides its fate in parallel.</p>
     <div class="pg-demo-body">
       <div class="pg-stage" data-demo="life">
         <div class="demo-canvas-frame">
@@ -43,6 +43,7 @@ docs_links:
 <pre class="lang-miri">
 use system.collections.array
 use system.math
+use system.memory
 use system.io
 
 // Simulation grid, display canvas, and the cell-to-pixel magnification.
@@ -54,9 +55,9 @@ const CH = 720
 const PIXELS = CW * CH
 const SCALE = 4
 
-// Grid state (ping-ponged across frames) and the RGBA paint output.
-gpu var state_a = Array&lt;f32, CELLS&gt;()
-gpu var state_b = Array&lt;f32, CELLS&gt;()
+// The current generation, the next one, and the RGBA paint output.
+gpu var grid = Array&lt;f32, CELLS&gt;()
+gpu var next = Array&lt;f32, CELLS&gt;()
 gpu var paint = Array&lt;f32, PIXELS * 4&gt;()
 
 // Seed the grid: a deterministic ~18%-density soup. The mix is deliberately
@@ -71,7 +72,7 @@ fn soup(idx int) f32
     return 1.0 if c % 100 &lt; 18 else 0.0
 
 forall idx in 0..CELLS
-    state_a[idx] = soup(idx)
+    grid[idx] = soup(idx)
 
 // Clear the canvas to the background color. This 2-D pass over the exact
 // display extent also tells the web-gpu backend the canvas is 1280×720 (a flat
@@ -94,22 +95,22 @@ gpu frame
         let yp = (y + 1) % GH
         let xm = (x - 1 + GW) % GW
         let xp = (x + 1) % GW
-        let n1 = 1 if state_a[ym * GW + xm] &gt; 0.99 else 0
-        let n2 = 1 if state_a[ym * GW + x] &gt; 0.99 else 0
-        let n3 = 1 if state_a[ym * GW + xp] &gt; 0.99 else 0
-        let n4 = 1 if state_a[y * GW + xm] &gt; 0.99 else 0
-        let n5 = 1 if state_a[y * GW + xp] &gt; 0.99 else 0
-        let n6 = 1 if state_a[yp * GW + xm] &gt; 0.99 else 0
-        let n7 = 1 if state_a[yp * GW + x] &gt; 0.99 else 0
-        let n8 = 1 if state_a[yp * GW + xp] &gt; 0.99 else 0
+        let n1 = 1 if grid[ym * GW + xm] &gt; 0.99 else 0
+        let n2 = 1 if grid[ym * GW + x] &gt; 0.99 else 0
+        let n3 = 1 if grid[ym * GW + xp] &gt; 0.99 else 0
+        let n4 = 1 if grid[y * GW + xm] &gt; 0.99 else 0
+        let n5 = 1 if grid[y * GW + xp] &gt; 0.99 else 0
+        let n6 = 1 if grid[yp * GW + xm] &gt; 0.99 else 0
+        let n7 = 1 if grid[yp * GW + x] &gt; 0.99 else 0
+        let n8 = 1 if grid[yp * GW + xp] &gt; 0.99 else 0
         let n = n1 + n2 + n3 + n4 + n5 + n6 + n7 + n8
-        let self_alive = state_a[idx] &gt; 0.99
+        let self_alive = grid[idx] &gt; 0.99
         var alive_next = false
         if self_alive
             alive_next = n == 2 or n == 3
         else
             alive_next = n == 3
-        state_b[idx] = 1.0 if alive_next else state_a[idx] * 0.94
+        next[idx] = 1.0 if alive_next else grid[idx] * 0.94
 
     // Pass 2: paint held pointer as live cells (click / drag to seed).
     forall idx in 0..CELLS
@@ -121,12 +122,12 @@ gpu frame
             let dx = (x as f32) - mx
             let dy = (y as f32) - my
             if dx * dx + dy * dy &lt; 36.0
-                state_b[idx] = 1.0
+                next[idx] = 1.0
 
     // Pass 3: reseed a fresh soup on double-click.
     forall idx in 0..CELLS
         if frame.double_clicked
-            state_b[idx] = soup(idx)
+            next[idx] = soup(idx)
 
     // Pass 4: shade each display pixel. Cells are drawn as rounded dots (an
     // `inner` factor that falls off toward the cell edge) over a dark-blue
@@ -145,7 +146,7 @@ gpu frame
         ey = ey if ey &gt;= 0.0 else 0.0 - ey
         let inner = 1.0 - smoothstep(0.32, 0.46, max(ex, ey))
 
-        let st = state_b[cell]
+        let st = next[cell]
         let alive = 1.0 if st &gt; 0.99 else 0.0
         let trail = st * (1.0 - alive)
         let blue_w = trail * trail * (0.25 + 0.75 * inner)
@@ -156,6 +157,8 @@ gpu frame
         paint[base + 1] = 0.02 + 0.32 * blue_w + 0.84 * yellow_w
         paint[base + 2] = 0.046 + 0.8 * blue_w + 0.24 * yellow_w
         paint[base + 3] = 1.0
+
+    swap(out grid, out next)
 </pre>
         </div>
       </div>

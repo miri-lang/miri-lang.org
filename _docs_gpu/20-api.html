@@ -39,6 +39,11 @@ pager_next:
   including a runtime start. The body may capture device buffers and host scalars, index buffers, call scalar
   functions, and use arithmetic, <code>if</code>, and <code>while</code>.</p>
 
+<h3 id="api-swap"><code>swap(out a, out b)</code> — <code>system.memory</code></h3>
+<p>Handed two <code>gpu var</code> arrays of one type and size, it exchanges which buffer each name denotes. No
+  element is copied and no kernel is launched. It works in host code and as a step between the passes of a
+  <code>gpu frame</code>. A browser bundle runs no host code, so there it belongs in the frame.</p>
+
 <h3 id="api-gpu-fn"><code>gpu fn</code> + <code>.launch(grid, block)</code></h3>
 <p>A named kernel with explicit dispatch. Parameters are device buffers (gpu-resident at the launch site.
   <code>out</code> = writable) and scalars. <code>shared</code> arrays declare workgroup memory. Launch with

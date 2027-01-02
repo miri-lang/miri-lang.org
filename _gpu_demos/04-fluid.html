@@ -16,11 +16,11 @@ docs_links:
   - id: gpu-frame
     text: "the single gpu frame that runs the whole pipeline"
   - id: forall
-    text: "the ping-ponging forall passes behind the pressure solve"
+    text: "the alternating forall passes behind the pressure solve"
 ---
 
 <div class="pg-demo-head"><span class="pg-num">04</span><h1>Fluid Simulation</h1></div>
-    <p class="pg-demo-desc">A Stam-style stable-fluids solver — the whole pressure-projection pipeline in one frame: splat, semi-Lagrangian advection, divergence, an 18-pass Jacobi pressure solve, gradient subtraction, tone-map. The pressure solve is a plain <code>for</code> repeat wrapped around two ping-ponging <code>gpu forall</code> passes.</p>
+    <p class="pg-demo-desc">A Stam-style stable-fluids solver — the whole pressure-projection pipeline in one frame: splat, semi-Lagrangian advection, divergence, an 18-pass Jacobi pressure solve, gradient subtraction, tone-map. The pressure solve is a plain <code>for</code> repeat wrapped around two alternating <code>gpu forall</code> passes.</p>
     <div class="pg-demo-body">
       <div class="pg-stage" data-demo="fluid">
         <div class="demo-canvas-frame">
@@ -43,6 +43,7 @@ docs_links:
 <pre class="lang-miri">
 use system.collections.array
 use system.math
+use system.memory
 use system.io
 
 // Simulation grid (36864 cells); the display samples it into a 16:9 canvas.
@@ -52,13 +53,14 @@ const CH = 720
 const PIXELS = CW * CH
 const PAINT = PIXELS * 4
 
-// Velocity components (ping-ponged a -&gt; b).
+// Velocity components. The passes leave the newest field in the `_b` buffers, so
+// the frame ends by swapping each pair.
 gpu var vx_a = Array&lt;f32, CELLS&gt;()
 gpu var vx_b = Array&lt;f32, CELLS&gt;()
 gpu var vy_a = Array&lt;f32, CELLS&gt;()
 gpu var vy_b = Array&lt;f32, CELLS&gt;()
 
-// Dye color channels (ping-ponged a -&gt; b).
+// Dye color channels: splatted into `_b`, advected back into `_a`.
 gpu var dr_a = Array&lt;f32, CELLS&gt;()
 gpu var dr_b = Array&lt;f32, CELLS&gt;()
 gpu var dg_a = Array&lt;f32, CELLS&gt;()
@@ -66,7 +68,7 @@ gpu var dg_b = Array&lt;f32, CELLS&gt;()
 gpu var db_a = Array&lt;f32, CELLS&gt;()
 gpu var db_b = Array&lt;f32, CELLS&gt;()
 
-// Divergence and ping-ponged pressure.
+// Divergence, and the pressure the solve passes back and forth.
 gpu var divg = Array&lt;f32, CELLS&gt;()
 gpu var p_a = Array&lt;f32, CELLS&gt;()
 gpu var p_b = Array&lt;f32, CELLS&gt;()
@@ -250,7 +252,7 @@ gpu frame
         p_a[idx] = 0.0
 
     // Pass 5: Jacobi pressure solve. The repeat unrolls to 24 ordered passes;
-    // each iteration runs two passes that ping-pong p_a &lt;-&gt; p_b.
+    // each iteration runs two passes, p_a -&gt; p_b and p_b -&gt; p_a.
     for _ in 0..12
         forall idx in 0..36864
             let x = idx % 192
@@ -315,6 +317,9 @@ gpu frame
         paint[base + 1] = 0.02 + pow(cg, 0.85)
         paint[base + 2] = 0.046 + pow(cb, 0.85)
         paint[base + 3] = 1.0
+
+    swap(out vx_a, out vx_b)
+    swap(out vy_a, out vy_b)
 </pre>
         </div>
       </div>

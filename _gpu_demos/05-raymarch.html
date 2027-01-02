@@ -43,6 +43,7 @@ docs_links:
 <pre class="lang-miri">
 use system.collections.array
 use system.math
+use system.memory
 use system.io
 
 // Canvas: 1280×720 pixels (16:9); the ray direction widens the horizontal axis
@@ -52,9 +53,9 @@ const CH = 720
 const PIXELS = CW * CH
 const PAINT = PIXELS * 4
 
-// Camera state: [yaw, pitch, idle_seconds, _pad] — ping-ponged across frames.
-gpu var cam_a = Array&lt;f32, 4&gt;()
-gpu var cam_b = Array&lt;f32, 4&gt;()
+// Camera state: [yaw, pitch, idle_seconds, _pad] — the current one and the next.
+gpu var cam = Array&lt;f32, 4&gt;()
+gpu var next_cam = Array&lt;f32, 4&gt;()
 
 // Paint output (RGBA: 4 floats per pixel).
 gpu var paint = Array&lt;f32, PAINT&gt;()
@@ -122,10 +123,10 @@ fn soft_shadow(rox f32, roy f32, roz f32, rdx f32, rdy f32, rdz f32, tm f32) f32
 
 // Seed: starting orbit (auto-rotating, idle past the 4s threshold).
 forall i in 0..1
-    cam_a[0] = 0.7
-    cam_a[1] = 0.42
-    cam_a[2] = 99.0
-    cam_a[3] = 0.0
+    cam[0] = 0.7
+    cam[1] = 0.42
+    cam[2] = 99.0
+    cam[3] = 0.0
 
 // Clear the canvas. This 2-D pass over the exact display extent also tells the
 // web-gpu backend the canvas is 1280×720 (a flat paint buffer reads as square).
@@ -139,17 +140,17 @@ forall px, py in 0..CW, 0..CH
 gpu frame
     // Pass 1: integrate orbit angles and idle timer from pointer state.
     forall i in 0..1
-        let yaw = cam_a[0]
-        let pitch = cam_a[1]
-        let idle = cam_a[2]
+        let yaw = cam[0]
+        let pitch = cam[1]
+        let idle = cam[2]
         let dragging = 1.0 if frame.mouse_down else 0.0
         let next_idle = 0.0 if dragging &gt; 0.5 else idle + frame.dt
         // After &gt;4s idle the camera auto-rotates; drag always steers it.
         let auto = frame.dt * 0.18 if next_idle &gt; 4.0 else 0.0
-        cam_b[0] = yaw + frame.drag_dx * 0.008 + auto
-        cam_b[1] = pitch - frame.drag_dy * 0.006
-        cam_b[2] = next_idle
-        cam_b[3] = 0.0
+        next_cam[0] = yaw + frame.drag_dx * 0.008 + auto
+        next_cam[1] = pitch - frame.drag_dy * 0.006
+        next_cam[2] = next_idle
+        next_cam[3] = 0.0
 
     // Pass 2: ray-march and shade the scene from the current camera.
     forall idx in 0..PIXELS
@@ -160,8 +161,8 @@ gpu frame
         let uvy = 0.5 - (py as f32) / (CH as f32)
 
         // Orbit camera: eye on a sphere around the blob, looking at (0, 0.75, 0).
-        let ya = cam_b[0]
-        let pa = clamp(cam_b[1], 0.08, 1.25)
+        let ya = next_cam[0]
+        let pa = clamp(next_cam[1], 0.08, 1.25)
         let cd = 3.6
         let cpa = cos(pa)
         let rox = cos(ya) * cpa * cd
@@ -283,6 +284,8 @@ gpu frame
         paint[base + 1] = pow(max(col_g, 0.0), 0.92)
         paint[base + 2] = pow(max(col_b, 0.0), 0.92)
         paint[base + 3] = 1.0 if hit &gt; 0.0 else 0.0
+
+    swap(out cam, out next_cam)
 </pre>
         </div>
       </div>

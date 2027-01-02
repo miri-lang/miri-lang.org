@@ -10,9 +10,13 @@
 // Paths resolve against this module's own URL, so the site's base URL is
 // followed without the page having to inject it.
 
+// This module's own ?v= goes on everything it loads. A driver runs only the bundles of
+// its own compiler version, and a browser keeps the two for different times.
+const VERSION = new URL(import.meta.url).search;
+
 const BUNDLES = new URL("../demos/bundles/", import.meta.url);
 const POSTERS = new URL("../demos/posters/", import.meta.url);
-const RUNTIME = new URL("./miri-gpu.js", import.meta.url);
+const RUNTIME = new URL(`./miri-gpu.js${VERSION}`, import.meta.url);
 
 // The page names a demo by its slug; the compiler names it after its source
 // file. They agree everywhere except Game of Life.
@@ -87,8 +91,7 @@ function showFallback(frame, slug) {
         // it, so the panel carries one message instead of two.
         box.textContent = "";
         const poster = new Image();
-        // This module's own ?v= goes on too, or a browser keeps a replaced picture for hours.
-        poster.src = new URL(`${compiledName(slug)}.jpg`, POSTERS).href + new URL(import.meta.url).search;
+        poster.src = new URL(`${compiledName(slug)}.jpg${VERSION}`, POSTERS).href;
         poster.alt = POSTER_ALT[slug] || "";
         // A demo with no still frame yet must not leave a broken-image icon
         // sitting over the notice.
@@ -197,7 +200,7 @@ function createDemo(stage, mount) {
         mounting = true;
         const era = generation;
         try {
-            const url = new URL(`${compiledName(slug)}.json`, BUNDLES);
+            const url = new URL(`${compiledName(slug)}.json${VERSION}`, BUNDLES);
             const response = await fetch(url);
             if (!response.ok) {
                 throw new Error(`${url.pathname}: HTTP ${response.status}`);

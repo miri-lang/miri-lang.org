@@ -1,0 +1,21 @@
+use system.collections.array
+use system.memory
+
+const CELLS = 64
+
+gpu var heat = Array<f32, CELLS>()
+gpu var next = Array<f32, CELLS>()
+gpu var paint = Array<f32, CELLS * 4>()
+
+forall i in 0..CELLS
+    heat[i] = 1.0 if i == 0 else 0.0
+
+gpu frame
+    // Each cell becomes the average of itself and its two neighbours.
+    forall i in 0..CELLS
+        next[i] = (heat[i] + heat[(i + 1) % CELLS] + heat[(i + CELLS - 1) % CELLS]) / 3.0
+    swap(out heat, out next)
+
+    forall i in 0..CELLS
+        paint[i * 4] = heat[i]
+        paint[i * 4 + 3] = 1.0

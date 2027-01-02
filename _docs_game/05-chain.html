@@ -116,7 +116,7 @@ glow_b[cell] = (glow_a[inside] + around) * 0.18 + fire[inside] * 0.05</code></pr
 
 <ul>
   <li>The numbers at the top, such as <code>SPARK_REACH</code> and <code>BURN_SECONDS</code>. Change them, and the game feels different.</li>
-  <li>The new arrays: <code>burning</code> and <code>fire</code> count like <code>flying</code> and <code>crowd</code>, and <code>glow_a</code> and <code>glow_b</code> are a pair for the light.</li>
+  <li>The new arrays: <code>burning</code> and <code>fire</code> count like <code>flying</code> and <code>crowd</code>, and <code>glow_a</code> and <code>glow_b</code> are a pair for the light, with a <code>swap</code> of their own at the end.</li>
   <li>A drone that burns is counted in <code>burning</code>, one that flies in <code>flying</code>, and one that rests nowhere.</li>
   <li>At the start all drones rest, each for another time, so they come in little by little.</li>
   <li>The marks of the drones have two colours now, 1 for flying and 2 for burning. A resting drone leaves no mark.</li>
